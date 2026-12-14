@@ -1,6 +1,6 @@
 import { Assets, Application, Container, FillGradient, Graphics, Sprite, Text, TextStyle, Texture } from 'pixi.js';
 import { COLORS } from './game/colors.js';
-import { LevelFailedScreen, LoadingScreen, VictoryScreen } from './game/flowScreens.js';
+import { createBevelButton, LevelFailedScreen, LoadingScreen, VictoryScreen } from './game/flowScreens.js';
 import {
   canPlayWithHearts,
   consumeHeart,
@@ -11,7 +11,7 @@ import {
   syncHeartsRegen,
 } from './game/heartsSystem.js';
 import { getRegisteredLevel } from './game/levelRegistry.js';
-import { OutOfHeartsModal, ResetConfirmationModal, SettingsModal } from './game/modals.js';
+import { OutOfHeartsModal, ResetConfirmationModal, RestartConfirmationModal, SettingsModal } from './game/modals.js';
 import { calculateLevelStars, completeLevel, selectLevel } from './game/progression.js';
 import { LevelProgressionMapScreen } from './game/progressionScreens.js';
 import { SandSimulation } from './game/sandSim.js';
@@ -27,6 +27,12 @@ const LOGICAL_W = 540;
 const LOGICAL_H = 960;
 
 async function boot() {
+  if (typeof document !== 'undefined' && document.fonts?.ready) {
+    await Promise.race([
+      document.fonts.ready,
+      new Promise((resolve) => setTimeout(resolve, 1200)),
+    ]);
+  }
   const app = new Application();
   await app.init({
     background: '#dde6f5',
@@ -76,6 +82,9 @@ async function boot() {
   let sandDirty = true;
   let heartSyncAccum = 0;
   let slotShakeTime = 0;
+  let slotConfirmTimer = 0;
+  let toastTimer = 0;
+  let onboardingCard = null;
   const cartViews = new Map();
   const particles = [];
   const freeParticles = [];
@@ -213,32 +222,75 @@ async function boot() {
   trackCartsLayer.position.set(0, 394);
   trackCartsLayer.mask = trackMask;
 
-  // Interactive Slot Counter Pill ("0/5 +") -> +1 Slot for 75 coins
+  // Interactive Slot Counter & Booster Pill ("0/5  +1 (75●)") with 2-tap confirm
   const SLOT_BOOST_COST = 75;
   const slotCounterPill = new Container();
   slotCounterPill.eventMode = 'static';
   slotCounterPill.cursor = 'pointer';
-  const slotPillBg = new Graphics().roundRect(-48, -15, 96, 30, 15).fill(0x1e293b).stroke({ width: 2, color: 0x8b9bb4 });
+  const slotPillBg = new Graphics().roundRect(-72, -15, 144, 30, 15).fill(0x1e293b).stroke({ width: 2, color: 0x8b9bb4 });
   const slotPillText = new Text({
-    text: '0/5 +',
-    style: new TextStyle({ fontFamily: '"Source Code Pro", monospace', fontSize: 14, fontWeight: '800', fill: '#f8fafc' }),
+    text: `0/5  +1 (${SLOT_BOOST_COST}●)`,
+    style: new TextStyle({ fontFamily: '"Source Code Pro", monospace', fontSize: 12.5, fontWeight: '800', fill: '#f8fafc' }),
   });
   slotPillText.anchor.set(0.5);
   slotCounterPill.addChild(slotPillBg, slotPillText);
   slotCounterPill.position.set(LOGICAL_W / 2, 474);
+
+  // Floating non-blocking status toast (e.g. "Need 25 more coins!")
+  const toastPill = new Container();
+  toastPill.position.set(LOGICAL_W / 2, 438);
+  toastPill.visible = false;
+  const toastBg = new Graphics().roundRect(-124, -14, 248, 28, 14).fill(0x0f172a).stroke({ width: 1.5, color: 0xf87171 });
+  const toastText = new Text({
+    text: '',
+    style: new TextStyle({ fontFamily: 'system-ui, sans-serif', fontSize: 12, fontWeight: '800', fill: '#fef2f2' }),
+  });
+  toastText.anchor.set(0.5);
+  toastPill.addChild(toastBg, toastText);
+
+  function showToast(msg) {
+    toastText.text = msg;
+    toastPill.visible = true;
+    toastPill.alpha = 1;
+    toastTimer = 2.0;
+  }
+
+  function updateSlotPillLabel() {
+    if (slotConfirmTimer > 0) {
+      slotPillText.text = `Tap +1 (-${SLOT_BOOST_COST}●)?`;
+    } else if (sim.beltCapacity >= 8) {
+      slotPillText.text = `${sim.belt.length}/${sim.beltCapacity} MAX`;
+    } else {
+      slotPillText.text = `${sim.belt.length}/${sim.beltCapacity}  +1 (${SLOT_BOOST_COST}●)`;
+    }
+  }
+
   slotCounterPill.on('pointerdown', () => {
     if (sim.state !== 'playing' || activeFlowScreen || activeModal) return;
-    if (sim.beltCapacity >= 8 || saveData.coins < SLOT_BOOST_COST) {
+    if (sim.beltCapacity >= 8) {
       slotShakeTime = 0.25;
+      showToast('Max 8 railway slots reached!');
       return;
     }
+    if (saveData.coins < SLOT_BOOST_COST) {
+      slotConfirmTimer = 0;
+      slotShakeTime = 0.25;
+      showToast(`Need ${SLOT_BOOST_COST - saveData.coins} more coins!`);
+      return;
+    }
+    if (slotConfirmTimer <= 0) {
+      slotConfirmTimer = 2.5;
+      updateSlotPillLabel();
+      return;
+    }
+    slotConfirmTimer = 0;
     saveData.coins -= SLOT_BOOST_COST;
     saveData = saveState(saveData);
     sim.beltCapacity += 1;
     extraSlotsBought += 1;
     sfx.playClear();
     syncHud();
-    slotPillText.text = `${sim.belt.length}/${sim.beltCapacity} +`;
+    updateSlotPillLabel();
   });
 
   upperArena.addChild(
@@ -251,6 +303,7 @@ async function boot() {
     trackMask,
     trackCartsLayer,
     slotCounterPill,
+    toastPill,
   );
 
   // Lower Staging Floor: 4 lanes x 2 rows
@@ -274,6 +327,7 @@ async function boot() {
       trolley.on('pointerdown', () => {
         if (trolley._departing) return;
         if (sim.belt.length + departingTrolleys.length >= sim.beltCapacity) return;
+        dismissOnboarding();
         trolley._departing = true;
         trolley.eventMode = 'none';
         sfx.playTap();
@@ -407,6 +461,66 @@ async function boot() {
     tryStartLevel(saveData.currentLevelIndex, false);
   }
 
+  function openRestartConfirmation() {
+    clearModal();
+    activeModal = new RestartConfirmationModal({
+      width: LOGICAL_W,
+      height: LOGICAL_H,
+      onCancel: () => clearModal(),
+      onConfirmRestart: () => {
+        clearModal();
+        tryStartLevel(currentLevelIndex, true);
+      },
+    });
+    modalLayer.addChild(activeModal);
+  }
+
+  function dismissOnboarding() {
+    if (onboardingCard) {
+      effects.removeChild(onboardingCard);
+      onboardingCard.destroy({ children: true });
+      onboardingCard = null;
+    }
+    if (!saveData.onboardingSeen) {
+      saveData.onboardingSeen = true;
+      saveData = saveState(saveData);
+    }
+  }
+
+  function showOnboardingIfFirstRun() {
+    if (saveData.onboardingSeen || currentLevelIndex !== 0 || onboardingCard) return;
+    const cardW = 468;
+    const cardH = 124;
+    const card = new Container();
+    card.position.set((LOGICAL_W - cardW) / 2, LOGICAL_H - cardH - 18);
+
+    const bgCard = new Graphics()
+      .roundRect(0, 3, cardW, cardH, 16)
+      .fill(0x0c4a6e)
+      .roundRect(0, 0, cardW, cardH, 16)
+      .fill(0xffffff)
+      .stroke({ width: 2, color: 0x38bdf8 });
+
+    const title = new Text({
+      text: 'How to Play Sand Loop',
+      style: new TextStyle({ fontFamily: 'Boogaloo, system-ui, sans-serif', fontSize: 19, fontWeight: '900', fill: 0x0f172a }),
+    });
+    title.position.set(16, 10);
+
+    const tips = new Text({
+      text: '• Tap a trolley below to send it onto the railway.\n• Trolleys vacuum matching sand. Full track loses!\n• Tap +1 (75●) to buy an extra slot when tight.',
+      style: new TextStyle({ fontFamily: 'system-ui, sans-serif', fontSize: 12, fontWeight: '600', fill: 0x334155, lineHeight: 18 }),
+    });
+    tips.position.set(16, 36);
+
+    const gotItBtn = createBevelButton('Got It', 88, 34, 0x22c55e, 0x15803d, () => dismissOnboarding(), 0xffffff, 15);
+    gotItBtn.position.set(cardW - 102, 10);
+
+    card.addChild(bgCard, title, tips, gotItBtn);
+    onboardingCard = card;
+    effects.addChild(card);
+  }
+
   function openProgressionMap() {
     showFlowScreen(
       new LevelProgressionMapScreen({
@@ -414,7 +528,12 @@ async function boot() {
         width: LOGICAL_W,
         height: LOGICAL_H,
         onSelectLevel: (idx) => handleSelectLevel(idx),
-        onBack: () => clearFlowScreen(),
+        onBack: () => {
+          clearFlowScreen();
+          if (saveData.hearts <= 0 && sim.state !== 'playing') {
+            openOutOfHeartsModal(currentLevelIndex);
+          }
+        },
       }),
     );
   }
@@ -466,7 +585,8 @@ async function boot() {
     rebuildSandHashTable(sim.cols, sim.rows);
     sandDirty = true;
     levelText.text = `Level ${sim.level.id}`;
-    slotPillText.text = `${sim.belt.length}/${sim.beltCapacity} +`;
+    slotConfirmTimer = 0;
+    updateSlotPillLabel();
     clearFlowScreen();
     for (const p of particles) {
       p.gfx.visible = false;
@@ -530,6 +650,12 @@ async function boot() {
           sandCtx.fillRect(gx, gy, cellW + 0.5, 1.2);
           sandCtx.globalAlpha = 1;
         }
+        if (colorId === 'coral' && (x + y) % 2 === 0) {
+          sandCtx.fillStyle = toCssHex(c.light);
+          sandCtx.globalAlpha = 0.22;
+          sandCtx.fillRect(gx, gy, cellW * 0.5, cellH * 0.5);
+          sandCtx.globalAlpha = 1;
+        }
         if (h > 0.68) {
           sandCtx.fillStyle = toCssHex(c.light);
           sandCtx.globalAlpha = 0.25;
@@ -563,9 +689,23 @@ async function boot() {
 
   hud.addChild(
     makeCircleBtn(24, 18, 'settings', () => openSettingsModal()),
-    makeCircleBtn(74, 18, 'replay', () => tryStartLevel(currentLevelIndex, true)),
+    makeCircleBtn(74, 18, 'replay', () => {
+      if (sim.state === 'playing' && (sim.drainedTotal > 0 || sim.belt.length > 0 || departingTrolleys.length > 0)) {
+        openRestartConfirmation();
+      } else {
+        tryStartLevel(currentLevelIndex, true);
+      }
+    }),
     makeCircleBtn(124, 18, 'home', () => openProgressionMap())
   );
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeModal) {
+        clearModal();
+      }
+    });
+  }
 
   syncHud();
   loadLevel(currentLevelIndex);
@@ -604,6 +744,7 @@ async function boot() {
     if (assetsReady && visualProgress >= 1) {
       app.ticker.remove(loadTicker);
       clearFlowScreen();
+      showOnboardingIfFirstRun();
     }
   };
   app.ticker.add(loadTicker);
@@ -630,6 +771,21 @@ async function boot() {
       if (synced !== saveData) {
         saveData = saveState(synced);
         syncHud();
+      }
+    }
+
+    if (slotConfirmTimer > 0) {
+      slotConfirmTimer = Math.max(0, slotConfirmTimer - dt);
+      if (slotConfirmTimer === 0) {
+        updateSlotPillLabel();
+      }
+    }
+
+    if (toastTimer > 0) {
+      toastTimer = Math.max(0, toastTimer - dt);
+      toastPill.alpha = toastTimer < 0.35 ? Math.max(0, toastTimer / 0.35) : 1;
+      if (toastTimer === 0) {
+        toastPill.visible = false;
       }
     }
 
@@ -727,8 +883,11 @@ async function boot() {
         view.updateStride(dt, 162);
       }
 
-      slotPillText.text = `${sim.belt.length}/${sim.beltCapacity} +`;
-      if (sim.belt.length >= sim.beltCapacity) {
+      updateSlotPillLabel();
+      if (slotConfirmTimer > 0) {
+        slotPillBg.tint = 0x22c55e;
+        slotCounterPill.scale.set(1 + 0.03 * Math.sin(elapsedTime * 6));
+      } else if (sim.belt.length >= sim.beltCapacity) {
         slotPillBg.tint = 0xef4444;
         slotCounterPill.scale.set(1 + 0.045 * Math.sin(elapsedTime * 8));
       } else if (sim.belt.length >= sim.beltCapacity - 1) {

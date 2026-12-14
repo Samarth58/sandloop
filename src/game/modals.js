@@ -1,6 +1,25 @@
 import { Container, Graphics, Text, TextStyle } from 'pixi.js';
-import { createBevelButton, TOKENS } from './flowScreens.js';
+import { createBevelButton, drawVectorGlyph, TOKENS } from './flowScreens.js';
 import { formatCountdown, HEART_FULL_COST, HEART_SINGLE_COST } from './heartsSystem.js';
+
+function createDismissibleBackdrop(width, height, alpha, onDismiss) {
+  const backdrop = new Graphics().rect(0, 0, width, height).fill({ color: 0x0f172a, alpha });
+  backdrop.eventMode = 'static';
+  if (typeof onDismiss === 'function') {
+    let pressed = false;
+    backdrop.on('pointerdown', (e) => {
+      if (e.target === backdrop) pressed = true;
+    });
+    backdrop.on('pointerup', (e) => {
+      if (pressed && e.target === backdrop) {
+        pressed = false;
+        onDismiss();
+      }
+      pressed = false;
+    });
+  }
+  return backdrop;
+}
 
 function easeOutBack(t) {
   const c1 = 1.70158;
@@ -32,11 +51,8 @@ export class SettingsModal extends Container {
     super();
     this.soundEnabled = soundEnabled;
 
-    // Full-screen blocker so clicks never pass through
-    const backdrop = new Graphics()
-      .rect(0, 0, width, height)
-      .fill({ color: 0x0f172a, alpha: 0.62 });
-    backdrop.eventMode = 'static';
+    // Full-screen blocker so clicks never pass through; tapping backdrop closes Settings
+    const backdrop = createDismissibleBackdrop(width, height, 0.62, onResume);
     this.addChild(backdrop);
 
     const cardW = 340;
@@ -54,11 +70,7 @@ export class SettingsModal extends Container {
 
     // Header: 36x36 blue gear badge + Settings + Close
     const gearBadge = new Graphics().circle(38, 36, 18).fill(TOKENS.lightPrimary);
-    const gear = new Text({
-      text: '⚙',
-      style: new TextStyle({ fontFamily: 'system-ui, sans-serif', fontSize: 20, fill: 0xffffff }),
-    });
-    gear.anchor.set(0.5);
+    const gear = drawVectorGlyph('settings', 0xffffff, TOKENS.lightPrimary);
     gear.position.set(38, 36);
 
     const heading = new Text({
@@ -168,10 +180,7 @@ export class ResetConfirmationModal extends Container {
   constructor({ onCancel, onConfirmReset, width = 540, height = 960 }) {
     super();
 
-    const backdrop = new Graphics()
-      .rect(0, 0, width, height)
-      .fill({ color: 0x0f172a, alpha: 0.72 });
-    backdrop.eventMode = 'static';
+    const backdrop = createDismissibleBackdrop(width, height, 0.72, onCancel);
     this.addChild(backdrop);
 
     const cardW = 330;
@@ -190,11 +199,8 @@ export class ResetConfirmationModal extends Container {
       .circle(cardW / 2, 50, 32)
       .fill(0xffdad6)
       .stroke({ width: 2, color: TOKENS.bucketRed });
-    const warnIcon = new Text({
-      text: '⚠',
-      style: new TextStyle({ fontFamily: 'system-ui, sans-serif', fontSize: 28, fill: 0xba1a1a }),
-    });
-    warnIcon.anchor.set(0.5);
+    const warnIcon = drawVectorGlyph('warn', 0xba1a1a, 0xffdad6);
+    warnIcon.scale.set(1.5);
     warnIcon.position.set(cardW / 2, 50);
 
     const title = new Text({
@@ -239,6 +245,73 @@ export class ResetConfirmationModal extends Container {
   }
 }
 
+export class RestartConfirmationModal extends Container {
+  constructor({ onCancel, onConfirmRestart, width = 540, height = 960 }) {
+    super();
+
+    const backdrop = createDismissibleBackdrop(width, height, 0.68, onCancel);
+    this.addChild(backdrop);
+
+    const cardW = 320;
+    const cardH = 260;
+    const card = new Container();
+
+    const cardBevel = new Graphics().roundRect(0, 4, cardW, cardH, 20).fill(TOKENS.tileBorder);
+    const cardBg = new Graphics()
+      .roundRect(0, 0, cardW, cardH, 20)
+      .fill(TOKENS.surfaceLowest)
+      .stroke({ width: 2, color: TOKENS.tileBorder });
+
+    const iconCircle = new Graphics()
+      .circle(cardW / 2, 46, 28)
+      .fill(0xe0f2fe)
+      .stroke({ width: 2, color: TOKENS.lightPrimary });
+    const replayIcon = drawVectorGlyph('replay', TOKENS.lightPrimary, 0xe0f2fe);
+    replayIcon.scale.set(1.4);
+    replayIcon.position.set(cardW / 2, 46);
+
+    const title = new Text({
+      text: 'Restart Level?',
+      style: new TextStyle({
+        fontFamily: 'Boogaloo, system-ui, sans-serif',
+        fontSize: 26,
+        fontWeight: '900',
+        fill: TOKENS.inverseSurface,
+      }),
+    });
+    title.anchor.set(0.5, 0);
+    title.position.set(cardW / 2, 86);
+
+    const desc = new Text({
+      text: 'Your current board progress will be reset.',
+      style: new TextStyle({
+        fontFamily: 'Capriola, system-ui, sans-serif',
+        fontSize: 13.5,
+        fill: 0x475569,
+        align: 'center',
+        wordWrap: true,
+        wordWrapWidth: cardW - 44,
+      }),
+    });
+    desc.anchor.set(0.5, 0);
+    desc.position.set(cardW / 2, 126);
+
+    const cancelBtn = createBevelButton('Cancel', 130, 44, TOKENS.surfaceLowest, TOKENS.tileBorder, onCancel, TOKENS.inverseSurface, 17);
+    cancelBtn.position.set(20, 192);
+
+    const restartBtn = createBevelButton('Restart', 130, 44, TOKENS.actionGreen, TOKENS.actionGreenDeep, onConfirmRestart, 0xffffff, 17);
+    restartBtn.position.set(cardW - 150, 192);
+
+    card.addChild(cardBevel, cardBg, iconCircle, replayIcon, title, desc, cancelBtn, restartBtn);
+    setupCardEntrance(this, card, cardW, cardH, width, height);
+    this.addChild(card);
+  }
+
+  update(dt) {
+    stepCardEntrance(this, dt);
+  }
+}
+
 export class OutOfHeartsModal extends Container {
   constructor({
     coins,
@@ -253,14 +326,11 @@ export class OutOfHeartsModal extends Container {
     this.getRemainingMs = getRemainingMs;
     this.shakeTime = 0;
 
-    const backdrop = new Graphics()
-      .rect(0, 0, width, height)
-      .fill({ color: 0x0f172a, alpha: 0.72 });
-    backdrop.eventMode = 'static';
+    const backdrop = createDismissibleBackdrop(width, height, 0.72, onClose);
     this.addChild(backdrop);
 
     const cardW = 340;
-    const cardH = 340;
+    const cardH = 360;
     const card = new Container();
     card.position.set((width - cardW) / 2, (height - cardH) / 2);
     this.card = card;
@@ -293,7 +363,7 @@ export class OutOfHeartsModal extends Container {
       }),
     });
     title.anchor.set(0.5, 0);
-    title.position.set(cardW / 2, 86);
+    title.position.set(cardW / 2, 84);
 
     const timerText = new Text({
       text: `Next ♥ in ${formatCountdown(this.getRemainingMs ? this.getRemainingMs() : 0)}`,
@@ -305,46 +375,63 @@ export class OutOfHeartsModal extends Container {
       }),
     });
     timerText.anchor.set(0.5, 0);
-    timerText.position.set(cardW / 2, 124);
+    timerText.position.set(cardW / 2, 120);
     this.timerText = timerText;
+
+    const feedbackText = new Text({
+      text: 'Wait for a heart or refill with coins:',
+      style: new TextStyle({
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: 12,
+        fontWeight: '700',
+        fill: 0x475569,
+      }),
+    });
+    feedbackText.anchor.set(0.5, 0);
+    feedbackText.position.set(cardW / 2, 145);
+    this.feedbackText = feedbackText;
 
     const canBuyOne = coins >= HEART_SINGLE_COST;
     const oneBtn = createBevelButton(
-      `+1 Heart (● ${HEART_SINGLE_COST})`,
+      `+1 Heart (${HEART_SINGLE_COST} coins)`,
       cardW - 40,
       46,
-      canBuyOne ? TOKENS.actionGreen : 0x94a3b8,
-      canBuyOne ? TOKENS.actionGreenDeep : 0x64748b,
+      canBuyOne ? TOKENS.actionGreen : 0xe2e8f0,
+      canBuyOne ? TOKENS.actionGreenDeep : 0x94a3b8,
       () => {
         if (!canBuyOne) {
           this.shakeTime = 0.28;
+          feedbackText.text = `Need ${HEART_SINGLE_COST - coins} more coins for +1 Heart!`;
+          feedbackText.style.fill = 0xb91c1c;
           return;
         }
         onBuyOne();
       },
-      0xffffff,
+      canBuyOne ? 0xffffff : 0x334155,
       18,
     );
-    oneBtn.position.set(20, 160);
+    oneBtn.position.set(20, 174);
 
     const canBuyFull = coins >= HEART_FULL_COST;
     const fullBtn = createBevelButton(
-      `Full Refill (● ${HEART_FULL_COST})`,
+      `Full Refill (${HEART_FULL_COST} coins)`,
       cardW - 40,
       46,
-      canBuyFull ? TOKENS.goldCoin : 0x94a3b8,
-      canBuyFull ? TOKENS.goldCoinDeep : 0x64748b,
+      canBuyFull ? TOKENS.goldCoin : 0xe2e8f0,
+      canBuyFull ? TOKENS.goldCoinDeep : 0x94a3b8,
       () => {
         if (!canBuyFull) {
           this.shakeTime = 0.28;
+          feedbackText.text = `Need ${HEART_FULL_COST - coins} more coins for Full Refill!`;
+          feedbackText.style.fill = 0xb91c1c;
           return;
         }
         onBuyFull();
       },
-      canBuyFull ? TOKENS.onWarning : 0xffffff,
+      canBuyFull ? TOKENS.onWarning : 0x334155,
       18,
     );
-    fullBtn.position.set(20, 218);
+    fullBtn.position.set(20, 232);
 
     const closeBtn = createBevelButton(
       'Back to Map',
@@ -356,9 +443,9 @@ export class OutOfHeartsModal extends Container {
       TOKENS.inverseSurface,
       17,
     );
-    closeBtn.position.set(20, 276);
+    closeBtn.position.set(20, 294);
 
-    card.addChild(cardBevel, cardBg, heartCircle, heartIcon, title, timerText, oneBtn, fullBtn, closeBtn);
+    card.addChild(cardBevel, cardBg, heartCircle, heartIcon, title, timerText, feedbackText, oneBtn, fullBtn, closeBtn);
     setupCardEntrance(this, card, cardW, cardH, width, height);
     this.card = card;
     this.cardBaseX = this._cardBaseX;

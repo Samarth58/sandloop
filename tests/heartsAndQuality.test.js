@@ -14,7 +14,7 @@ import {
 import { calculateLevelStars } from '../src/game/progression.js';
 import { SandSimulation } from '../src/game/sandSim.js';
 import { LevelFailedScreen, VictoryScreen } from '../src/game/flowScreens.js';
-import { OutOfHeartsModal, ResetConfirmationModal, SettingsModal } from '../src/game/modals.js';
+import { OutOfHeartsModal, ResetConfirmationModal, RestartConfirmationModal, SettingsModal } from '../src/game/modals.js';
 import { DEFAULT_SAVE } from '../src/game/saveSystem.js';
 
 test('hearts: consume, zero-heart gate, timed regeneration, and coin refill', () => {
@@ -73,6 +73,7 @@ test('OutOfHeartsModal updates countdown and shakes when coins are insufficient'
   for (const m of [
     new SettingsModal({ soundEnabled: true, onToggleSound: () => {}, onResume: () => {}, onRequestReset: () => {} }),
     new ResetConfirmationModal({ onCancel: () => {}, onConfirmReset: () => {} }),
+    new RestartConfirmationModal({ onCancel: () => {}, onConfirmRestart: () => {} }),
   ]) {
     assert.equal(m._card.alpha, 0);
     m.update(0.25);
@@ -80,6 +81,22 @@ test('OutOfHeartsModal updates countdown and shakes when coins are insufficient'
     assert.ok(Math.abs(m._card.scale.x - 1) < 1e-6);
     m.destroy({ children: true });
   }
+
+  // Backdrop click closes SettingsModal
+  let resumed = false;
+  const settings = new SettingsModal({
+    soundEnabled: true,
+    onToggleSound: () => {},
+    onResume: () => {
+      resumed = true;
+    },
+    onRequestReset: () => {},
+  });
+  const backdrop = settings.children[0];
+  backdrop.emit('pointerdown', { target: backdrop });
+  backdrop.emit('pointerup', { target: backdrop });
+  assert.equal(resumed, true);
+  settings.destroy({ children: true });
 });
 
 test('SandSimulation detects loss on empty-tray and empty-belt softlock', () => {

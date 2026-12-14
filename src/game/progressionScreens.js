@@ -1,5 +1,5 @@
 import { Container, FillGradient, Graphics, Text, TextStyle } from 'pixi.js';
-import { createBevelButton, TOKENS } from './flowScreens.js';
+import { createBevelButton, drawVectorGlyph, TOKENS } from './flowScreens.js';
 import { getAllLevels } from './levelRegistry.js';
 import { clampLevelIndex, getLevelStatus } from './progression.js';
 import { TrackTrolleyCartView } from './railwayView.js';
@@ -26,14 +26,16 @@ function createTopStatsBar({ coins, hearts, onBack }) {
     .roundRect(428, 22, 92, 34, 17)
     .fill(TOKENS.surfaceLowest)
     .stroke({ width: 2, color: TOKENS.tileBorder });
+  const coinGlyph = drawVectorGlyph('coin');
+  coinGlyph.position.set(444, 39);
   const coinText = new Text({
-    text: `● ${coins}`,
+    text: `${coins}`,
     style: new TextStyle({ fontFamily: '"Source Code Pro", monospace', fontSize: 13, fontWeight: '800', fill: TOKENS.goldCoinDeep }),
   });
   coinText.anchor.set(0.5);
-  coinText.position.set(474, 39);
+  coinText.position.set(482, 39);
 
-  bar.addChild(heartPill, heartText, coinPill, coinText);
+  bar.addChild(heartPill, heartText, coinPill, coinGlyph, coinText);
   return bar;
 }
 
@@ -342,18 +344,25 @@ export class LevelProgressionMapScreen extends Container {
         node.addChild(stars);
       }
 
+      const nameY = isCompleted ? 56 : 42;
       const nameLabel = new Text({
         text: lvl.name,
         style: new TextStyle({
           fontFamily: 'system-ui, sans-serif',
           fontSize: 11,
           fontWeight: '800',
-          fill: isLocked ? 0x64748b : 0x1e293b,
+          fill: isLocked ? 0x475569 : 0x0f172a,
         }),
       });
       nameLabel.anchor.set(0.5);
-      nameLabel.position.set(0, isCompleted ? 56 : 42);
-      node.addChild(nameLabel);
+      nameLabel.position.set(0, nameY);
+
+      const pillW = Math.max(66, Math.min(132, lvl.name.length * 6.8 + 18));
+      const namePill = new Graphics()
+        .roundRect(-pillW / 2, nameY - 10, pillW, 20, 10)
+        .fill({ color: 0xfff3d6, alpha: 0.94 })
+        .stroke({ width: 1.2, color: isCurrent ? TOKENS.actionGreenDeep : 0xe6c98a });
+      node.addChild(namePill, nameLabel);
 
       const entry = {
         node,

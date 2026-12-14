@@ -14,6 +14,7 @@ export const DEFAULT_SAVE = {
   completedLevels: [],
   starsByLevel: {},
   soundEnabled: true,
+  onboardingSeen: false,
 };
 
 export function validateSave(raw, levels = getAllLevels()) {
@@ -58,6 +59,10 @@ export function validateSave(raw, levels = getAllLevels()) {
   );
 
   const soundEnabled = typeof raw.soundEnabled === 'boolean' ? raw.soundEnabled : DEFAULT_SAVE.soundEnabled;
+  const onboardingSeen =
+    typeof raw.onboardingSeen === 'boolean'
+      ? raw.onboardingSeen
+      : completedLevels.length > 0 || currentLevelIndex > 0;
 
   return {
     version: SAVE_VERSION,
@@ -69,6 +74,7 @@ export function validateSave(raw, levels = getAllLevels()) {
     completedLevels,
     starsByLevel,
     soundEnabled,
+    onboardingSeen,
   };
 }
 
@@ -98,6 +104,7 @@ export function resetProgressState(currentState, levels = getAllLevels()) {
     completedLevels: [],
     starsByLevel: {},
     soundEnabled: typeof currentState?.soundEnabled === 'boolean' ? currentState.soundEnabled : true,
+    onboardingSeen: typeof currentState?.onboardingSeen === 'boolean' ? currentState.onboardingSeen : false,
   };
   return saveState(next, levels);
 }

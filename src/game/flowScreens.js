@@ -176,9 +176,36 @@ export function createBevelButton(
   return btn;
 }
 
-function createIconCircleButton(symbol, onTap, size = 40) {
-  return createBevelButton(
-    symbol,
+export function drawVectorGlyph(kind, color = 0x0c69a8, bgHole = 0xffffff) {
+  const g = new Graphics();
+  if (kind === 'settings') {
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      g.circle(Math.cos(a) * 6.5, Math.sin(a) * 6.5, 2.3).fill(color);
+    }
+    g.circle(0, 0, 5.5).fill(color).circle(0, 0, 2.5).fill(bgHole);
+  } else if (kind === 'replay') {
+    g.arc(0, 0, 6.5, -Math.PI * 0.75, Math.PI * 0.75).stroke({ width: 2.4, color });
+    g.poly([-6, -6, -1, -7, -5, -2]).fill(color);
+  } else if (kind === 'home') {
+    g.poly([0, -8, -8, -1, 8, -1]).fill(color);
+    g.rect(-6, -1, 12, 8).fill(color);
+    g.rect(-2, 2, 4, 5).fill(bgHole);
+  } else if (kind === 'warn') {
+    g.poly([0, -9, -9, 7, 9, 7]).fill(color);
+    g.roundRect(-1.3, -4, 2.6, 6, 1).fill(bgHole);
+    g.circle(0, 4.2, 1.4).fill(bgHole);
+  } else if (kind === 'coin') {
+    g.circle(0, 0, 6.5).fill(0xfbbf24).stroke({ width: 1.5, color: 0xb45309 });
+    g.circle(-1.5, -1.5, 2).fill(0xfef08a);
+  }
+  return g;
+}
+
+function createIconCircleButton(symbolOrKind, onTap, size = 40) {
+  const isVector = ['settings', 'replay', 'home', 'warn'].includes(symbolOrKind);
+  const btn = createBevelButton(
+    isVector ? '' : symbolOrKind,
     size,
     size,
     TOKENS.surfaceLowest,
@@ -187,12 +214,18 @@ function createIconCircleButton(symbol, onTap, size = 40) {
     TOKENS.lightPrimary,
     18,
   );
+  if (isVector) {
+    const glyph = drawVectorGlyph(symbolOrKind, TOKENS.lightPrimary, TOKENS.surfaceLowest);
+    glyph.position.set(size / 2, size / 2);
+    btn.addChild(glyph);
+  }
+  return btn;
 }
 
 function createHudBar(heartsLabel, coinsValue, onSettings) {
   const hud = new Container();
 
-  const settingsBtn = createIconCircleButton('⚙', onSettings || (() => {}), 40);
+  const settingsBtn = createIconCircleButton('settings', onSettings || (() => {}), 40);
   settingsBtn.position.set(20, 20);
   hud.addChild(settingsBtn);
 
@@ -213,13 +246,15 @@ function createHudBar(heartsLabel, coinsValue, onSettings) {
   heartText.anchor.set(0.5);
   heartText.position.set(377, 39);
 
-  // Coin pill
+  // Coin pill with vector coin icon
   const coinPill = new Graphics()
     .roundRect(428, 22, 92, 34, 17)
     .fill(TOKENS.surfaceLowest)
     .stroke({ width: 2, color: TOKENS.tileBorder });
+  const coinGlyph = drawVectorGlyph('coin');
+  coinGlyph.position.set(444, 39);
   const coinText = new Text({
-    text: `● ${coinsValue}`,
+    text: `${coinsValue}`,
     style: new TextStyle({
       fontFamily: '"Source Code Pro", monospace',
       fontSize: 13,
@@ -228,9 +263,9 @@ function createHudBar(heartsLabel, coinsValue, onSettings) {
     }),
   });
   coinText.anchor.set(0.5);
-  coinText.position.set(474, 39);
+  coinText.position.set(482, 39);
 
-  hud.addChild(heartPill, heartText, coinPill, coinText);
+  hud.addChild(heartPill, heartText, coinPill, coinGlyph, coinText);
   hud._heartText = heartText;
   hud._coinText = coinText;
   return hud;
@@ -270,7 +305,7 @@ export class LoadingScreen extends FullBleedKeyArtScreen {
     sandText.position.set(0, -18);
 
     const clearText = new Text({
-      text: 'CLEAR',
+      text: 'LOOP',
       style: new TextStyle({
         fontFamily: 'Boogaloo, system-ui, sans-serif',
         fontSize: 42,
@@ -471,8 +506,10 @@ export class VictoryScreen extends FullBleedKeyArtScreen {
       .roundRect(16, 16, 148, 44, 12)
       .fill(0xfef9c3)
       .stroke({ width: 2, color: TOKENS.goldCoin });
+    const coinRewardGlyph = drawVectorGlyph('coin');
+    coinRewardGlyph.position.set(50, 38);
     const coinReward = new Text({
-      text: `● +${this.rewardCoins}`,
+      text: `+${this.rewardCoins}`,
       style: new TextStyle({
         fontFamily: '"Source Code Pro", monospace',
         fontSize: 18,
@@ -481,7 +518,7 @@ export class VictoryScreen extends FullBleedKeyArtScreen {
       }),
     });
     coinReward.anchor.set(0.5);
-    coinReward.position.set(90, 38);
+    coinReward.position.set(96, 38);
 
     const pctBadge = new Graphics()
       .roundRect(176, 16, 148, 44, 12)
@@ -524,16 +561,17 @@ export class VictoryScreen extends FullBleedKeyArtScreen {
     primaryBtn.position.set(16, 78);
     this.nextBtn = primaryBtn;
 
-    const replayBtn = createIconCircleButton('↻', this.onReplay, 48);
+    const replayBtn = createIconCircleButton('replay', this.onReplay, 48);
     replayBtn.position.set(222, 78);
 
-    const homeBtn = createIconCircleButton('⌂', this.onHome, 48);
+    const homeBtn = createIconCircleButton('home', this.onHome, 48);
     homeBtn.position.set(276, 78);
 
     dock.addChild(
       cardBevel,
       card,
       coinBadge,
+      coinRewardGlyph,
       coinReward,
       pctBadge,
       pctText,
@@ -557,7 +595,7 @@ export class VictoryScreen extends FullBleedKeyArtScreen {
         const coinProgress = Math.min(1, Math.max(0, (t - 0.25) / 0.65));
         const startCoins = Math.max(0, this.coins - this.rewardCoins);
         const currentCoins = Math.round(startCoins + this.rewardCoins * coinProgress);
-        this.hud._coinText.text = `● ${currentCoins}`;
+        this.hud._coinText.text = `${currentCoins}`;
       }
     }
     if (this.banner) {
@@ -683,7 +721,9 @@ export class LevelFailedScreen extends FullBleedKeyArtScreen {
     this.dockBaseX = (width - dockW) / 2;
 
     const helper = new Text({
-      text: canAfford ? 'Clear 2 railway slots to keep mining!' : 'Need 100 coins for +2 slots — retry or return!',
+      text: canAfford
+        ? 'Clear 2 railway slots to keep mining!'
+        : `Need ${100 - this.coins} more coins for +2 slots`,
       style: new TextStyle({
         fontFamily: 'system-ui, sans-serif',
         fontSize: 12.5,
@@ -699,16 +739,17 @@ export class LevelFailedScreen extends FullBleedKeyArtScreen {
       'Add +2 Slots',
       308,
       48,
-      canAfford ? TOKENS.actionGreen : 0x94a3b8,
-      canAfford ? TOKENS.actionGreenDeep : 0x64748b,
+      canAfford ? TOKENS.actionGreen : 0xe2e8f0,
+      canAfford ? TOKENS.actionGreenDeep : 0x94a3b8,
       () => {
         if (!canAfford) {
           this.dockShakeTime = 0.28;
+          helper.text = `Need ${100 - this.coins} more coins!`;
           return;
         }
         this.onAddSlots();
       },
-      0xffffff,
+      canAfford ? 0xffffff : 0x334155,
       20,
     );
     reviveBtn.position.set(16, 44);
@@ -718,17 +759,20 @@ export class LevelFailedScreen extends FullBleedKeyArtScreen {
       .roundRect(234, 54, 74, 28, 14)
       .fill(canAfford ? TOKENS.goldCoin : 0xcbd5e1)
       .stroke({ width: 1.5, color: canAfford ? TOKENS.goldCoinDeep : 0x64748b });
+    const costCoin = drawVectorGlyph('coin');
+    costCoin.scale.set(0.8);
+    costCoin.position.set(248, 68);
     const costText = new Text({
-      text: '● 100',
+      text: '100',
       style: new TextStyle({
         fontFamily: '"Source Code Pro", monospace',
         fontSize: 13,
         fontWeight: '800',
-        fill: canAfford ? TOKENS.onWarning : 0x475569,
+        fill: canAfford ? TOKENS.onWarning : 0x334155,
       }),
     });
     costText.anchor.set(0.5);
-    costText.position.set(271, 68);
+    costText.position.set(279, 68);
 
     // Secondary Row
     const tryAgainBtn = createBevelButton(
@@ -743,7 +787,7 @@ export class LevelFailedScreen extends FullBleedKeyArtScreen {
     );
     tryAgainBtn.position.set(16, 108);
 
-    const homeBtn = createIconCircleButton('⌂', this.onHome, 48);
+    const homeBtn = createIconCircleButton('home', this.onHome, 48);
     homeBtn.position.set(276, 108);
 
     dock.addChild(
@@ -752,6 +796,7 @@ export class LevelFailedScreen extends FullBleedKeyArtScreen {
       helper,
       reviveBtn,
       costPill,
+      costCoin,
       costText,
       tryAgainBtn,
       homeBtn,

@@ -31,6 +31,7 @@ test('save/load round trip persists coins, hearts, level, highestUnlocked, stars
     completedLevels: [1, 2],
     starsByLevel: { 1: 3, 2: 2 },
     soundEnabled: false,
+    onboardingSeen: true,
   };
   saveState(updated);
 

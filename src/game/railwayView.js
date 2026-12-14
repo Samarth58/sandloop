@@ -186,6 +186,17 @@ export class RailwayTrackView extends Container {
   }
 }
 
+function drawColorAccessibilityMark(g, colorKey, cx, cy) {
+  if (colorKey === 'pink') {
+    g.circle(cx, cy, 4).stroke({ width: 1.8, color: 0xffffff, alpha: 0.78 });
+  } else if (colorKey === 'red') {
+    g.poly([cx, cy - 4.5, cx - 4.5, cy + 3.5, cx + 4.5, cy + 3.5]).fill({ color: 0xffffff, alpha: 0.72 });
+  } else if (colorKey === 'coral') {
+    g.rect(cx - 4.5, cy - 1.2, 9, 2.4).fill({ color: 0xffffff, alpha: 0.75 });
+    g.rect(cx - 1.2, cy - 4.5, 2.4, 9).fill({ color: 0xffffff, alpha: 0.75 });
+  }
+}
+
 export class TrackTrolleyCartView extends Container {
   constructor(colorKey) {
     super();
@@ -235,6 +246,8 @@ export class TrackTrolleyCartView extends Container {
     // Under-cart rail shadow + trapezoid 3D mining cart + spinning steel wheels
     g.ellipse(59, 55, 28, 4).fill({ color: 0x0f172a, alpha: 0.28 });
     g.poly([28, 28, 90, 28, 84, 49, 34, 49]).fill(p.mid).stroke({ width: 2, color: p.stroke, join: 'round' });
+    drawColorAccessibilityMark(g, this.colorKey, 39, 39);
+    this.fillText.position.set(63, 39);
 
     const drawWheel = (w) => {
       w.circle(0, 0, 5).fill(0x1e293b);
@@ -305,6 +318,7 @@ export class HollowFloorTrolleyView extends Container {
     g.roundRect(10, 8, 30, 60, 5.5).fill(p.dark);
     g.poly([10, 8, 40, 8, 35, 17, 15, 17]).fill({ color: p.stroke, alpha: 0.78 });
     g.roundRect(15, 17, 20, 42, 3).fill({ color: p.stroke, alpha: 0.62 });
+    drawColorAccessibilityMark(g, this.colorKey, 25, 38);
 
     // Top-down worker with striding boots, shoulders, head & pushing arm
     g.ellipse(21, 101, 3.2, 4.5).fill(0x0f172a);

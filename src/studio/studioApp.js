@@ -15,6 +15,14 @@ function hexCss(hex) {
   return `#${hex.toString(16).padStart(6, '0')}`;
 }
 
+const ICONS = {
+  play: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><polygon points="4,2 13,8 4,14"/></svg>',
+  pause: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="3" x2="5" y2="13"/><line x1="11" y1="3" x2="11" y2="13"/></svg>',
+  up: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3,10 8,5 13,10"/></svg>',
+  down: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3,6 8,11 13,6"/></svg>',
+  close: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg>',
+};
+
 function bootStudio() {
   const root = document.getElementById('studio-root');
   if (!root) return;
@@ -36,33 +44,33 @@ function bootStudio() {
     <div class="studio-shell">
       <header class="studio-topbar">
         <div class="studio-title">
-          <span>Sand Loop Studio</span>
-          <span style="font-size:12px;color:#94a3b8;font-weight:600;">Image-to-Level Generator</span>
+          <h1>Sand Loop Studio</h1>
+          <span class="studio-subtitle">Image-to-Level Generator</span>
         </div>
         <div class="studio-actions">
-          <button class="btn" id="btn-undo" disabled>Undo</button>
-          <button class="btn" id="btn-redo" disabled>Redo</button>
-          <button class="btn" id="btn-save-draft" disabled>Save Draft</button>
-          <button class="btn" id="btn-export" disabled>Export JSON</button>
-          <label class="btn" style="display:inline-flex;align-items:center;">
+          <button class="btn" id="btn-undo" type="button" disabled>Undo</button>
+          <button class="btn" id="btn-redo" type="button" disabled>Redo</button>
+          <button class="btn" id="btn-save-draft" type="button" disabled>Save Draft</button>
+          <button class="btn" id="btn-export" type="button" disabled>Export JSON</button>
+          <label class="btn" for="input-import-json">
             Import JSON
             <input type="file" id="input-import-json" accept=".json,application/json" hidden />
           </label>
-          <button class="btn btn-amber" id="btn-validate" disabled>Validate & Playtest</button>
-          <button class="btn btn-green" id="btn-publish" disabled>Publish to Game</button>
-          <a class="btn btn-primary" href="/" style="text-decoration:none;">Open Game</a>
+          <button class="btn btn-amber" id="btn-validate" type="button" disabled>Validate &amp; Playtest</button>
+          <button class="btn btn-green" id="btn-publish" type="button" disabled>Publish to Game</button>
+          <a class="btn btn-primary" href="/">Open Game</a>
         </div>
       </header>
 
       <main class="studio-main">
-        <section class="panel">
-          <h2>1. Image Import & Crop</h2>
+        <section class="panel" aria-label="Image import and analysis">
+          <h2>Image Import &amp; Crop</h2>
           <div class="field">
-            <label for="input-image">Upload PNG / JPG / JPEG / WebP</label>
+            <label for="input-image">Upload PNG, JPG, JPEG, or WebP</label>
             <input type="file" id="input-image" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" />
           </div>
           <div class="preview-box" id="image-preview">
-            <span style="color:#64748b;font-size:12px;">No reference image loaded</span>
+            <span class="preview-empty">No reference image loaded</span>
           </div>
           <div class="row">
             <div class="field" style="flex:1;">
@@ -98,44 +106,44 @@ function bootStudio() {
               </select>
             </div>
           </div>
-          <button class="btn btn-primary" id="btn-generate" disabled>Analyze & Generate 2 Versions</button>
-          <div id="analysis-summary" class="status-box" style="display:none;"></div>
+          <button class="btn btn-primary" id="btn-generate" type="button" disabled>Analyze &amp; Generate 2 Versions</button>
+          <div id="analysis-summary" class="status-box" hidden></div>
         </section>
 
-        <section class="panel canvas-stage">
-          <div class="tabs" style="width:100%;max-width:420px;">
-            <button class="tab-btn" id="tab-faithful">Faithful Recreation</button>
-            <button class="tab-btn active" id="tab-optimized">Gameplay Optimized</button>
+        <section class="panel canvas-stage" aria-label="Level canvas editor">
+          <div class="tabs" role="tablist" aria-label="Generated level variant">
+            <button class="tab-btn" id="tab-faithful" type="button" role="tab" aria-selected="false">Faithful Recreation</button>
+            <button class="tab-btn active" id="tab-optimized" type="button" role="tab" aria-selected="true">Gameplay Optimized</button>
           </div>
 
           <div class="editor-canvas-wrap">
             <canvas id="editor-canvas" width="392" height="392"></canvas>
           </div>
 
-          <div class="row" style="width:100%;max-width:420px;justify-content:space-between;">
-            <div class="palette-bar" id="palette-bar"></div>
+          <div class="row toolbar-row">
+            <div class="palette-bar" id="palette-bar" role="group" aria-label="Sand color palette"></div>
             <div class="row">
-              <label style="font-size:12px;color:#94a3b8;">Brush
-                <select id="brush-size" style="background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:3px;">
+              <label class="inline-control" for="brush-size">Brush
+                <select id="brush-size">
                   <option value="1">1px</option>
                   <option value="2" selected>3px</option>
                   <option value="3">5px</option>
                 </select>
               </label>
-              <label style="font-size:12px;color:#94a3b8;">Overlay
-                <input type="range" id="overlay-alpha" min="0" max="0.8" step="0.05" value="0.25" style="width:70px;" />
+              <label class="inline-control" for="overlay-alpha">Overlay
+                <input type="range" id="overlay-alpha" min="0" max="0.8" step="0.05" value="0.25" />
               </label>
             </div>
           </div>
 
           <div class="row">
-            <button class="btn" id="btn-preview-toggle" disabled>▶ Live Simulation Preview</button>
-            <button class="btn" id="btn-preview-reset" disabled>Reset Preview</button>
+            <button class="btn" id="btn-preview-toggle" type="button" disabled>${ICONS.play} Live Simulation Preview</button>
+            <button class="btn" id="btn-preview-reset" type="button" disabled>Reset Preview</button>
           </div>
         </section>
 
-        <section class="panel">
-          <h2>3. Properties & Trolleys</h2>
+        <section class="panel" aria-label="Level properties and validation">
+          <h2>Properties &amp; Trolleys</h2>
           <div class="field">
             <label for="prop-name">Level Name</label>
             <input type="text" id="prop-name" placeholder="Select or generate a level" />
@@ -151,14 +159,15 @@ function bootStudio() {
             </div>
           </div>
 
-          <div class="row" style="justify-content:space-between;">
-            <span style="font-size:12px;color:#94a3b8;font-weight:700;">Trolley Queue & Start Positions</span>
-            <button class="btn" id="btn-regen-trolleys" disabled>Auto-Plan Trolleys</button>
+          <div class="row trolley-header">
+            <span class="trolley-heading">Trolley Queue &amp; Start Positions</span>
+            <button class="btn" id="btn-regen-trolleys" type="button" disabled>Auto-Plan Trolleys</button>
           </div>
           <div class="trolley-list" id="trolley-list"></div>
 
-          <h2>4. Validation & Publish</h2>
-          <div id="validation-box" class="status-box">Generate or import a level to validate.</div>
+          <hr class="section-divider" />
+          <h2>Validation &amp; Publish</h2>
+          <div id="validation-box" class="status-box" aria-live="polite">Generate or import a level to validate.</div>
         </section>
       </main>
     </div>
@@ -168,17 +177,24 @@ function bootStudio() {
   const canvas = el('editor-canvas');
   const ctx = canvas.getContext('2d');
 
-  // Build color palette swatches
+  // Build color palette swatches with ARIA state
   const paletteBar = el('palette-bar');
   COLOR_LIST.forEach((c) => {
     const sw = document.createElement('button');
+    sw.type = 'button';
     sw.className = `swatch ${c.id === activeColor ? 'active' : ''}`;
     sw.style.background = hexCss(c.hex);
     sw.title = c.name;
+    sw.setAttribute('aria-label', `${c.name} sand brush`);
+    sw.setAttribute('aria-pressed', String(c.id === activeColor));
     sw.addEventListener('click', () => {
       activeColor = c.id;
-      paletteBar.querySelectorAll('.swatch').forEach((node) => node.classList.remove('active'));
+      paletteBar.querySelectorAll('.swatch').forEach((node) => {
+        node.classList.remove('active');
+        node.setAttribute('aria-pressed', 'false');
+      });
       sw.classList.add('active');
+      sw.setAttribute('aria-pressed', 'true');
     });
     paletteBar.appendChild(sw);
   });
@@ -246,6 +262,8 @@ function bootStudio() {
 
     el('tab-faithful').classList.toggle('active', activeVariant === 'faithful');
     el('tab-optimized').classList.toggle('active', activeVariant === 'optimized');
+    el('tab-faithful').setAttribute('aria-selected', String(activeVariant === 'faithful'));
+    el('tab-optimized').setAttribute('aria-selected', String(activeVariant === 'optimized'));
 
     if (lvl) {
       el('prop-name').value = lvl.name || '';
@@ -261,15 +279,15 @@ function bootStudio() {
         row.className = 'trolley-item';
         const c = COLORS[t.colorId] || COLORS.gold;
         row.innerHTML = `
-          <span style="display:inline-flex;align-items:center;gap:6px;">
-            <span style="width:12px;height:12px;border-radius:50%;background:${hexCss(c.hex)};display:inline-block;"></span>
+          <span class="trolley-label">
+            <span class="trolley-dot" style="background:${hexCss(c.hex)};"></span>
             #${idx + 1} ${c.name}
           </span>
           <span class="row">
-            <input type="number" min="0" max="1" step="0.05" placeholder="tray" value="${typeof t.startPos === 'number' ? t.startPos : ''}" style="width:54px;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:4px;padding:2px 4px;font-size:11px;" title="Start pos on belt (0..1) or empty for tray" />
-            <button class="btn" data-act="up" style="padding:2px 6px;">↑</button>
-            <button class="btn" data-act="down" style="padding:2px 6px;">↓</button>
-            <button class="btn" data-act="del" style="padding:2px 6px;">✕</button>
+            <input type="number" class="trolley-pos-input" min="0" max="1" step="0.05" placeholder="tray" aria-label="Trolley ${idx + 1} belt start position" value="${typeof t.startPos === 'number' ? t.startPos : ''}" title="Start pos on belt (0..1) or empty for tray" />
+            <button class="btn btn-icon" type="button" data-act="up" aria-label="Move trolley ${idx + 1} up">${ICONS.up}</button>
+            <button class="btn btn-icon" type="button" data-act="down" aria-label="Move trolley ${idx + 1} down">${ICONS.down}</button>
+            <button class="btn btn-icon" type="button" data-act="del" aria-label="Remove trolley ${idx + 1}">${ICONS.close}</button>
           </span>
         `;
         const posInput = row.querySelector('input');
@@ -303,7 +321,7 @@ function bootStudio() {
       clearInterval(previewTimer);
       previewTimer = null;
     }
-    el('btn-preview-toggle').textContent = '▶ Live Simulation Preview';
+    el('btn-preview-toggle').innerHTML = `${ICONS.play} Live Simulation Preview`;
   }
 
   function selectVariant(variant) {
@@ -404,8 +422,14 @@ function bootStudio() {
     editor.loadLevel(generatedPair.optimized);
 
     const summary = el('analysis-summary');
-    summary.style.display = 'block';
-    summary.textContent = `Regions: ${analysis.regionCount} • Colors: ${analysis.palette.join(', ')} • Bottom: ${analysis.bottomColors.join(', ')}`;
+    summary.hidden = false;
+    summary.innerHTML = `
+      <div class="analysis-stats">
+        <span class="stat-chip">Regions: ${analysis.regionCount}</span>
+        <span class="stat-chip">Palette: ${analysis.palette.join(', ')}</span>
+        <span class="stat-chip">Bottom: ${analysis.bottomColors.join(', ')}</span>
+      </div>
+    `;
     syncUI();
   });
 
@@ -470,7 +494,7 @@ function bootStudio() {
       previewSim = new SandSimulation(editor.level);
     }
     previewRunning = true;
-    el('btn-preview-toggle').textContent = '⏸ Pause Preview';
+    el('btn-preview-toggle').innerHTML = `${ICONS.pause} Pause Preview`;
     previewTimer = setInterval(() => {
       if (!previewSim || previewSim.state !== 'playing') {
         stopPreview();
