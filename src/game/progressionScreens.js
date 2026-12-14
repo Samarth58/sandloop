@@ -1,0 +1,475 @@
+import { Container, FillGradient, Graphics, Text, TextStyle } from 'pixi.js';
+import { createBevelButton, TOKENS } from './flowScreens.js';
+import { getAllLevels } from './levelRegistry.js';
+import { clampLevelIndex, getLevelStatus } from './progression.js';
+import { TrackTrolleyCartView } from './railwayView.js';
+
+function createTopStatsBar({ coins, hearts, onBack }) {
+  const bar = new Container();
+
+  const backBtn = createBevelButton('←', 44, 40, TOKENS.surfaceLowest, TOKENS.tileBorder, onBack, TOKENS.lightPrimary, 20);
+  backBtn.position.set(20, 20);
+  bar.addChild(backBtn);
+
+  const heartPill = new Graphics()
+    .roundRect(334, 22, 86, 34, 17)
+    .fill(TOKENS.surfaceLowest)
+    .stroke({ width: 2, color: TOKENS.tileBorder });
+  const heartText = new Text({
+    text: hearts >= 5 ? '♥ FULL' : `♥ ${hearts}`,
+    style: new TextStyle({ fontFamily: 'system-ui, sans-serif', fontSize: 13, fontWeight: '800', fill: TOKENS.heartRed }),
+  });
+  heartText.anchor.set(0.5);
+  heartText.position.set(377, 39);
+
+  const coinPill = new Graphics()
+    .roundRect(428, 22, 92, 34, 17)
+    .fill(TOKENS.surfaceLowest)
+    .stroke({ width: 2, color: TOKENS.tileBorder });
+  const coinText = new Text({
+    text: `● ${coins}`,
+    style: new TextStyle({ fontFamily: '"Source Code Pro", monospace', fontSize: 13, fontWeight: '800', fill: TOKENS.goldCoinDeep }),
+  });
+  coinText.anchor.set(0.5);
+  coinText.position.set(474, 39);
+
+  bar.addChild(heartPill, heartText, coinPill, coinText);
+  return bar;
+}
+
+function attachVerticalScroll(container, viewportY, viewportH, contentH, { initialScrollY = 0, trackX = 524 } = {}) {
+  const maxScroll = Math.max(0, contentH - viewportH);
+  let scrollY = Math.max(-maxScroll, Math.min(0, initialScrollY));
+  let targetScrollY = scrollY;
+  let dragging = false;
+  let lastY = 0;
+
+  container.y = viewportY + scrollY;
+
+  // Subtle vertical scrollbar indicator
+  const scrollbarTrack = new Graphics();
+  const scrollbarThumb = new Graphics();
+  const showBar = maxScroll > 4;
+  if (showBar) {
+    scrollbarTrack
+      .roundRect(trackX, viewportY + 4, 5, viewportH - 8, 2.5)
+      .fill({ color: 0x0f172a, alpha: 0.1 });
+  }
+
+  const updateThumb = () => {
+    if (!showBar) return;
+    const trackH = viewportH - 8;
+    const thumbH = Math.max(32, (viewportH / contentH) * trackH);
+    const ratio = maxScroll > 0 ? -scrollY / maxScroll : 0;
+    const thumbY = viewportY + 4 + ratio * (trackH - thumbH);
+    scrollbarThumb
+      .clear()
+      .roundRect(trackX, thumbY, 5, thumbH, 2.5)
+      .fill({ color: 0x0c69a8, alpha: 0.45 });
+  };
+  updateThumb();
+
+  const applyScroll = (next, immediate = false) => {
+    targetScrollY = Math.max(-maxScroll, Math.min(0, next));
+    if (immediate) {
+      scrollY = targetScrollY;
+      container.y = viewportY + scrollY;
+      updateThumb();
+    }
+  };
+
+  container.eventMode = 'static';
+  container.on('pointerdown', (e) => {
+    dragging = true;
+    lastY = e.global.y;
+  });
+  container.on('globalpointermove', (e) => {
+    if (!dragging) return;
+    const dy = e.global.y - lastY;
+    lastY = e.global.y;
+    applyScroll(targetScrollY + dy, true);
+  });
+  container.on('pointerup', () => {
+    dragging = false;
+  });
+  container.on('pointerupoutside', () => {
+    dragging = false;
+  });
+
+  const onWheel = (e) => {
+    applyScroll(targetScrollY - e.deltaY * 0.65);
+  };
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('wheel', onWheel, { passive: true });
+  }
+
+  return {
+    scrollbarTrack,
+    scrollbarThumb,
+    update(dt) {
+      if (Math.abs(targetScrollY - scrollY) > 0.25) {
+        scrollY += (targetScrollY - scrollY) * Math.min(1, dt * 16);
+        container.y = viewportY + scrollY;
+        updateThumb();
+      }
+    },
+    cleanup() {
+      if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+        window.removeEventListener('wheel', onWheel);
+      }
+    },
+  };
+}
+
+function createAmbientClouds(width, height) {
+  const layer = new Container();
+  const clouds = [];
+  for (let i = 0; i < 4; i++) {
+    const cloud = new Graphics();
+    cloud.ellipse(0, 0, 56 + i * 10, 18).fill({ color: 0xffffff, alpha: 0.28 });
+    cloud.ellipse(-26, 4, 34, 14).fill({ color: 0xffffff, alpha: 0.24 });
+    cloud.ellipse(28, 5, 30, 13).fill({ color: 0xffffff, alpha: 0.24 });
+    cloud.position.set((i * 150) % (width + 80), 85 + i * 190);
+    layer.addChild(cloud);
+    clouds.push({ gfx: cloud, speed: 10 + i * 4, baseY: cloud.y, phase: i * 1.4 });
+  }
+  return {
+    layer,
+    update(dt, elapsed) {
+      for (const c of clouds) {
+        c.gfx.x += c.speed * dt;
+        c.gfx.y = c.baseY + Math.sin(elapsed * 0.9 + c.phase) * 4;
+        if (c.gfx.x > width + 90) {
+          c.gfx.x = -90;
+        }
+      }
+    },
+  };
+}
+
+export class LevelProgressionMapScreen extends Container {
+  constructor({ saveData, onSelectLevel, onBack, width = 540, height = 960 }) {
+    super();
+    this.elapsed = 0;
+    this.scrollCtrl = null;
+    this.nodeEntries = [];
+    this.decoTrolley = null;
+    this.decoTrolleyBaseY = 0;
+    this.clouds = null;
+    this.continueBtn = null;
+
+    // Sky gradient backdrop
+    const bg = new Graphics()
+      .rect(0, 0, width, height)
+      .fill(new FillGradient({
+        type: 'linear',
+        start: { x: 0, y: 0 },
+        end: { x: 0, y: 1 },
+        colorStops: [
+          { offset: 0, color: 0x8ec5fc },
+          { offset: 1, color: 0xdce9fa },
+        ],
+      }));
+    this.addChild(bg);
+
+    this.clouds = createAmbientClouds(width, height);
+    this.addChild(this.clouds.layer);
+
+    const topBar = createTopStatsBar({
+      coins: saveData.coins,
+      hearts: saveData.hearts,
+      onBack,
+    });
+    this.addChild(topBar);
+
+    const heading = new Text({
+      text: 'Sand Mine Map',
+      style: new TextStyle({
+        fontFamily: 'Boogaloo, system-ui, sans-serif',
+        fontSize: 32,
+        fontWeight: '900',
+        fill: TOKENS.inverseSurface,
+      }),
+    });
+    heading.anchor.set(0.5, 0);
+    heading.position.set(width / 2, 66);
+    this.addChild(heading);
+
+    const levels = getAllLevels();
+    const completedCount = levels.filter((_, i) => getLevelStatus(saveData, i).isCompleted).length;
+    const totalStars = levels.length * 3;
+    const earnedStars = levels.reduce((sum, lvl) => sum + (saveData.starsByLevel[lvl.id] || 0), 0);
+    const statsPill = new Graphics()
+      .roundRect(width / 2 - 118, 104, 236, 26, 13)
+      .fill(TOKENS.inverseSurface)
+      .stroke({ width: 1.5, color: TOKENS.goldCoin });
+    const statsText = new Text({
+      text: `✔ ${completedCount}/${levels.length} Levels   ★ ${earnedStars}/${totalStars}`,
+      style: new TextStyle({
+        fontFamily: '"Source Code Pro", monospace',
+        fontSize: 11.5,
+        fontWeight: '800',
+        fill: TOKENS.goldCoin,
+      }),
+    });
+    statsText.anchor.set(0.5);
+    statsText.position.set(width / 2, 117);
+    this.addChild(statsPill, statsText);
+
+    const mapTop = 140;
+    const mapH = height - mapTop - 104;
+    const mapPadX = 20;
+    const mapW = width - mapPadX * 2;
+
+    // Framed hint-cream map card (#FFF3D6 with #E6C98A 2px border + 4px bottom lip)
+    const mapCardBevel = new Graphics().roundRect(mapPadX, mapTop + 4, mapW, mapH, 20).fill(0xe6c98a);
+    const mapCardBg = new Graphics()
+      .roundRect(mapPadX, mapTop, mapW, mapH, 20)
+      .fill(0xfff3d6)
+      .stroke({ width: 2, color: 0xe6c98a });
+    this.addChild(mapCardBevel, mapCardBg);
+
+    const mask = new Graphics().roundRect(mapPadX + 2, mapTop + 2, mapW - 4, mapH - 4, 18).fill(0xffffff);
+    const mapContent = new Container();
+    mapContent.position.set(0, mapTop);
+    mapContent.mask = mask;
+    this.addChild(mask, mapContent);
+
+    const nodeSpacingY = 128;
+    const points = levels.map((_, idx) => ({
+      x: width / 2 + Math.sin(idx * 1.15) * 115,
+      y: 70 + idx * nodeSpacingY,
+    }));
+    const contentH = points[points.length - 1].y + 100;
+
+    // Decorative sand dunes & rocks across full scrollable map
+    const decoCount = Math.ceil(contentH / 140);
+    for (let i = 0; i < decoCount; i++) {
+      const dune = new Graphics()
+        .ellipse(i % 2 === 0 ? 70 : width - 70, 90 + i * 140, 95, 36)
+        .fill({ color: 0xfde68a, alpha: 0.55 });
+      const rock = new Graphics()
+        .circle(i % 2 === 0 ? width - 54 : 54, 130 + i * 140, 14)
+        .fill(0xb4a795);
+      mapContent.addChild(dune, rock);
+    }
+
+    // Winding railway path: sleepers + steel rails
+    for (let i = 0; i < points.length - 1; i++) {
+      const p1 = points[i];
+      const p2 = points[i + 1];
+      const steps = 10;
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        const sx = p1.x + (p2.x - p1.x) * t;
+        const sy = p1.y + (p2.y - p1.y) * t;
+        const sleeper = new Graphics().roundRect(sx - 18, sy - 4, 36, 8, 2).fill(0x92400e);
+        mapContent.addChild(sleeper);
+      }
+      const railL = new Graphics().moveTo(p1.x - 10, p1.y).lineTo(p2.x - 10, p2.y).stroke({ width: 3, color: 0x64748b });
+      const railR = new Graphics().moveTo(p1.x + 10, p1.y).lineTo(p2.x + 10, p2.y).stroke({ width: 3, color: 0x64748b });
+      mapContent.addChild(railL, railR);
+    }
+
+    // Small trolley decoration near current level
+    const currentIdx = clampLevelIndex(saveData.currentLevelIndex);
+    const curPt = points[currentIdx] || points[0];
+    const decoTrolley = new TrackTrolleyCartView('gold');
+    decoTrolley.scale.set(0.55);
+    decoTrolley.position.set(curPt.x + 36, curPt.y - 26);
+    this.decoTrolley = decoTrolley;
+    this.decoTrolleyBaseY = curPt.y - 26;
+    mapContent.addChild(decoTrolley);
+
+    // Level nodes
+    levels.forEach((lvl, idx) => {
+      const pt = points[idx];
+      const { isCompleted, isCurrent, isLocked, stars: starCount } = getLevelStatus(saveData, idx);
+
+      const node = new Container();
+      node.position.set(pt.x, pt.y);
+
+      let glow = null;
+      if (isCurrent) {
+        glow = new Graphics().circle(0, 0, 44).fill({ color: TOKENS.actionGreen, alpha: 0.25 });
+        const curPill = new Graphics().roundRect(-34, -52, 68, 20, 10).fill(TOKENS.inverseSurface);
+        const curLabel = new Text({
+          text: 'CURRENT',
+          style: new TextStyle({ fontFamily: '"Source Code Pro", monospace', fontSize: 10, fontWeight: '800', fill: 0xffffff }),
+        });
+        curLabel.anchor.set(0.5);
+        curLabel.position.set(0, -42);
+        node.addChild(glow, curPill, curLabel);
+      }
+
+      const fill = isCurrent ? TOKENS.actionGreen : isCompleted ? 0x38bdf8 : isLocked ? 0xcbd5e1 : 0xe0f2fe;
+      const stroke = isCurrent ? TOKENS.actionGreenDeep : isCompleted ? 0x0284c7 : isLocked ? 0x94a3b8 : 0x38bdf8;
+
+      const circle = new Graphics().circle(0, 3, 30).fill(stroke).circle(0, 0, 30).fill(fill).stroke({ width: 3, color: stroke });
+      const label = new Text({
+        text: isLocked ? '🔒' : `${lvl.id}`,
+        style: new TextStyle({
+          fontFamily: 'Boogaloo, system-ui, sans-serif',
+          fontSize: isLocked ? 22 : 26,
+          fontWeight: '900',
+          fill: isLocked ? 0x475569 : isCurrent || isCompleted ? 0xffffff : 0x0c4a6e,
+        }),
+      });
+      label.anchor.set(0.5);
+
+      node.addChild(circle, label);
+
+      if (isCompleted) {
+        const checkBadge = new Graphics()
+          .circle(22, -22, 10)
+          .fill(TOKENS.actionGreen)
+          .stroke({ width: 2, color: 0xffffff });
+        const checkMark = new Text({
+          text: '✓',
+          style: new TextStyle({ fontFamily: 'system-ui, sans-serif', fontSize: 12, fontWeight: '900', fill: 0xffffff }),
+        });
+        checkMark.anchor.set(0.5);
+        checkMark.position.set(22, -22);
+        node.addChild(checkBadge, checkMark);
+
+        const earned = Math.max(1, Math.min(3, starCount || 3));
+        const stars = new Text({
+          text: `${'★'.repeat(earned)}${'☆'.repeat(3 - earned)}`,
+          style: new TextStyle({ fontFamily: 'system-ui, sans-serif', fontSize: 14, fill: TOKENS.goldCoin }),
+        });
+        stars.anchor.set(0.5);
+        stars.position.set(0, 38);
+        node.addChild(stars);
+      }
+
+      const nameLabel = new Text({
+        text: lvl.name,
+        style: new TextStyle({
+          fontFamily: 'system-ui, sans-serif',
+          fontSize: 11,
+          fontWeight: '800',
+          fill: isLocked ? 0x64748b : 0x1e293b,
+        }),
+      });
+      nameLabel.anchor.set(0.5);
+      nameLabel.position.set(0, isCompleted ? 56 : 42);
+      node.addChild(nameLabel);
+
+      const entry = {
+        node,
+        glow,
+        isCurrent,
+        baseX: pt.x,
+        targetScale: 1,
+        currentScale: 1,
+        shakeTime: 0,
+      };
+      this.nodeEntries.push(entry);
+
+      node.eventMode = 'static';
+      if (!isLocked) {
+        node.cursor = 'pointer';
+        let downY = 0;
+        let pressed = false;
+        node.on('pointerover', () => {
+          entry.targetScale = 1.08;
+        });
+        node.on('pointerout', () => {
+          entry.targetScale = 1;
+        });
+        node.on('pointerdown', (e) => {
+          pressed = true;
+          downY = e.global.y;
+          entry.targetScale = 0.93;
+        });
+        node.on('pointerup', (e) => {
+          entry.targetScale = 1.04;
+          if (!pressed) return;
+          pressed = false;
+          if (Math.abs(e.global.y - downY) < 10) {
+            onSelectLevel(idx);
+          }
+        });
+        node.on('pointerupoutside', () => {
+          pressed = false;
+          entry.targetScale = 1;
+        });
+      } else {
+        node.cursor = 'not-allowed';
+        let downY = 0;
+        node.on('pointerdown', (e) => {
+          downY = e.global.y;
+        });
+        node.on('pointerup', (e) => {
+          if (Math.abs(e.global.y - downY) < 10) {
+            entry.shakeTime = 0.28;
+          }
+        });
+      }
+
+      mapContent.addChild(node);
+    });
+
+    const initialScrollY = -(curPt.y - mapH * 0.45);
+    this.scrollCtrl = attachVerticalScroll(mapContent, mapTop, mapH, contentH, { initialScrollY, trackX: width - 30 });
+    this.addChild(this.scrollCtrl.scrollbarTrack, this.scrollCtrl.scrollbarThumb);
+
+    const currentLvl = levels[currentIdx] || levels[0];
+    const continueBtn = createBevelButton(
+      `Continue Level ${currentLvl.id}`,
+      280,
+      54,
+      TOKENS.actionGreen,
+      TOKENS.actionGreenDeep,
+      () => onSelectLevel(currentIdx),
+      0xffffff,
+      22,
+    );
+    continueBtn.pivot.set(140, 27);
+    continueBtn.position.set(width / 2, height - 55);
+    this.continueBtn = continueBtn;
+    this.addChild(continueBtn);
+  }
+
+  update(dt) {
+    this.elapsed += dt;
+    const t = this.elapsed;
+
+    if (this.clouds) {
+      this.clouds.update(dt, t);
+    }
+    if (this.scrollCtrl) {
+      this.scrollCtrl.update(dt);
+    }
+    if (this.decoTrolley) {
+      this.decoTrolley.y = this.decoTrolleyBaseY + Math.sin(t * 2.8) * 3;
+    }
+    if (this.continueBtn) {
+      this.continueBtn.scale.set(1 + 0.02 * Math.sin(t * 3.2));
+    }
+
+    for (const entry of this.nodeEntries) {
+      const idle = entry.isCurrent && entry.targetScale === 1 ? 1 + 0.04 * Math.sin(t * 3.5) : entry.targetScale;
+      entry.currentScale += (idle - entry.currentScale) * Math.min(1, dt * 16);
+      entry.node.scale.set(entry.currentScale);
+
+      if (entry.glow) {
+        entry.glow.alpha = 0.2 + 0.2 * Math.sin(t * 3.5);
+        entry.glow.scale.set(1 + 0.06 * Math.sin(t * 3.5));
+      }
+
+      if (entry.shakeTime > 0) {
+        entry.shakeTime = Math.max(0, entry.shakeTime - dt);
+        const progress = entry.shakeTime / 0.28;
+        entry.node.x = entry.baseX + Math.sin(progress * Math.PI * 6) * 7 * progress;
+      } else {
+        entry.node.x = entry.baseX;
+      }
+    }
+  }
+
+  destroy(options) {
+    if (this.scrollCtrl) this.scrollCtrl.cleanup();
+    super.destroy(options);
+  }
+}
