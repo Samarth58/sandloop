@@ -11,7 +11,7 @@ import {
   syncHeartsRegen,
 } from './game/heartsSystem.js';
 import { getRegisteredLevel } from './game/levelRegistry.js';
-import { OutOfHeartsModal, ResetConfirmationModal, RestartConfirmationModal, SettingsModal } from './game/modals.js';
+import { HowToPlayModal, OutOfHeartsModal, ResetConfirmationModal, RestartConfirmationModal, SettingsModal } from './game/modals.js';
 import { calculateLevelStars, completeLevel, selectLevel } from './game/progression.js';
 import { LevelProgressionMapScreen } from './game/progressionScreens.js';
 import { SandSimulation } from './game/sandSim.js';
@@ -27,11 +27,20 @@ const LOGICAL_W = 540;
 const LOGICAL_H = 960;
 
 async function boot() {
-  if (typeof document !== 'undefined' && document.fonts?.ready) {
-    await Promise.race([
-      document.fonts.ready,
-      new Promise((resolve) => setTimeout(resolve, 1200)),
-    ]);
+  if (typeof document !== 'undefined' && document.fonts) {
+    try {
+      const fontLoads = [
+        document.fonts.load('400 24px Boogaloo'),
+        document.fonts.load('400 16px Capriola'),
+        document.fonts.load('800 16px "Source Code Pro"'),
+      ];
+      await Promise.race([
+        Promise.allSettled(fontLoads).then(() => document.fonts.ready),
+        new Promise((resolve) => setTimeout(resolve, 800)),
+      ]);
+    } catch {
+      // Fallback to system fonts if external font loading is unavailable
+    }
   }
   const app = new Application();
   await app.init({
@@ -380,6 +389,16 @@ async function boot() {
     modalLayer.addChild(activeModal);
   }
 
+  function openHowToPlayModal() {
+    clearModal();
+    activeModal = new HowToPlayModal({
+      width: LOGICAL_W,
+      height: LOGICAL_H,
+      onClose: () => clearModal(),
+    });
+    modalLayer.addChild(activeModal);
+  }
+
   function openSettingsModal() {
     clearModal();
     activeModal = new SettingsModal({
@@ -391,6 +410,7 @@ async function boot() {
         sfx.setEnabled(enabled);
         saveData = saveState(saveData);
       },
+      onHelp: () => openHowToPlayModal(),
       onResume: () => clearModal(),
       onRequestReset: () => openResetConfirmation(),
     });
@@ -403,6 +423,8 @@ async function boot() {
       width: LOGICAL_W,
       height: LOGICAL_H,
       coins: saveData.coins,
+      hearts: saveData.hearts,
+      getHearts: () => saveData.hearts,
       getRemainingMs: () => {
         saveData = syncHeartsRegen(saveData);
         if (saveData.hearts > 0) {
@@ -428,6 +450,10 @@ async function boot() {
           clearModal();
           loadLevel(pendingIndex);
         }
+      },
+      onResumePlay: () => {
+        clearModal();
+        loadLevel(pendingIndex);
       },
       onClose: () => {
         clearModal();
@@ -503,7 +529,7 @@ async function boot() {
 
     const title = new Text({
       text: 'How to Play Sand Loop',
-      style: new TextStyle({ fontFamily: 'Boogaloo, system-ui, sans-serif', fontSize: 19, fontWeight: '900', fill: 0x0f172a }),
+      style: new TextStyle({ fontFamily: 'Boogaloo, system-ui, sans-serif', fontSize: 19, fontWeight: '400', fill: 0x0f172a }),
     });
     title.position.set(16, 10);
 
@@ -655,6 +681,41 @@ async function boot() {
           sandCtx.globalAlpha = 0.22;
           sandCtx.fillRect(gx, gy, cellW * 0.5, cellH * 0.5);
           sandCtx.globalAlpha = 1;
+        } else if (colorId === 'pink' && x % 2 === 0 && y % 2 === 0) {
+          sandCtx.fillStyle = toCssHex(c.light);
+          sandCtx.globalAlpha = 0.24;
+          sandCtx.fillRect(gx + cellW * 0.2, gy + cellH * 0.2, cellW * 0.5, cellH * 0.5);
+          sandCtx.globalAlpha = 1;
+        } else if (colorId === 'red' && (x + y) % 3 === 0) {
+          sandCtx.fillStyle = toCssHex(c.dark);
+          sandCtx.globalAlpha = 0.24;
+          sandCtx.fillRect(gx, gy, cellW * 0.6, cellH * 0.6);
+          sandCtx.globalAlpha = 1;
+        } else if (colorId === 'sky' && y % 2 === 0) {
+          sandCtx.fillStyle = toCssHex(c.light);
+          sandCtx.globalAlpha = 0.16;
+          sandCtx.fillRect(gx, gy, cellW, cellH * 0.45);
+          sandCtx.globalAlpha = 1;
+        } else if (colorId === 'mint' && x % 2 === 0) {
+          sandCtx.fillStyle = toCssHex(c.dark);
+          sandCtx.globalAlpha = 0.16;
+          sandCtx.fillRect(gx, gy, cellW * 0.45, cellH);
+          sandCtx.globalAlpha = 1;
+        } else if (colorId === 'gold' && (x + y * 2) % 4 === 0) {
+          sandCtx.fillStyle = toCssHex(c.dark);
+          sandCtx.globalAlpha = 0.24;
+          sandCtx.fillRect(gx + cellW * 0.2, gy + cellH * 0.2, cellW * 0.5, cellH * 0.5);
+          sandCtx.globalAlpha = 1;
+        } else if (colorId === 'violet' && (x - y + 64) % 3 === 0) {
+          sandCtx.fillStyle = toCssHex(c.light);
+          sandCtx.globalAlpha = 0.22;
+          sandCtx.fillRect(gx, gy, cellW * 0.55, cellH * 0.55);
+          sandCtx.globalAlpha = 1;
+        } else if (colorId === 'peach' && x % 2 === 1 && y % 2 === 1) {
+          sandCtx.fillStyle = toCssHex(c.dark);
+          sandCtx.globalAlpha = 0.22;
+          sandCtx.fillRect(gx + cellW * 0.25, gy + cellH * 0.25, cellW * 0.5, cellH * 0.5);
+          sandCtx.globalAlpha = 1;
         }
         if (h > 0.68) {
           sandCtx.fillStyle = toCssHex(c.light);
@@ -702,7 +763,11 @@ async function boot() {
   if (typeof window !== 'undefined') {
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && activeModal) {
-        clearModal();
+        if (typeof activeModal.onEscape === 'function') {
+          activeModal.onEscape();
+        } else {
+          clearModal();
+        }
       }
     });
   }

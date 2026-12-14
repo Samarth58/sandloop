@@ -139,7 +139,7 @@ export function createBevelButton(
     style: new TextStyle({
       fontFamily: 'Boogaloo, system-ui, sans-serif',
       fontSize,
-      fontWeight: '800',
+      fontWeight: '400',
       fill: textColor,
     }),
   });
@@ -295,7 +295,7 @@ export class LoadingScreen extends FullBleedKeyArtScreen {
       style: new TextStyle({
         fontFamily: 'Boogaloo, system-ui, sans-serif',
         fontSize: 52,
-        fontWeight: '900',
+        fontWeight: '400',
         fill: 0xfef9c3,
         stroke: { color: 0x78350f, width: 6 },
         dropShadow: { color: 0x78350f, distance: 3, angle: Math.PI / 2, alpha: 0.7 },
@@ -309,7 +309,7 @@ export class LoadingScreen extends FullBleedKeyArtScreen {
       style: new TextStyle({
         fontFamily: 'Boogaloo, system-ui, sans-serif',
         fontSize: 42,
-        fontWeight: '900',
+        fontWeight: '400',
         fill: 0xe0f2fe,
         stroke: { color: 0x0c4a6e, width: 6 },
         dropShadow: { color: 0x0c4a6e, distance: 3, angle: Math.PI / 2, alpha: 0.7 },
@@ -334,7 +334,7 @@ export class LoadingScreen extends FullBleedKeyArtScreen {
       style: new TextStyle({
         fontFamily: 'Boogaloo, system-ui, sans-serif',
         fontSize: 16,
-        fontWeight: '800',
+        fontWeight: '400',
         fill: TOKENS.inverseOnSurface,
       }),
     });
@@ -461,7 +461,7 @@ export class VictoryScreen extends FullBleedKeyArtScreen {
       style: new TextStyle({
         fontFamily: 'Boogaloo, system-ui, sans-serif',
         fontSize: this.allLevelsCompleted ? 23 : 26,
-        fontWeight: '900',
+        fontWeight: '400',
         fill: TOKENS.onWarning,
       }),
     });
@@ -689,7 +689,7 @@ export class LevelFailedScreen extends FullBleedKeyArtScreen {
       style: new TextStyle({
         fontFamily: 'Boogaloo, system-ui, sans-serif',
         fontSize: 28,
-        fontWeight: '900',
+        fontWeight: '400',
         fill: 0xffffff,
       }),
     });

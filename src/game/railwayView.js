@@ -186,14 +186,46 @@ export class RailwayTrackView extends Container {
   }
 }
 
-function drawColorAccessibilityMark(g, colorKey, cx, cy) {
+export function drawColorAccessibilityMark(g, colorKey, cx, cy) {
+  const ink = colorKey === 'gold' || colorKey === 'peach' ? 0x1e293b : 0xffffff;
+  const alpha = colorKey === 'gold' || colorKey === 'peach' ? 0.72 : 0.84;
+
   if (colorKey === 'pink') {
-    g.circle(cx, cy, 4).stroke({ width: 1.8, color: 0xffffff, alpha: 0.78 });
+    // Hollow ring
+    g.circle(cx, cy, 4).stroke({ width: 1.8, color: ink, alpha });
   } else if (colorKey === 'red') {
-    g.poly([cx, cy - 4.5, cx - 4.5, cy + 3.5, cx + 4.5, cy + 3.5]).fill({ color: 0xffffff, alpha: 0.72 });
+    // Upward triangle
+    g.poly([cx, cy - 4.5, cx - 4.5, cy + 3.5, cx + 4.5, cy + 3.5]).fill({ color: ink, alpha });
   } else if (colorKey === 'coral') {
-    g.rect(cx - 4.5, cy - 1.2, 9, 2.4).fill({ color: 0xffffff, alpha: 0.75 });
-    g.rect(cx - 1.2, cy - 4.5, 2.4, 9).fill({ color: 0xffffff, alpha: 0.75 });
+    // Plus / cross
+    g.rect(cx - 4.5, cy - 1.2, 9, 2.4).fill({ color: ink, alpha });
+    g.rect(cx - 1.2, cy - 4.5, 2.4, 9).fill({ color: ink, alpha });
+  } else if (colorKey === 'sky') {
+    // Diamond
+    g.poly([cx, cy - 4.8, cx + 4.4, cy, cx, cy + 4.8, cx - 4.4, cy]).stroke({ width: 1.8, color: ink, alpha });
+  } else if (colorKey === 'mint') {
+    // Double horizontal bars (=)
+    g.rect(cx - 4.2, cy - 2.6, 8.4, 2).fill({ color: ink, alpha });
+    g.rect(cx - 4.2, cy + 0.8, 8.4, 2).fill({ color: ink, alpha });
+  } else if (colorKey === 'gold') {
+    // 4-point star
+    g.poly([
+      cx, cy - 5,
+      cx + 1.5, cy - 1.5,
+      cx + 5, cy,
+      cx + 1.5, cy + 1.5,
+      cx, cy + 5,
+      cx - 1.5, cy + 1.5,
+      cx - 5, cy,
+      cx - 1.5, cy - 1.5,
+    ]).fill({ color: ink, alpha });
+  } else if (colorKey === 'violet') {
+    // Diagonal X
+    g.moveTo(cx - 3.6, cy - 3.6).lineTo(cx + 3.6, cy + 3.6).stroke({ width: 2, color: ink, alpha, cap: 'round' });
+    g.moveTo(cx + 3.6, cy - 3.6).lineTo(cx - 3.6, cy + 3.6).stroke({ width: 2, color: ink, alpha, cap: 'round' });
+  } else if (colorKey === 'peach') {
+    // Hollow square
+    g.rect(cx - 3.8, cy - 3.8, 7.6, 7.6).stroke({ width: 1.8, color: ink, alpha });
   }
 }
 

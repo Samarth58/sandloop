@@ -47,16 +47,17 @@ function stepCardEntrance(modal, dt) {
 }
 
 export class SettingsModal extends Container {
-  constructor({ soundEnabled, onToggleSound, onResume, onRequestReset, width = 540, height = 960 }) {
+  constructor({ soundEnabled, onToggleSound, onHelp, onResume, onRequestReset, width = 540, height = 960 }) {
     super();
     this.soundEnabled = soundEnabled;
+    this.onEscape = onResume;
 
     // Full-screen blocker so clicks never pass through; tapping backdrop closes Settings
     const backdrop = createDismissibleBackdrop(width, height, 0.62, onResume);
     this.addChild(backdrop);
 
     const cardW = 340;
-    const cardH = 310;
+    const cardH = 366;
     const card = new Container();
     card.position.set((width - cardW) / 2, (height - cardH) / 2);
 
@@ -78,7 +79,7 @@ export class SettingsModal extends Container {
       style: new TextStyle({
         fontFamily: 'Boogaloo, system-ui, sans-serif',
         fontSize: 28,
-        fontWeight: '900',
+        fontWeight: '400',
         fill: TOKENS.inverseSurface,
       }),
     });
@@ -98,7 +99,7 @@ export class SettingsModal extends Container {
       style: new TextStyle({
         fontFamily: 'Capriola, system-ui, sans-serif',
         fontSize: 16,
-        fontWeight: '700',
+        fontWeight: '400',
         fill: TOKENS.inverseSurface,
       }),
     });
@@ -140,6 +141,21 @@ export class SettingsModal extends Container {
     });
     toggleBtn.addChild(toggleBg, toggleText);
 
+    // How to Play CTA
+    const helpBtn = createBevelButton(
+      'How to Play',
+      cardW - 40,
+      46,
+      TOKENS.lightPrimary,
+      0x0284c7,
+      () => {
+        if (typeof onHelp === 'function') onHelp();
+      },
+      0xffffff,
+      19,
+    );
+    helpBtn.position.set(20, 146);
+
     // Resume Game CTA
     const resumeBtn = createBevelButton(
       'Resume Game',
@@ -151,7 +167,7 @@ export class SettingsModal extends Container {
       0xffffff,
       20,
     );
-    resumeBtn.position.set(20, 152);
+    resumeBtn.position.set(20, 206);
 
     // Reset Progress CTA (#BA1A1A)
     const resetBtn = createBevelButton(
@@ -164,9 +180,9 @@ export class SettingsModal extends Container {
       0xffffff,
       18,
     );
-    resetBtn.position.set(20, 216);
+    resetBtn.position.set(20, 270);
 
-    card.addChild(cardBevel, cardBg, gearBadge, gear, heading, closeBtn, rowBg, sfxLabel, toggleBtn, resumeBtn, resetBtn);
+    card.addChild(cardBevel, cardBg, gearBadge, gear, heading, closeBtn, rowBg, sfxLabel, toggleBtn, helpBtn, resumeBtn, resetBtn);
     setupCardEntrance(this, card, cardW, cardH, width, height);
     this.addChild(card);
   }
@@ -179,6 +195,7 @@ export class SettingsModal extends Container {
 export class ResetConfirmationModal extends Container {
   constructor({ onCancel, onConfirmReset, width = 540, height = 960 }) {
     super();
+    this.onEscape = onCancel;
 
     const backdrop = createDismissibleBackdrop(width, height, 0.72, onCancel);
     this.addChild(backdrop);
@@ -208,7 +225,7 @@ export class ResetConfirmationModal extends Container {
       style: new TextStyle({
         fontFamily: 'Boogaloo, system-ui, sans-serif',
         fontSize: 26,
-        fontWeight: '900',
+        fontWeight: '400',
         fill: TOKENS.inverseSurface,
       }),
     });
@@ -248,6 +265,7 @@ export class ResetConfirmationModal extends Container {
 export class RestartConfirmationModal extends Container {
   constructor({ onCancel, onConfirmRestart, width = 540, height = 960 }) {
     super();
+    this.onEscape = onCancel;
 
     const backdrop = createDismissibleBackdrop(width, height, 0.68, onCancel);
     this.addChild(backdrop);
@@ -275,7 +293,7 @@ export class RestartConfirmationModal extends Container {
       style: new TextStyle({
         fontFamily: 'Boogaloo, system-ui, sans-serif',
         fontSize: 26,
-        fontWeight: '900',
+        fontWeight: '400',
         fill: TOKENS.inverseSurface,
       }),
     });
@@ -312,18 +330,109 @@ export class RestartConfirmationModal extends Container {
   }
 }
 
+export class HowToPlayModal extends Container {
+  constructor({ onClose, width = 540, height = 960 }) {
+    super();
+    this.onEscape = onClose;
+
+    const backdrop = createDismissibleBackdrop(width, height, 0.68, onClose);
+    this.addChild(backdrop);
+
+    const cardW = 344;
+    const cardH = 336;
+    const card = new Container();
+
+    const cardBevel = new Graphics().roundRect(0, 4, cardW, cardH, 20).fill(TOKENS.tileBorder);
+    const cardBg = new Graphics()
+      .roundRect(0, 0, cardW, cardH, 20)
+      .fill(TOKENS.surfaceLowest)
+      .stroke({ width: 2, color: TOKENS.tileBorder });
+
+    const badge = new Graphics()
+      .circle(38, 36, 18)
+      .fill(TOKENS.lightPrimary);
+    const badgeMark = new Text({
+      text: '?',
+      style: new TextStyle({
+        fontFamily: 'Boogaloo, system-ui, sans-serif',
+        fontSize: 24,
+        fontWeight: '400',
+        fill: 0xffffff,
+      }),
+    });
+    badgeMark.anchor.set(0.5);
+    badgeMark.position.set(38, 36);
+
+    const heading = new Text({
+      text: 'How to Play Sand Loop',
+      style: new TextStyle({
+        fontFamily: 'Boogaloo, system-ui, sans-serif',
+        fontSize: 26,
+        fontWeight: '400',
+        fill: TOKENS.inverseSurface,
+      }),
+    });
+    heading.position.set(66, 21);
+
+    const closeBtn = createBevelButton('✕', 38, 38, TOKENS.surfaceLowest, TOKENS.tileBorder, onClose, TOKENS.lightPrimary, 16);
+    closeBtn.position.set(cardW - 54, 16);
+
+    const panel = new Graphics()
+      .roundRect(18, 72, cardW - 36, 182, 14)
+      .fill(0xeff5fd)
+      .stroke({ width: 1.5, color: TOKENS.tileBorder });
+
+    const instructions = new Text({
+      text: [
+        '1. Tap a trolley below to send it onto the railway.',
+        '2. Trolleys collect matching colored sand from the board.',
+        '3. Manage track capacity — a full track loses the run!',
+        '4. Tap +1 (75 coins) to buy an extra track slot.',
+        '5. Clear all sand from the board to win the level.',
+      ].join('\n'),
+      style: new TextStyle({
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: 13,
+        fontWeight: '600',
+        fill: 0x1e293b,
+        lineHeight: 22,
+        wordWrap: true,
+        wordWrapWidth: cardW - 60,
+      }),
+    });
+    instructions.position.set(30, 84);
+
+    const gotItBtn = createBevelButton('Got It', cardW - 40, 46, TOKENS.actionGreen, TOKENS.actionGreenDeep, onClose, 0xffffff, 19);
+    gotItBtn.position.set(20, 272);
+
+    card.addChild(cardBevel, cardBg, badge, badgeMark, heading, closeBtn, panel, instructions, gotItBtn);
+    setupCardEntrance(this, card, cardW, cardH, width, height);
+    this.addChild(card);
+  }
+
+  update(dt) {
+    stepCardEntrance(this, dt);
+  }
+}
+
 export class OutOfHeartsModal extends Container {
   constructor({
     coins,
+    hearts = 0,
+    getHearts,
     getRemainingMs,
     onBuyOne,
     onBuyFull,
+    onResumePlay,
     onClose,
     width = 540,
     height = 960,
   }) {
     super();
     this.getRemainingMs = getRemainingMs;
+    this.getHearts = getHearts;
+    this.onEscape = onClose;
+    this.hearts = typeof getHearts === 'function' ? getHearts() : hearts;
     this.shakeTime = 0;
 
     const backdrop = createDismissibleBackdrop(width, height, 0.72, onClose);
@@ -347,26 +456,28 @@ export class OutOfHeartsModal extends Container {
       .fill(0xffe4e6)
       .stroke({ width: 2, color: TOKENS.heartRed });
     const heartIcon = new Text({
-      text: '♥ 0',
-      style: new TextStyle({ fontFamily: 'Boogaloo, system-ui, sans-serif', fontSize: 24, fontWeight: '900', fill: TOKENS.heartRed }),
+      text: `♥ ${this.hearts}`,
+      style: new TextStyle({ fontFamily: 'Boogaloo, system-ui, sans-serif', fontSize: 24, fontWeight: '400', fill: TOKENS.heartRed }),
     });
     heartIcon.anchor.set(0.5);
     heartIcon.position.set(cardW / 2, 46);
+    this.heartIcon = heartIcon;
 
     const title = new Text({
-      text: 'Out of Hearts!',
+      text: this.hearts > 0 ? 'Heart Ready!' : 'Out of Hearts!',
       style: new TextStyle({
         fontFamily: 'Boogaloo, system-ui, sans-serif',
         fontSize: 28,
-        fontWeight: '900',
+        fontWeight: '400',
         fill: TOKENS.inverseSurface,
       }),
     });
     title.anchor.set(0.5, 0);
     title.position.set(cardW / 2, 84);
+    this.title = title;
 
     const timerText = new Text({
-      text: `Next ♥ in ${formatCountdown(this.getRemainingMs ? this.getRemainingMs() : 0)}`,
+      text: this.hearts > 0 ? '♥ Ready to play!' : `Next ♥ in ${formatCountdown(this.getRemainingMs ? this.getRemainingMs() : 0)}`,
       style: new TextStyle({
         fontFamily: '"Source Code Pro", monospace',
         fontSize: 15,
@@ -379,7 +490,7 @@ export class OutOfHeartsModal extends Container {
     this.timerText = timerText;
 
     const feedbackText = new Text({
-      text: 'Wait for a heart or refill with coins:',
+      text: this.hearts > 0 ? 'A heart regenerated. Ready to continue!' : 'Wait for a heart or refill with coins:',
       style: new TextStyle({
         fontFamily: 'system-ui, sans-serif',
         fontSize: 12,
@@ -411,6 +522,28 @@ export class OutOfHeartsModal extends Container {
       18,
     );
     oneBtn.position.set(20, 174);
+    oneBtn.visible = this.hearts <= 0;
+    this.oneBtn = oneBtn;
+
+    const resumeBtn = createBevelButton(
+      'Resume Level',
+      cardW - 40,
+      46,
+      TOKENS.actionGreen,
+      TOKENS.actionGreenDeep,
+      () => {
+        if (typeof onResumePlay === 'function') {
+          onResumePlay();
+        } else if (typeof onClose === 'function') {
+          onClose();
+        }
+      },
+      0xffffff,
+      19,
+    );
+    resumeBtn.position.set(20, 174);
+    resumeBtn.visible = this.hearts > 0;
+    this.resumeBtn = resumeBtn;
 
     const canBuyFull = coins >= HEART_FULL_COST;
     const fullBtn = createBevelButton(
@@ -445,17 +578,45 @@ export class OutOfHeartsModal extends Container {
     );
     closeBtn.position.set(20, 294);
 
-    card.addChild(cardBevel, cardBg, heartCircle, heartIcon, title, timerText, feedbackText, oneBtn, fullBtn, closeBtn);
+    card.addChild(cardBevel, cardBg, heartCircle, heartIcon, title, timerText, feedbackText, oneBtn, resumeBtn, fullBtn, closeBtn);
     setupCardEntrance(this, card, cardW, cardH, width, height);
     this.card = card;
     this.cardBaseX = this._cardBaseX;
     this.addChild(card);
   }
 
+  syncHeartState() {
+    if (typeof this.getHearts !== 'function') return;
+    const latestHearts = this.getHearts();
+    if (latestHearts === this.hearts) return;
+    this.hearts = latestHearts;
+    this.heartIcon.text = `♥ ${latestHearts}`;
+    if (latestHearts > 0) {
+      this.title.text = 'Heart Ready!';
+      this.timerText.text = '♥ Ready to play!';
+      this.feedbackText.text = 'A heart regenerated. Ready to continue!';
+      this.feedbackText.style.fill = 0x15803d;
+      this.oneBtn.visible = false;
+      this.resumeBtn.visible = true;
+    } else {
+      this.title.text = 'Out of Hearts!';
+      this.feedbackText.text = 'Wait for a heart or refill with coins:';
+      this.feedbackText.style.fill = 0x475569;
+      this.oneBtn.visible = true;
+      this.resumeBtn.visible = false;
+    }
+  }
+
   update(dt) {
     stepCardEntrance(this, dt);
-    if (this.timerText && this.getRemainingMs) {
-      this.timerText.text = `Next ♥ in ${formatCountdown(this.getRemainingMs())}`;
+    if (this.getRemainingMs) {
+      const remaining = this.getRemainingMs();
+      this.syncHeartState();
+      if (this.hearts <= 0 && this.timerText) {
+        this.timerText.text = `Next ♥ in ${formatCountdown(remaining)}`;
+      }
+    } else {
+      this.syncHeartState();
     }
     if (this.shakeTime > 0 && this.card) {
       this.shakeTime = Math.max(0, this.shakeTime - dt);

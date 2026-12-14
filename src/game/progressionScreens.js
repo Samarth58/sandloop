@@ -189,7 +189,7 @@ export class LevelProgressionMapScreen extends Container {
       style: new TextStyle({
         fontFamily: 'Boogaloo, system-ui, sans-serif',
         fontSize: 32,
-        fontWeight: '900',
+        fontWeight: '400',
         fill: TOKENS.inverseSurface,
       }),
     });
@@ -313,7 +313,7 @@ export class LevelProgressionMapScreen extends Container {
         style: new TextStyle({
           fontFamily: 'Boogaloo, system-ui, sans-serif',
           fontSize: isLocked ? 22 : 26,
-          fontWeight: '900',
+          fontWeight: '400',
           fill: isLocked ? 0x475569 : isCurrent || isCompleted ? 0xffffff : 0x0c4a6e,
         }),
       });
