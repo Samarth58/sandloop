@@ -571,7 +571,7 @@ function bootStudio() {
     reader.readAsText(file);
   });
 
-  el('btn-publish').addEventListener('click', () => {
+  el('btn-publish').addEventListener('click', async () => {
     if (!editor.level) return;
     const res = validateLevel(editor.level);
     if (!res.playable) {
@@ -582,6 +582,21 @@ function bootStudio() {
     const published = publishCustomLevel(editor.level);
     el('validation-box').className = 'status-box status-ok';
     el('validation-box').textContent = `Published "${published.name}" as Level ${published.id}! Open Game to play it on the Sand Mine Map.`;
+    try {
+      const res = await fetch('/__studio/publish-level', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(editor.level),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.ok) {
+          el('validation-box').textContent = `Published "${published.name}" directly to src/game/levels.js as Level ${data.id}!`;
+        }
+      }
+    } catch {
+      // Production / Vercel build has no dev write endpoint; localStorage publish already succeeded.
+    }
   });
 
   syncUI();
