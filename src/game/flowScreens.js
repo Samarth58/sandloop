@@ -103,6 +103,7 @@ export class LoadingProgressBar extends Container {
   }
 
   setProgress(ratio) {
+    if (!this.fill || this.fill.destroyed) return;
     const clamped = Math.max(0, Math.min(1, ratio));
     const innerWidth = Math.max(14, (this.barWidth - 8) * clamped);
     this.fill
