@@ -1,25 +1,25 @@
-/* Hallmark: v2.0.0 | scope: app | genre: modern-minimal | theme: slate-sand-workbench | deal: manual | signature: live-sand-pixel-workbench */
+/* Hallmark: v2.0.0 | scope: app | genre: modern-minimal | theme: sandstone-graphite-workbench | deal: manual | signature: live-sand-pixel-workbench */
 /* critique: 0 literal colors/fonts past :root, 0 tracked-caps, 0 card-in-card, 0 unicode icons */
 
 :root {
-  --bg: #0c1220;
-  --surface: #141d31;
-  --surface-well: #0f1728;
-  --surface-hover: #1c283e;
-  --border: #27354d;
-  --border-strong: #3b4f6e;
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-  --accent: #38bdf8;
-  --accent-ink: #082f49;
+  --bg: #121215;
+  --surface: #1a1a1f;
+  --surface-well: #111114;
+  --surface-hover: #24242b;
+  --border: #2c2c35;
+  --border-strong: #3e3e4a;
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --accent: #f59e0b;
+  --accent-ink: #1c1002;
   --green: #22c55e;
   --green-ink: #052e16;
-  --amber: #f59e0b;
-  --amber-ink: #451a03;
-  --red: #f87171;
-  --red-surface: #2d161d;
-  --green-surface: #102a1d;
-  --focus-ring: #7dd3fc;
+  --amber: #eab308;
+  --amber-ink: #271a03;
+  --red: #ef4444;
+  --red-surface: #2a1518;
+  --green-surface: #11261b;
+  --focus-ring: #fbbf24;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'Source Code Pro', ui-monospace, monospace;
 }
@@ -166,28 +166,49 @@ body {
 .studio-main {
   display: grid;
   grid-template-columns: minmax(280px, 320px) minmax(0, 1fr) minmax(290px, 340px);
-  gap: 16px;
-  padding: 16px 20px 24px;
-  align-items: start;
+  gap: 0;
+  padding: 0;
+  align-items: stretch;
 }
 
 @media (max-width: 1120px) {
   .studio-main {
     grid-template-columns: minmax(0, 1fr);
-    padding: 12px;
+    padding: 0;
   }
 }
 
 .panel {
   background: var(--surface);
   color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px;
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  padding: 16px 20px;
   display: flex;
   flex-direction: column;
   gap: 16px;
   min-width: 0;
+}
+
+.panel:last-child {
+  border-right: 0;
+  border-left: 1px solid var(--border);
+}
+
+.canvas-stage.panel {
+  background: var(--bg);
+  color: var(--text);
+  border-right: 0;
+}
+
+@media (max-width: 1120px) {
+  .panel,
+  .panel:last-child {
+    border-right: 0;
+    border-left: 0;
+    border-bottom: 1px solid var(--border);
+  }
 }
 
 .panel h2 {
