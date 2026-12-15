@@ -772,12 +772,12 @@ async function boot() {
     });
   }
 
-  syncHud();
-  loadLevel(currentLevelIndex);
-
-  // Show LoadingScreen on boot and preload key-art assets with real progress
+  // Show LoadingScreen on boot before loading the level so gameplay never flashes underneath
   const loadingScreen = new LoadingScreen('v2.4.0');
   await showFlowScreen(loadingScreen, false);
+
+  syncHud();
+  loadLevel(currentLevelIndex);
   const preloadUrls = [
     '/images/loading_trolley_bg.jpg',
     '/images/victory_trolley_bg.jpg',
