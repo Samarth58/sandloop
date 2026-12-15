@@ -20,9 +20,10 @@ function studioPublishPlugin() {
             const idMatches = [...src.matchAll(/\bid:\s*(\d+)/g)];
             const nextId = idMatches.length ? Math.max(...idMatches.map((m) => Number(m[1]))) + 1 : 1;
             const entry = { ...levelDef, id: nextId };
-            const insertIdx = src.lastIndexOf('];');
+            const levelsAnchor = src.indexOf('export const LEVELS');
+            const insertIdx = levelsAnchor !== -1 ? src.indexOf('\n];', levelsAnchor) : -1;
             if (insertIdx === -1) throw new Error('Could not locate LEVELS array end in src/game/levels.js');
-            const serialized = `  ${JSON.stringify(entry)},\n`;
+            const serialized = `\n  ${JSON.stringify(entry)},`;
             const updated = src.slice(0, insertIdx) + serialized + src.slice(insertIdx);
             fs.writeFileSync(levelsPath, updated, 'utf8');
             res.statusCode = 200;

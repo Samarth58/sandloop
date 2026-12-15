@@ -173,13 +173,14 @@ test('11-12. publishing integrates with game registry & preserves existing level
   const analysis = analyzeImagePixels(rgba, 40, 40, { cols: 24, rows: 24, maxColors: 3 });
   const { optimized } = generateDualLevels(analysis, { baseName: 'Published Map' });
 
+  const baseCount = LEVELS.length;
   const published = publishCustomLevel(optimized);
-  assert.equal(published.id, 21);
+  assert.equal(published.id, baseCount + 1);
 
   const all = getAllLevels();
-  assert.equal(all.length, 21);
-  // Built-in Levels 1..20 remain untouched
-  assert.equal(LEVELS.length, 20);
+  assert.equal(all.length, baseCount + 1);
+  // Built-in levels remain untouched
+  assert.equal(LEVELS.length, baseCount);
   assert.equal(all[0].id, 1);
   assert.equal(all[20].id, 21);
 
@@ -196,7 +197,7 @@ test('11-12. publishing integrates with game registry & preserves existing level
   assert.equal(getLevelStatus(after20.saveData, 20).isUnlocked, true);
 
   // Published level runs in actual SandSimulation
-  const sim = new SandSimulation(all[20]);
+  const sim = new SandSimulation(all[baseCount]);
   assert.equal(sim.totalGrains, 24 * 24);
   assert.equal(sim.state, 'playing');
 });

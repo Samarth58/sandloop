@@ -27,8 +27,8 @@ function mockLocalStorage() {
   return store;
 }
 
-test('levels: 20 unique playable levels with distinct patterns and valid simulations', () => {
-  assert.equal(LEVELS.length, 20);
+test('levels: 20+ unique playable levels with distinct patterns and valid simulations', () => {
+  assert.ok(LEVELS.length >= 20);
 
   const ids = new Set();
   const names = new Set();
@@ -131,7 +131,7 @@ test('adding Level 21 requires no progression or save code changes', () => {
   const extendedLevels = [
     ...LEVELS,
     {
-      id: 21,
+      id: LEVELS.length + 1,
       name: 'Future Galaxy',
       cols: 82,
       rows: 82,
@@ -145,35 +145,37 @@ test('adding Level 21 requires no progression or save code changes', () => {
   // Player who had completed all 20 levels
   let save = validateSave(
     {
-      currentLevelIndex: 19,
-      highestUnlockedLevelIndex: 19,
+      currentLevelIndex: LEVELS.length - 1,
+      highestUnlockedLevelIndex: LEVELS.length - 1,
       completedLevels: LEVELS.map((l) => l.id),
     },
     extendedLevels,
   );
 
   assert.equal(areAllLevelsCompleted(save, extendedLevels), false);
-  const res = completeLevel(save, 19, {}, extendedLevels);
+  const nextIdx = LEVELS.length;
+  const res = completeLevel(save, nextIdx - 1, {}, extendedLevels);
   assert.equal(res.hasNextLevel, true);
-  assert.equal(res.nextLevelIndex, 20);
-  assert.equal(canSelectLevel(res.saveData, 20, extendedLevels), true);
+  assert.equal(res.nextLevelIndex, nextIdx);
+  assert.equal(canSelectLevel(res.saveData, nextIdx, extendedLevels), true);
 
-  const finalRes = completeLevel(res.saveData, 20, {}, extendedLevels);
+  const finalRes = completeLevel(res.saveData, nextIdx, {}, extendedLevels);
   assert.equal(finalRes.hasNextLevel, false);
   assert.equal(finalRes.allLevelsCompleted, true);
 });
 
-test('final level completion prevents progression past Level 20 and VictoryScreen reflects completion', () => {
+test('final level completion prevents progression past final level and VictoryScreen reflects completion', () => {
+  const lastIdx = LEVELS.length - 1;
   let save = validateSave({
-    currentLevelIndex: 19,
-    highestUnlockedLevelIndex: 19,
-    completedLevels: LEVELS.slice(0, 19).map((l) => l.id),
+    currentLevelIndex: lastIdx,
+    highestUnlockedLevelIndex: lastIdx,
+    completedLevels: LEVELS.slice(0, lastIdx).map((l) => l.id),
   });
 
-  const finalRes = completeLevel(save, 19);
-  assert.equal(finalRes.completedLevelId, 20);
+  const finalRes = completeLevel(save, lastIdx);
+  assert.equal(finalRes.completedLevelId, LEVELS[lastIdx].id);
   assert.equal(finalRes.hasNextLevel, false);
-  assert.equal(finalRes.nextLevelIndex, 19);
+  assert.equal(finalRes.nextLevelIndex, lastIdx);
   assert.equal(finalRes.allLevelsCompleted, true);
   assert.equal(areAllLevelsCompleted(finalRes.saveData), true);
 
@@ -236,7 +238,7 @@ test('LevelProgressionMapScreen animates cleanly, blocks locked clicks, and laun
     for (let i = 0; i < 30; i++) {
       mapScreen.update(0.02);
     }
-    assert.equal(mapScreen.nodeEntries.length, 20);
+    assert.equal(mapScreen.nodeEntries.length, LEVELS.length);
 
     // Clicking locked node (index 5) triggers shake but never selects
     const lockedEntry = mapScreen.nodeEntries[5];
