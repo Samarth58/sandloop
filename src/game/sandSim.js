@@ -212,6 +212,7 @@ export class SandSimulation {
         }
       });
       this.tray = trayBuckets;
+      this._assignTrayColumns();
       return;
     }
 
@@ -234,10 +235,48 @@ export class SandSimulation {
     }
 
     const buckets = [];
+    // Row 0: one bucket per color in bottom-up order so every color is immediately accessible
+    for (const colorId of colorOrder) {
+      if (remaining[colorId] > 0) {
+        const idx = buckets.length;
+        buckets.push({
+          id: `${colorId}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+          colorId,
+          filled: 0,
+          capacity: bucketCapacity,
+        });
+        remaining[colorId]--;
+      }
+    }
+    // Remaining rows: keep bottom-up colorOrder for row 1, then prioritize high-remaining colors
     let guard = 0;
     while (buckets.length < totalBuckets && guard < 10000) {
       guard++;
-      for (const colorId of colorOrder) {
+      const order = buckets.length < this.trayCols
+        ? colorOrder
+        : [...colorOrder].filter((c) => remaining[c] > 0).sort((a, b) => {
+            const aMulti = remaining[a] > 1 ? 1 : 0;
+            const bMulti = remaining[b] > 1 ? 1 : 0;
+            if (aMulti !== bMulti) return bMulti - aMulti;
+            return remaining[b] - remaining[a];
+          });
+      if (buckets.length >= this.trayCols && remaining[order[0]] > 1) {
+        // Place multi-bucket colors before 1-bucket leftovers
+        for (const colorId of order) {
+          if (remaining[colorId] > 1) {
+            const idx = buckets.length;
+            buckets.push({
+              id: `${colorId}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+              colorId,
+              filled: 0,
+              capacity: bucketCapacity,
+            });
+            remaining[colorId]--;
+          }
+        }
+        continue;
+      }
+      for (const colorId of order) {
         if (remaining[colorId] > 0) {
           const idx = buckets.length;
           buckets.push({
@@ -251,8 +290,8 @@ export class SandSimulation {
       }
     }
 
-    // Light block-local shuffle (window = 3, non-overlapping) for variety without burying bottom-layer colors
-    for (let start = 0; start < buckets.length; start += 3) {
+    // Light block-local shuffle after the first two rows so early rows stay color-balanced
+    for (let start = this.trayCols * 2; start < buckets.length; start += 3) {
       const end = Math.min(buckets.length - 1, start + 2);
       for (let i = end; i > start; i--) {
         const j = start + Math.floor(Math.random() * (i - start + 1));
@@ -261,21 +300,69 @@ export class SandSimulation {
     }
 
     this.tray = buckets;
+    this._assignTrayColumns();
   }
 
   /**
-   * Send a bucket from the waiting tray onto the railway behind the previous trolley (back-to-back).
+   * Assign deterministic column/row layout and eligibility/orientation state.
+   * Only the topmost bucket in each column (row === 0) is eligible and upright.
+   */
+  _assignTrayColumns() {
+    const cols = Math.max(1, this.trayCols || 5);
+    for (let i = 0; i < this.tray.length; i++) {
+      const b = this.tray[i];
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      b.col = col;
+      b.row = row;
+      b.eligible = row === 0;
+      b.orientation = row === 0 ? 'upright' : 'inverted';
+    }
+  }
+
+  /**
+   * Return true only if the bucket at trayIndex is topmost and eligible to enter the belt.
+   */
+  isBucketEligible(trayIndex) {
+    if (trayIndex < 0 || trayIndex >= this.tray.length) return false;
+    const b = this.tray[trayIndex];
+    return Boolean(b && b.eligible === true && b.row === 0 && b.orientation === 'upright');
+  }
+
+  /**
+   * Return all currently eligible (topmost, upright) buckets in the tray.
+   */
+  getEligibleBuckets() {
+    return this.tray.filter((b) => b.eligible === true && b.row === 0 && b.orientation === 'upright');
+  }
+
+  /**
+   * Send an eligible topmost bucket from the waiting tray onto the conveyor belt.
    */
   sendBucketToBelt(trayIndex) {
     if (this.state !== 'playing') return false;
     if (this.belt.length >= this.beltCapacity) return false;
-    if (trayIndex < 0 || trayIndex >= this.tray.length) return false;
+    if (!this.isBucketEligible(trayIndex)) return false;
+
+    const target = this.tray[trayIndex];
+    if (this.belt.some((b) => b.id === target.id)) return false;
 
     const minGap = Math.min(0.2, 0.9 / this.beltCapacity);
     const minPos = this.belt.reduce((min, b) => Math.min(min, b.pos), minGap);
     const spawnPos = Math.min(0, minPos - minGap);
 
     const [bucket] = this.tray.splice(trayIndex, 1);
+
+    // Advance remaining buckets in the same column; only the new row === 0 becomes eligible/upright
+    for (const other of this.tray) {
+      if (other.col === bucket.col && other.row > bucket.row) {
+        other.row -= 1;
+        other.eligible = other.row === 0;
+        other.orientation = other.eligible ? 'upright' : 'inverted';
+      }
+    }
+    this.tray.sort((a, b) => (a.row - b.row) || (a.col - b.col));
+
     this.belt.push({
       ...bucket,
       pos: spawnPos,

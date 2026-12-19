@@ -1,0 +1,115 @@
+{
+"skeleton": {
+	"hash": "/4oPNUtLtV0",
+	"spine": "4.2.35",
+	"x": -187.5,
+	"y": -178.37,
+	"width": 375,
+	"height": 375,
+	"images": "./Images/",
+	"audio": "D:/Work/PROJECT/Sand Loop/Heart_Refill/Images"
+},
+"bones": [
+	{ "name": "root" },
+	{ "name": "bone", "parent": "root" },
+	{ "name": "Ellipse 1", "parent": "root", "x": 1.08, "y": 10.04, "color": "d8d113ff", "icon": "gear" },
+	{ "name": "image 18", "parent": "root", "x": -8.27, "y": 4.43, "icon": "rotate" }
+],
+"slots": [
+	{ "name": "image 18", "bone": "image 18", "attachment": "image 18" },
+	{ "name": "Ellipse 1", "bone": "Ellipse 1", "attachment": "Ellipse 1" },
+	{ "name": "Folder_1 1", "bone": "bone", "attachment": "Folder_1 1" }
+],
+"skins": [
+	{
+		"name": "default",
+		"attachments": {
+			"Ellipse 1": {
+				"Ellipse 1": { "x": -1.08, "y": -0.91, "width": 375, "height": 375 }
+			},
+			"Folder_1 1": {
+				"Folder_1 1": { "x": -5.33, "y": -7.37, "width": 254, "height": 228 }
+			},
+			"image 18": {
+				"image 18": { "x": 3.94, "y": 5.2, "width": 350, "height": 342 }
+			}
+		}
+	}
+],
+"animations": {
+	"idle": {
+		"slots": {
+			"Ellipse 1": {
+				"rgba": [
+					{
+						"time": 1.3333,
+						"color": "ffffffff",
+						"curve": [ 1.458, 1, 1.708, 1, 1.458, 1, 1.708, 1, 1.458, 1, 1.708, 1, 1.458, 1, 1.708, 0 ]
+					},
+					{ "time": 1.8333, "color": "ffffff00", "curve": "stepped" },
+					{ "time": 2, "color": "ffffffff", "curve": "stepped" },
+					{
+						"time": 3.3333,
+						"color": "ffffffff",
+						"curve": [ 3.458, 1, 3.708, 1, 3.458, 1, 3.708, 1, 3.458, 1, 3.708, 1, 3.458, 1, 3.708, 0 ]
+					},
+					{ "time": 3.8333, "color": "ffffff00" }
+				]
+			}
+		},
+		"bones": {
+			"bone": {
+				"scale": [
+					{
+						"curve": [ 0.25, 1, 0.75, 1.209, 0.25, 1, 0.75, 1.209 ]
+					},
+					{
+						"time": 1,
+						"x": 1.209,
+						"y": 1.209,
+						"curve": [ 1.25, 1.209, 1.75, 1, 1.25, 1.209, 1.75, 1 ]
+					},
+					{
+						"time": 2,
+						"curve": [ 2.25, 1, 2.75, 1.209, 2.25, 1, 2.75, 1.209 ]
+					},
+					{
+						"time": 3,
+						"x": 1.209,
+						"y": 1.209,
+						"curve": [ 3.25, 1.209, 3.75, 1, 3.25, 1.209, 3.75, 1 ]
+					},
+					{ "time": 4 }
+				]
+			},
+			"image 18": {
+				"rotate": [
+					{},
+					{ "time": 2, "value": 180 },
+					{ "time": 4, "value": 360 }
+				],
+				"scale": [
+					{ "x": 1.157, "y": 1.157 }
+				]
+			},
+			"Ellipse 1": {
+				"scale": [
+					{
+						"x": 0.268,
+						"y": 0.268,
+						"curve": [ 0.417, 0.268, 1.25, 1.499, 0.417, 0.268, 1.25, 1.499 ]
+					},
+					{ "time": 1.6667, "x": 1.499, "y": 1.499, "curve": "stepped" },
+					{
+						"time": 2,
+						"x": 0.268,
+						"y": 0.268,
+						"curve": [ 2.417, 0.268, 3.25, 1.499, 2.417, 0.268, 3.25, 1.499 ]
+					},
+					{ "time": 3.6667, "x": 1.499, "y": 1.499 }
+				]
+			}
+		}
+	}
+}
+}

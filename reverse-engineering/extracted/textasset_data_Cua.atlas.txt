@@ -1,0 +1,43 @@
+Cua.png
+size:512,512
+filter:Linear,Linear
+pma:true
+Group 22
+bounds:317,406,94,103
+Group 22_2
+bounds:2,74,94,103
+Group 23
+bounds:2,26,57,46
+Group 23_2
+bounds:98,131,57,46
+Group 24
+bounds:317,354,50,64
+rotate:90
+Group 24_2
+bounds:413,445,50,64
+Layer 1
+bounds:2,342,313,167
+Layer 17
+bounds:98,102,20,27
+Layer 22
+bounds:98,102,20,27
+Layer 2
+bounds:187,246,34,31
+Layer 21
+bounds:2,179,183,161
+Layer 23
+bounds:61,46,33,26
+Layer 3
+bounds:289,299,41,24
+rotate:90
+Layer 4
+bounds:465,487,41,22
+Layer 5
+bounds:413,412,34,31
+Layer 6
+bounds:383,363,41,24
+rotate:90
+Layer 7
+bounds:2,2,41,22
+trang
+bounds:187,279,100,61

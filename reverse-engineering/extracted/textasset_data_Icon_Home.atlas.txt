@@ -1,0 +1,38 @@
+Icon_Home.png
+size:2048,2048
+filter:Linear,Linear
+pma:true
+Ellipse 1 copy
+bounds:2,1183,435,402
+rotate:90
+Ellipse 13
+bounds:2,812,401,369
+Group 1 copy
+bounds:432,1638,413,402
+Group 121
+bounds:2,74,380,366
+Group 2 copy
+bounds:2,1620,428,420
+Group 21 copy
+bounds:847,1659,389,381
+Layer 13 copy
+bounds:1618,1802,422,238
+Layer 3
+bounds:2,442,381,368
+Layer 5
+bounds:532,1512,84,124
+Layer 6
+bounds:1238,1670,378,370
+Layer 7
+bounds:1618,1603,389,197
+Layer 8
+bounds:618,1559,102,77
+bong tuyet 2
+bounds:406,1476,124,142
+ic_coin
+bounds:406,1347,122,127
+ic_coin copy
+bounds:406,1221,124,102
+rotate:90
+ic_sand
+bounds:2,16,47,56

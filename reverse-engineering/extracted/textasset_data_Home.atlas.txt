@@ -1,0 +1,30 @@
+Home.png
+size:1024,1024
+filter:Linear,Linear
+pma:true
+Ellipse_389
+bounds:173,410,211,135
+rotate:90
+Group 5
+bounds:2,75,546,169
+rotate:90
+Group 6
+bounds:855,740,141,108
+Group 7
+bounds:855,850,171,146
+rotate:90
+Group8
+bounds:173,237,171,146
+rotate:90
+Group9
+bounds:173,127,141,108
+Layer 2
+bounds:2,623,319,398
+Layer 23
+bounds:2,2,62,71
+vfx_vang
+bounds:323,637,48,54
+xodo
+bounds:323,693,264,328
+xotim
+bounds:589,693,264,328

@@ -1,0 +1,122 @@
+Sandy_Quest.png
+size:2048,2048
+filter:Linear,Linear
+pma:true
+1
+bounds:844,1061,360,147
+1_giot
+bounds:1279,730,96,61
+2
+bounds:840,1368,419,166
+2_giot
+bounds:1016,584,282,122
+rotate:90
+3
+bounds:933,1536,527,202
+3_giot
+bounds:888,569,297,126
+rotate:90
+4
+bounds:584,439,566,220
+rotate:90
+4_giot
+bounds:2,89,343,176
+5
+bounds:303,296,709,279
+rotate:90
+5_giot
+bounds:724,1008,340,118
+rotate:90
+6
+bounds:2,267,738,299
+rotate:90
+6_giot
+bounds:806,598,408,80
+rotate:90
+7
+bounds:2,1350,836,321
+8
+bounds:933,1740,840,306
+9
+bounds:2,1673,929,373
+Layer 15 Copy
+bounds:2,1007,720,341
+Layer 18 Copy
+bounds:1317,1098,114,114
+Layer 18 Copy 2
+bounds:1279,793,102,103
+Layer 18 Copy 3
+bounds:1260,969,104,104
+Layer 18 Copy 4
+bounds:1294,640,88,87
+rotate:90
+Layer 18 Copy 5
+bounds:860,5,80,80
+Layer 18 Copy 6
+bounds:777,2,83,81
+rotate:90
+Layer 2
+bounds:844,1210,156,415
+rotate:90
+Layer 2 Copy
+bounds:1261,1214,121,320
+Layer 24 Copy
+bounds:1140,714,165,137
+rotate:90
+Layer 24 Copy 10
+bounds:584,260,213,177
+Layer 24 Copy 11
+bounds:1438,1350,177,178
+Layer 24 Copy 12
+bounds:1617,1342,186,162
+rotate:90
+Layer 24 Copy 13
+bounds:1781,1393,193,148
+Layer 24 Copy 14
+bounds:1140,567,152,145
+Layer 24 Copy 15
+bounds:949,89,92,138
+Layer 24 Copy 16
+bounds:1206,1075,109,133
+Layer 24 Copy 17
+bounds:799,229,210,90
+Layer 24 Copy 18
+bounds:1781,1305,155,86
+Layer 24 Copy 2
+bounds:347,67,227,231
+rotate:90
+Layer 24 Copy 3
+bounds:1462,1530,241,208
+Layer 24 Copy 4
+bounds:888,868,249,191
+Layer 24 Copy 5
+bounds:580,71,195,187
+Layer 24 Copy 6
+bounds:1139,881,119,178
+Layer 24 Copy 7
+bounds:777,87,140,170
+rotate:90
+Layer 24 Copy 8
+bounds:1705,1543,271,115
+Layer 24 Copy 9
+bounds:799,321,200,111
+botnuoc
+bounds:2,8,250,79
+da
+bounds:806,434,200,133
+det
+bounds:1294,578,94,60
+hehehe
+bounds:1260,898,100,69
+mo
+bounds:254,36,69,51
+qatar
+bounds:1384,1308,226,52
+rotate:90
+tron
+bounds:840,1547,124,60
+rotate:90
+vfx_saoY
+bounds:1775,1660,232,386
+vfx_vang
+bounds:1705,1684,48,54

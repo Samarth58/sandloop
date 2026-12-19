@@ -1,0 +1,45 @@
+Mascot.png
+size:2048,2048
+filter:Linear,Linear
+pma:true
+Folder 1
+bounds:497,1027,469,242
+Folder 1 Copy
+bounds:1086,1561,444,204
+Folder 1 Copy 2
+bounds:1532,1601,164,113
+rotate:90
+Folder 2 Copy 2
+bounds:497,762,283,263
+Folder 2 Copy 3
+bounds:1633,1767,52,65
+rotate:90
+Folder 4
+bounds:2,1271,1082,745
+Group 1
+bounds:2,729,493,540
+Layer 16 Copy
+bounds:1633,1821,195,383
+rotate:90
+Layer 17 Copy
+bounds:968,1036,233,119
+rotate:90
+Layer 17 Copy 2
+bounds:1086,1286,150,290
+rotate:90
+Layer 17 Copy 3
+bounds:782,812,159,213
+Layer 18 Copy 2
+bounds:1086,1438,121,368
+rotate:90
+Layer 4 Copy 4
+bounds:392,547,180,105
+rotate:90
+Layer 8 Copy
+bounds:2,9,82,62
+Mask group-1 Copy
+bounds:2,73,325,316
+cc
+bounds:1086,1767,545,249
+image 72 Copy
+bounds:2,391,388,336

@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "851444065092",
+    "firebase_url": "https://sand-loop-default-rtdb.firebaseio.com",
+    "project_id": "sand-loop",
+    "storage_bucket": "sand-loop.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:851444065092:android:4fcae11a21dcd758662d11",
+        "android_client_info": {
+          "package_name": "com.pc.sand.loop"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDUcKj_tkvNEMhgiBe9poDsrPd-PpN3AXA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

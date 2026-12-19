@@ -1,0 +1,53 @@
+Bang_ron.png
+size:2048,2048
+filter:Linear,Linear
+pma:true
+111
+bounds:2,1053,624,624
+Layer 3 copy
+bounds:901,1695,163,189
+rotate:90
+Layer 3 copy 2
+bounds:2,187,163,189
+Layer 5 copy
+bounds:2,69,148,116
+Layer 5 copy 2
+bounds:1639,1930,148,116
+Shape 1
+bounds:1092,1807,51,171
+rotate:90
+Shape 1 copy
+bounds:167,205,51,171
+Shape 2
+bounds:110,2,65,104
+rotate:90
+Shape 2 copy
+bounds:2,2,65,106
+rotate:90
+Star 1
+bounds:1639,1873,55,55
+Star 2
+bounds:1092,1763,42,42
+Star 3
+bounds:1265,1819,39,39
+Star 4
+bounds:477,411,56,56
+Star 5
+bounds:220,333,43,43
+Star 6
+bounds:858,1637,39,40
+fr_title1
+bounds:628,1087,590,228
+rotate:90
+fr_title2
+bounds:477,469,582,144
+rotate:90
+gold
+bounds:2,1679,897,367
+light_elip
+bounds:2,378,673,473
+rotate:90
+shadow
+bounds:901,1860,736,186
+vfx_vang
+bounds:1789,1992,48,54

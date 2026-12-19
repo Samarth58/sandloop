@@ -1,0 +1,34 @@
+SQ_Boat.png
+size:1024,1024
+filter:Linear,Linear
+pma:true
+Folder 10
+bounds:2,752,632,249
+Folder 12 Copy
+bounds:2,412,187,145
+Folder 12 Copy 2
+bounds:2,283,171,127
+Layer 22 Copy
+bounds:191,461,93,62
+Layer 24 Copy
+bounds:2,160,46,121
+Layer 25 Copy
+bounds:636,778,34,33
+Layer 25 Copy 2
+bounds:910,857,16,16
+Layer 25 Copy 3
+bounds:836,815,27,24
+Layer 25 Copy 4
+bounds:175,396,14,14
+Layer 25 Copy 5
+bounds:611,729,22,21
+Layer 45
+bounds:2,559,607,191
+Layer 45 Copy
+bounds:910,875,91,126
+Layer 45 Copy 2
+bounds:191,525,162,32
+Layer 45 Copy 3
+bounds:636,813,198,26
+Layer 45 Copy 4
+bounds:636,841,272,160

@@ -1,0 +1,8 @@
+Hand_tap.png
+size:512,512
+filter:Linear,Linear
+pma:true
+HAnd
+bounds:2,132,177,230
+image_217
+bounds:2,2,128,128

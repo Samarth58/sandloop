@@ -1,0 +1,2834 @@
+﻿metadata size 24772040
+strings 234149
+
+=== Booster (483 unique) ===
+  Booster
+  m_Booster
+  IsBooster
+  BoosterId
+  UseBooster
+  BoosterIds
+  nameBooster
+  get_Booster
+  FlyBoosters
+  BoosterUsed
+  FillBooster
+  BoosterName
+  BoosterType
+  BoostersUsed
+  BoosterLiftZ
+  UIAddBooster
+  UIUseBooster
+  BoosterBegin
+  BoosterNames
+  BoosterState
+  ClearBooster
+  BoosterSpend
+  MagnetBooster
+  get_BoosterId
+  m_BoosterIcon
+  m_BoosterType
+  ToBoosterType
+  BoosterTarget
+  BoosterModule
+  BoosterTapped
+  |UIUseBooster
+  BoosterButton
+  |UIAddBooster
+  BoosterAddSlot
+  ShuffleBooster
+  m_UIUseBooster
+  LiftForBooster
+  m_UseBoosterGo
+  m_GroupBooster
+  CollectBooster
+  m_BoostersData
+  IsTimedBooster
+  IsKnownBooster
+  PlayBoosterFly
+  IsUsingBooster
+  AddSlotsBooster
+  m_BoosterEffect
+  UseClearBooster
+  FillBoosterType
+  get_BoosterType
+  BoosterRunState
+  GetClearBooster
+  BoosterLiftEase
+  TryGetBoosterId
+  PlayBoosterFlys
+  BoosterEffctData
+  m_NameBoosterTxt
+  get_UIUseBooster
+  AddBoosterConfig
+  UIAddBoosterData
+  SandLoop.Booster
+  m_BoosterButtons
+  SetActiveBooster
+  ClearBoosterTime
+  get_BoosterLiftZ
+  IsBoosterRunning
+  BoosterClearUsed
+  BoosterController
+  MagnetBoosterType
+  SetupTimedBooster
+  m_ArrowUseBooster
+  UITutorialBooster
+  SetIsUsingBooster
+   Booster Elements
+  BoosterMagnetUsed
+  MagnetBoosterTime
+  TimedBoosterEntry
+  PlayBoosterFlight
+  |BoosterEffctData
+  TimedBoosterEvent
+  AddBoosterOptions
+  TimedBoosterPhase
+  BeginClearBooster
+  |UIAddBoosterData
+  UsedReviveBooster
+  PlayBoosterEffect
+  m_ListDataBooster
+  m_BoosterFlyDelay
+  GetShuffleBooster
+  GetCollectBooster
+  |UITutorialBooster
+  UsedAddSlotBooster
+  BoosterUseRecorder
+  ClearBucketBooster
+  ActiveArrowBooster
+  TimedBoosterReward
+  BoosterTimeTracker
+  BoosterShuffleUsed
+  UIBeforeUseBooster
+  m_BoosterFlyOrigin
+  CollectBoosterIJob
+  timedBoosterSource
+  ShuffleBoosterType
+  TimedBoosterStatus
+  clearBoosterAmount
+  currentBoosterType
+  ShuffleBoosterTime
+  CurrentBoosterType
+  BoosterAddSlotUsed
+  AddSlotBoosterTime
+  BeginShuffleBooster
+  BuildBoosterSection
+  IBoosterButtonAddon
+  BoosterTypeToString
+  SimulateBoosterUsed
+  TimedBoosterSources
+  AddSlotsBoosterType
+  BoosterNameProperty
+  magnetBoosterAmount
+  PlayTimedBoosterFly
+
+=== booster (78 unique) ===
+  booster
+  boosters
+  boosterId
+  boosterFlys
+  boosterType
+  boosterIcon
+  booster_name
+  fill_booster
+  clearbooster
+  _boosterType
+  boostersUsed
+  boosterOrigin
+  _boosterState
+  boosterUseAds
+  shufflebooster
+  magnet_booster
+  collectbooster
+  shuffle_booster
+  boosterFlyDelay
+  _boosterPerEmit
+  _boosterFlyCall
+  get_boostersUsed
+  boosterClearUsed
+  set_boostersUsed
+  boosterMagnetUsed
+  boosterAddSlotUsed
+  boosterShuffleUsed
+  get_boosterClearUsed
+  set_boosterClearUsed
+  set_boosterMagnetUsed
+  get_boosterMagnetUsed
+  get_boosterShuffleUsed
+  set_boosterAddSlotUsed
+  get_boosterAddSlotUsed
+  set_boosterShuffleUsed
+  boosterReminderEnabled
+  boosterReminderDelayTime
+  null*time_limited_boosters
+  boosterRowPlacementEnabled
+  drag_to_slot booster_add_slot
+  Origin boosters fly out from 
+  >Counts the timed boosters held.
+  egp_moves0nb_in_game_boosters_used
+  >[TimeLimitedBoosters] Debugger:*time_limited_boosters
+  zSwitched on while the booster's window is waiting or running.
+  zSeconds after the coins/hearts start before the boosters fly.
+  |Text that displays the number of boosters granted (e.g. 'x3').
+  The booster this row stands for; its name is the timed booster id.
+  World Z a bucket is lifted to before a booster or revive drain starts.
+   cleartimebooster"magnettimebooster$shuffletimebooster$addslottimebooster
+  Booster icon image shown on this button. Set to the active booster's sprite at runtime.
+  The wall-reach reveal (revive / clear booster): see-through alpha and the fade durations.
+  jumbo_completed0jumbo_cleared_by_booster*jumbo_targeted_by_egp4jumbo_level_end_perk_state
+  One list row per booster, top to bottom; a row with no window is switched off and the layout closes the gap.
+  The icon button; shown while the player holds a timed booster. This object stays active so it keeps ticking.
+   supplies the per-booster icon for UseBooster missions (the type icon shows the SPECIFIC booster the Param names).
+  Delay between the currency flys (coins / lives) and the booster wave when a milestone pays out, so they read as two waves rather than one burst. Mirrors the Streak Tournament popup's booster pacing.
+
+=== Suction (4 unique) ===
+  SuctionRowCount
+  set_SuctionRowCount
+  get_SuctionRowCount
+  <SuctionRowCount>k__BackingField
+
+=== suction (2 unique) ===
+  suctionRows
+  suctionRowCount
+
+=== Slot (656 unique) ===
+  Slot
+  Slots
+  SlotOf
+  SlotId
+  SetSlot
+  PerSlot
+  EndSlot
+  m_Slots
+  NewSlot
+  endSlot
+  MapSlot
+  GetSlot
+  gridSlot
+  m_IsSlot
+  SlotData
+  MaxSlots
+  AddSlots
+  SlotRows
+  freeSlot
+  get_Slot
+  FindSlot
+  SlotCount
+  get_Slots
+  CoralSlot
+  set_Slots
+  AllocSlot
+  ExtraSlot
+  FreeSlots
+  SpineSlot
+  freeSlots
+  SlotTicks
+  SlotIndex
+  startSlot
+  JumboSlot
+  GateSlots
+  ReuseSlot
+  beltSlots
+  inputSlot
+  SlotArray
+  FirstSlot
+  BeltSlots
+  IsFullSlot
+  Spine|Slot
+  m_CoinSlot
+  funnelSlot
+  AddNewSlot
+  PlaceSlots
+  CanAddSlot
+  get_SlotId
+  SlotOffset
+  NumAdSlots
+  k_SlotSize
+  JumpToSlot
+  SlotsCount
+  AdjustSlot
+  DragToSlot
+  LinkedSlot
+  FunnelSlot
+  set_SlotId
+  RemoveSlot
+  _inputSlot
+  _gatedSlots
+  set_EndSlot
+  NoFreeSlots
+  AddSlotItem
+  HasFreeSlot
+  UseFreeSlot
+  IsSlotEmpty
+  currentSlot
+  StopAllSlot
+  AddMoreSlot
+  get_EndSlot
+  m_SlotCount
+  Slot, Grid 
+  textureSlot
+  DepositSlot
+  IsSlotGated
+  SlotElement
+  CurrentSlot
+  SlotVariant
+  m_GiftSlots
+  isEndedSlot
+  GetBeltSlot
+  GetExtraSlot
+  WindowInSlot
+  SlotFraction
+  m_linkedSlot
+  m_TokenSlots
+  _awaitToSlot
+  FreeDataSlot
+  m_SlotUsages
+  SlotCollider
+  m_BtnAddSlot
+  DescribeSlot
+  usesCellSlot
+  RefreshSlots
+  AddLifeSlots
+  FocusRowSlot
+  m_FlownSlots
+  OnSentToSlot
+  authoredSlot
+  ValidateSlot
+  BeltSlotCount
+  IsCaptureSlot
+  GetSlotOnFree
+  HasFixedSlots
+  requestedSlot
+  PushSlotSpeed
+  get_FreeSlots
+  currentSlotId
+  FindSlotIndex
+  AbsorbedSlots
+  set_FreeSlots
+  _stateAddSlot
+  ISlotTimeline
+  get_SlotIndex
+  CurrentSlotId
+  CoralSlotRole
+  OnSlotSpawned
+  get_SlotCount
+
+=== slot (214 unique) ===
+  slot
+  slots
+  _slot
+  m_slot
+  slots_
+  slotId
+  _slots
+  slotIds
+  slotSet
+  slotId_
+  slot_id
+  slotWPos
+  slotName
+  _slotsOn
+  slotBone
+  slotFree
+  slotInfo
+  _slotMap
+  slotArray
+  slotCount
+  slotLabel
+  get_slots
+  slotField
+  slotIndex
+  Grid slot 
+  _slotsMask
+  <slot>5__6
+  slotValues
+  extra_slot
+   slot {0} 
+  slotUsages
+  <slot>5__2
+  slotElement
+  <slots>5__2
+  slotsPerRow
+  <slotX>5__3
+  local_slots
+  _slotTarget
+  <slots>5__3
+  ts_slotArray
+  slotIndexSet
+  slotOnElement
+  slotInitSpawn
+  get_slotUsages
+  slotStartTicks
+  <slotFree>5__3
+  slotsClockwise
+  _slotQueueCount
+  slotCountHashMap
+  _slotsController
+  slotCountHashSet
+  slotCollectedPos
+  get_slotInitSpawn
+  slotNamePredicate
+  set_slotInitSpawn
+  slotMovingConveyor
+  _slotOccupiedCount
+  slotCollectionInfos
+  slotInsertionPoints
+  _slotIndicatorConfig
+  slotCollectCountDict
+  _repeated_slots_codec
+  <slotsController>5__3
+  *The coin reward slot.
+  get_slotInsertionPoints
+  set_slotInsertionPoints
+  slotCollectionNativeDict
+  slotIndicatorConfigProvider
+  slotEntranceAnimationEnabled
+  _slotCollectionInfoNativeDict
+  drag_to_slot booster_add_slot
+  The single chest reward slot 
+  <slotInitSpawn>k__BackingField
+  :Fixed reward slots (optional)
+  Button wrapping the reward slot 
+  Button on the chest reward slot 
+  Release spacing per slot count: 3
+  <slotInsertionPoints>k__BackingField
+  HSlab kit (5 models, turned per slot)
+  TPre-oriented, one per BrickWallModule slot
+  VMaterial slot the full-belt warning pulses.
+  Release spacing per slot count, in virtual units: 3
+  hLanding bump when the bucket drops onto a belt slot.
+  BReward slot for the milestone currently being filled 
+  jSlot root; deactivated when this slot has no rewards.
+   the bar, reward slot, Token Rush strip and countdown.
+  This copy's reward slot (PF_RewardItem_Animated_Ribbon) 
+   a reward slot in another feature. One entry per known skin.
+  xReward slot beside the bar: what the current milestone pays.
+  zButton on the slot that opens the reward bubble at this slot.
+  The rewards display rendering this slot (single reward or chest).
+  Visual-only divider placed between neighbouring slots along the path.
+   cleartimebooster"magnettimebooster$shuffletimebooster$addslottimebooster
+   second bucket skipped.[BeltBuckets] Slot {0} is outside the {1}-slot conveyor 
+  Second fixed pause, after the zone gate, before the bucket detaches from its slot.
+  Seconds each passed row takes to shift into its new slot as the player crosses it.
+   vibrance boost/shine disabled.[RewardBubble] Bubble has {0} slots but {1} rewards 
+  Plus icon shown between the two reward slots. Hidden when there is only one reward.
+  The authored reward slots, top to bottom. Setup fills the first N and hides the rest.
+  Seconds of MOVING belt after which the slot is shown wherever it is. Safety net only.
+  Seconds a row takes to slide from its pre-win slot to its post-win slot (PlayReorder).
+  Off = legacy behaviour: the slot appears instantly and the belt re-spaces in one frame.
+  Optional tap target over the reward slot; unwired = this copy does not open the tooltip.
+  Ease of the compression. Overshooting eases push slots past their final spacing and back.
+  LDF unlock-progress bar. Occupies the Battle-Pass slot when LDF unlock progress is enabled.
+  Visual-only divider placed between neighbouring slots, following the same warp as the slots.
+  Reward slots revealed by the opening (up to six), one reward each in order; unused slots hide.
+  Rope separators: ropes[i] sits between reward slots i and i+1, and is shown only when both are.
+  drag_returns4drag_drop_unavailable_slot(drag_drop_board_cell&drag_drop_off_board drag_interrupted
+  Material slot carrying the scrolling belt texture (the V2 center mesh has frame first, belt second).
+  Earliest reveal distance for a slot bought mid-level, in virtual units; -1 uses SlotEntranceSettings.
+  Initial slot phase measured from the authored path start. May be negative for slots entering the path.
+  Material slot carrying the scrolling belt texture. Leonardo's center mesh has frame first, belt second.
+  Pre-authored reward slots inside the bubble, filled one reward each in order; unused slots hide themselves.
+  Reward slots (PF_Reward Item instances). Up to 2 supported; each shows ONE reward, unused slots are hidden.
+   moves every LiveOps feature)+1 h+1 hour+1 min+1 slot tutorial+1 tutorial level+10 min (LiveOps time offset 
+  Scales the Holder child through the Hidden / Show / Visible states. Never the slot root or the art below it.
+  Seconds for the belt to compress from the old spacing to the new one. Shorter = the rear slots shuffle up harder.
+  Length, in virtual units, over which the slot speed eases between the arm factor and 1 at each end of the middle.
+  Cross-fade between the reward slot and the completion flag, played on the beat the run finishes. 0 swaps instantly.
+
+=== Coin (225 unique) ===
+  Coin
+  Coins
+  IsCoin
+  HasCoin
+  CoinDic
+  useCoin
+  AddCoin
+  CoinUsed
+  set_Coin
+  CoinType
+  CoinCost
+  get_Coin
+  X2CoinWin
+  CoinsText
+  set_Coins
+  ShowCoins
+  get_Coins
+  isUseCoin
+  iconCoins
+  SpendCoin
+  TrackCoin
+  PlaceCoin
+  EarnCoins
+  CoinReward
+  _outOfCoin
+  CoinButton
+  RewardCoin
+  OutOfCoins
+  m_CoinLike
+  m_CoinText
+  get_IsCoin
+  HidesCoins
+  SpendCoins
+  m_CoinSlot
+  CoinsSpent
+  _wantCoins
+  OtherCoins
+  GrantCoins
+  CoinEffect
+  m_CoinIcon
+  m_CoinRect
+  totalCoins
+  set_HasCoin
+  get_HasCoin
+  AddCoinUsed
+  m_CoinGroup
+  CoinsEarned
+  rewardCoins
+  m_CointText
+  StepCoinFly
+  SetCoinText
+  PaymentCoin
+  CoinResolve
+  |CoinEffect
+  m_CoinFollow
+  UnlockByCoin
+  set_CoinCost
+  ShowCoinRect
+  BuyWithCoins
+  m_VfxWinCoin
+  TrackingCoin
+  PendingCoins
+  m_CoinEffect
+  CarriedCoins
+  carriedCoins
+  ShowAnimCoin
+  m_CoinButton
+  get_CoinCost
+  CurrentCoins
+  m_ButtonCoin
+  m_CoinAmount1
+  _showingCoins
+  m_CoinWinText
+  ShowOutOfCoin
+  ProductCoinUI
+  m_CoinAmount2
+  AddCoinEffect
+  SettleCoinFly
+  CoinSectionUI
+  SetupTypeCoin
+  ApplyCoinRect
+  PlayCoinEffect
+  CoinRecordHome
+  get_CoinReward
+  get_CoinButton
+  DisplayedCoins
+  m_CoinCostText
+  OutOfCoinPopup
+  reviveCoinCost
+  RouteOutOfCoins
+  CoinTransaction
+  levelShowX2Coin
+  userCoinDisplay
+  UserCoinDisplay
+  _displayedCoins
+  AwardCoinReward
+  totalCoinsLabel
+  m_CoinPriceText
+  prizeShareCoins
+  OutOfCoinItemUI
+  m_CoinSectionUI
+  grandPrizeCoins
+  PrizeShareCoins
+  RefillWithCoins
+  GrandPrizeCoins
+  OutOfCoinHelper
+  |UserCoinDisplay
+  m_CoinGiftParent
+  m_CoinGroupRect2
+  get_PendingCoins
+  MarkIfOutOfCoins
+  _extraCoinReward
+  m_CoinGroupRect1
+  countX2CoinWinRv
+  hideCoinsInChain
+  get_CarriedCoins
+  CanShowOutOfCoin
+  m_CoinGroupRect0
+  m_UserCoinDisplay
+  isShowAddCoinHome
+
+=== coin (98 unique) ===
+  coin
+  coins
+  coinUsed
+  coinCost
+  coin_fly
+  coinsInit
+  coinStart
+  coinEffect
+  coinReward
+  _coinsInit
+  coinToUnlock
+  get_coinUsed
+  _coinPerEmit
+  coinCostText
+  out_of_coins
+  coinsGranted
+  set_coinUsed
+  coinWinReward
+  _coinSkipStep
+  coinAddInHome
+  coinsAchieved
+  _coinToUnlock
+  coinReviveCost
+  coinLoseStreak
+  _coinFlyCutShort
+  coinsGrantedAtWin
+  _coinRectWasShown
+  coinWinRewardHard
+  coinLoseStreakMax
+  coinRewardWithAds
+  coinRefillLifeCost
+  coinCostLoseStreak
+  _coinRefillLifeCost
+  &Continue with coins
+  coinRewardExtraChess
+  coinWinRewardWithAds
+  coinBoosterClearCost
+  coinBoosterMagnetCost
+  coinWinRewardSuperHard
+  coinBoosterAddSlotCost
+  coinBoosterShuffleCost
+  *The coin reward slot.
+  iaa_rv_show_x2_coin_win
+  iap_rv_show_x2_coin_win
+  coinWinRewardWithAdsHard
+  blended_rv_show_x2_coin_win
+  4Where the coin fly starts.
+  coin:resolve coin:transaction
+  coinWinRewardWithAdsSuperHard
+  <Grand prize total coins label.
+  ? 8com.pc.sand.loop_coin_pack_1
+   0 sends the tokens with the coins.
+  data:next_level(home:grant_win_coins
+  belt:pause bp:popup_fetched coin:record_home
+  zSeconds after the coins/hearts start before the boosters fly.
+  Displays this step's coin reward. Uses RewardsDisplay.SetRewards.
+  Slots for every non-coin reward, row by row; the rows split them in half.
+  Secondary coin label ("<sprite=0>N"), kept for parity with the legacy screen.
+  Label that shows the grand-prize total, e.g. 'You received 1,500 coins in total'.
+   the coin fly caps at 10 the same way, so a huge win reads as a stream instead of a wall.
+   NOT finalized' (Warning), wallet and history unchanged, no coin fly, SDK 'Adding the purchase 
+  Offset from the Play button the tokens set off from. Matches the coin fly's own lift off that button.
+  Localization key for the total-coins subtitle. Must contain a {0} placeholder for the formatted amount.
+  Origin coins and hearts fly out from when the screen closes (place slightly below screen center; readable even while this popup is hidden).
+   tokens are dug out with no counter on screen (they still count). Author CollectionBarLevelHud.prefab next to the coin read-out (PopupManager 
+  &Layer above the scroll view (coincident with the viewport) hosting the floating copy of the player's row when the real one is scrolled out of view.
+  DThe "+" glyph on the coin icon. Only this is hidden before home unlocks: the Button above is the whole coin panel, so it must stay active for the balance to show.
+  Seconds between the win-coin fly setting off and the widget's collect (the token fly) starting. Timed from the coin fly's launch, not from the end of the coin animation 
+   the star-sprite twin of the coin fly's CoinEffect. The art owns the spread, the curve and the duration; this only aims it. Unwired = no fly, and the collect starts straight away.
+  Skins with a fixed layout (Black Friday) wire these; empty = the rewards are listed under Rewards Root from the template. Parent of the coin slot and its "+", hidden when the offer has no coins.
+  Delay between the currency flys (coins / lives) and the booster wave when a milestone pays out, so they read as two waves rather than one burst. Mirrors the Streak Tournament popup's booster pacing.
+
+=== Reward (1636 unique) ===
+  Reward
+  Rewards
+  Rewarded
+  AdReward
+  RewardUI
+  RewardId
+  RewardsOf
+  Reward_Id
+  m_Rewards
+  FlyReward
+  RewardUIs
+  GetReward
+  Rewards: 
+  allRewards
+  RewardType
+  RewardInfo
+  coinReward
+  MapRewards
+  RewardSpec
+  InitReward
+  RewardName
+  ShowReward
+  RewardPack
+  FlyRewards
+  RewardItem
+   Rewards:"
+  RewardKind
+  SetRewards
+  sdkRewards
+  RewardData
+  dayRewards
+  CoinReward
+  GetRewards
+  passReward
+  RewardCoin
+  RewardView
+  get_Reward
+  spawnReward
+  get_Rewards
+  RewardIdKey
+  RewardIndex
+  RewardsJson
+  OwedRewards
+  ClaimReward
+  GrantReward
+  RewardGrant
+  DailyReward
+  RewardItems
+  dailyReward
+  Reward List
+  set_Rewards
+  claimReward
+  Reward_Name
+  RewardChest
+  RewardIcons
+  RewardLabel
+  RewardsRect
+  SetupReward
+  BindRewards
+  _dayRewards
+  MakeRewards
+  CopyRewards
+  KeyRewardId
+  WasRewarded
+  InitRewards
+  RewardItemUI
+  RenderReward
+  RewardReason
+  RewardAmount
+  RewardBubble
+  ButtonReward
+  FormatReward
+  ShowRewarded
+  RewardRowDto
+  RewardByStep
+  TryMapReward
+  EndedRewards
+  chestRewards
+  CloneRewards
+  Reward Chest
+  ReadRewardAt
+  get_RewardId
+  Daily Reward
+  LoadRewarded
+  CreateReward
+  _spawnReward
+  ChestRewards
+  m_RewardType
+  OnRvRewarded
+  BuildRewards
+  EarnedReward
+  ToRewardKind
+  RewardStatus
+  ClaimRewards
+  ToRewardSpec
+  GrantedReward
+  RewardToCount
+  RewardGranter
+  coinWinReward
+  RewardClaimed
+  m_RewardsRoot
+  Reward Chests
+  DailyRewardUI
+  iapRewardType
+  PlayRewardFly
+  m_RewardSlots
+  RewardNameKey
+  GetRewardSlot
+  RewardGranted
+  m_RewardGroup
+  StoredRewards
+  m_RewardIcons
+  _isRewardStep
+  GetIconReward
+  KeyRewardName
+  Reward screen
+  RewardSprites
+  Reward Bubble
+  RewardIconsSO
+  RewardElement
+
+=== reward (333 unique) ===
+  reward
+  rewards
+  rewardId
+  _rewards
+  rewards_
+  rewarded
+  reward_id
+  _rewardId
+  _rewarded
+  rewardIcon
+  rewardData
+  rewardName
+  rewardItem
+  rewardedAd
+  _rewardUIs
+  rewardType
+  rewardInfo
+  rewardData_
+  rewardIndex
+  reward_name
+  rewardCoins
+  _rewardedAd
+  rewardLabel
+  rewardsJson
+  _rewardIcon
+  rewardIcons
+  rewardItems
+  _rewardPool
+  _rewardName
+  rewardCount
+  _rewardCount
+  rewardAmount
+  rewardItems_
+  rewardScroll
+  rewardPrefab
+  rewardedType
+  _rewardViews
+  _rewardIndex
+  iap_rewarded
+  rewardByStep
+  daily_reward
+  rewardBubble
+  rewardSwapVfx
+  rewardsButton
+  _rewardPrefab
+  rewardSprites
+  _rewardScreen
+  rewardedVideo
+  rewardGranter
+  rewardingFunc
+  rewardDisplay
+  rewardEntries
+  daily_rewards
+  rewardReceived
+  rewarded_video
+  m_rewardPrefab
+  rewardToCount_
+  promo_rewarded
+  rewardDisplays
+  _rewardedVideo
+  _rewardParents
+  _rewardGranter
+  get_rewardType
+  _rewardIndexKey
+  _rewardedAdInfo
+  rewardRowPrefab
+  _rewardsReceived
+  _rewardedAdapter
+  _rewardedVideoGO
+  rewardUnitLocKey
+  rewardedReceived
+  rewardedProducts
+  rewardListContent
+  rewardChestButton
+  rewardedAdUnitIds
+  add_rewardingFunc
+  m_rewardContainer
+  _rewardSpecBuffer
+  _rewardAmountText
+  promo_not_rewarded
+  "completed_rewards
+  _map_rewards_codec
+  _rewardScreenPrefab
+  _rewardSwapVfxTween
+  rewardedVideoConfig
+  rewardedAdTimeLimit
+  rewardedVideoPlayer
+  rewardedVideoAdUnit
+  get__rewardIndexKey
+  remove_rewardingFunc
+  rewardAnimationLayer
+  _rewardedVideoPlayer
+  rewardSwapVfxSeconds
+  rewardListBackground
+  rewardAnimationScale
+  rewardedVideoAdapter
+  BattlePassIaprewarded
+  _rewardEarnedThisShow
+  (dailyrewarddatacache
+  _rewardedVideoAdapter
+  rewardedVideoProvider
+  rewardAnimationOffset
+  _rewardedVideoProvider
+  *Icon per reward type.
+  rewarded_configuration
+  *The coin reward slot.
+  rewardFlySettleSeconds
+  rewardAnimationSeconds
+  LiveOpsEventIaprewarded
+  rewardedTimeLimitConfig
+  _rewardTerminalFallback
+  _map_rewardToCount_codec
+   single reward or chest.
+  _rewardedVideoController
+  rewardAnimationHideStatic
+  0pendingdailyrewardclaims
+  2Coin reward amount label.
+  Shared reward icon config 
+  _rewardedVideoAvailability
+  2The single reward's icon.
+
+=== Heart (38 unique) ===
+  Hearts
+  m_Hearts
+  MaxHearts
+  Heartbeat
+  UILifeHeart
+  PaintHearts
+  runHeartbeat
+  VisibleHearts
+  m_HeartAmount
+  _runHeartbeat
+  m_AmountHeart
+  m_InfiniteHeart
+  CancelHeartbeat
+  LifeHeartsLayout
+  HeartbeatLoopTask
+  HeartbeatFallback
+  RunHeartbeatAsync
+  IsHeartbeatBridging
+  _warnedTooManyHearts
+  LogHeartbeatInternal
+  get_HeartbeatLoopTask
+  SendHeartbeatTickAsync
+  RunHeartbeatAfterAsync
+  PresenceHeartbeatBridge
+  get_IsHeartbeatBridging
+  <RunHeartbeatAsync>d__62
+  <SendHeartbeatTickAsync>d__52
+  <RunHeartbeatAfterAsync>d__61
+  FirebaseApp_LogHeartbeatInternal
+  (SandLoop.Services.Lives|LifeHeartsLayout
+  )SandLoop.Features.LifeBalance|UILifeHeart
+  .Voodoo.Nakama.Internal|PresenceHeartbeatBridge
+  2\Assets\Scripts\Services\Lives\LifeHeartsLayout.cs
+  3\Assets\Scripts\Features\LifeBalance\UILifeHeart.cs
+  q\Library\PackageCache\io.voodoo.nakama@7a8b9cd53c1d\Runtime\Internal\Services\Presence\PresenceHeartbeatBridge.cs
+
+=== heart (18 unique) ===
+  _heartbeatCts
+  heartbeatBridging
+  _heartbeatBridging
+  _heartbeatLoopTask
+  The second row (the three Sandy Pass hearts) 
+  zSeconds after the coins/hearts start before the boosters fly.
+  Fill image of the heart meter (Filled type); written as sent / needed.
+  The first row (the normal five hearts), hidden while lives are infinite.
+  One heart with the infinity symbol, shown instead of the rows while lives are infinite.
+  The hearts across both rows, in order: the five of the first row, then the three of the second.
+  Slider of the heart meter, used instead of the fill image when the art builds the meter as a Slider; written as sent / needed.
+  Origin coins and hearts fly out from when the screen closes (place slightly below screen center; readable even while this popup is hidden).
+
+=== Life (340 unique) ===
+  Life
+  1 Life
+  SetLife
+  AddLife
+  LifeType
+  LifeFull
+  Lifetime
+  LifeCheck
+  CheckLife
+  LifeCycle
+  m_Lifetime
+  ResolveLife
+  UILifeHeart
+  \Lifetimes 
+  LifeAtStake
+  ConsumeLife
+  GiveOneLife
+  AddFullLife
+  RunLifetime
+  ShowLifeRect
+  m_ActionLife
+  get_Lifetime
+  set_Lifetime
+  ReadLifetine
+  ItemTypeLife
+  AddLifeSlots
+  LifetimeWins
+  m_ButtonLife
+  StartLifetime
+  ApplyLifeLost
+  OnRequestLife
+  get_LifeCycle
+  trailLifetime
+  GameLifeCycle
+  ApplyLifeData
+  UILifeBalance
+  TrackLifetime
+  startLifetime
+  [LifeBalance]
+  _trailLifetime
+  LifeMaxSenders
+  isInfinityLife
+  LifeMarkReason
+  LifeBalanceKey
+  ActionLifeUsed
+  _orderOverLife
+  CheckLifeCycle
+  LifeCycleStatus
+  LifetimeRevenue
+  LifeMarkPending
+  get_LifeAtStake
+  1 Max Life Slot
+  LifetimeMaxStep
+  LifeRequestType
+  m_StartLifetime
+  AttachLifecycle
+  ReceivedLifeIds
+  set_LifeAtStake
+  ServiceLifeCycle
+  _pendingLifeLoss
+  ShowLifeFallback
+  InvStartLifetime
+  RequestLifeAsync
+  AccountLifecycle
+  get_LifetimeWins
+  sizeOverLifetime
+  LifeHeartsLayout
+  CoverVfxLifetime
+  CompleteLifetime
+  LifetimeServices
+  rateOverLifetime
+  k_SessionLifetime
+  remainingLifetime
+  IsLifecycleDriven
+  colorOverLifetime
+  m_BonusLifeAmount
+  forceOverLifetime
+  AppLifecycleState
+  speedOverLifetime
+  _rateOverLifetime
+  ResetInfiniteLife
+  get_trailLifetime
+   startLifetimeSet
+  _sizeOverLifetime
+  set_startLifetime
+  MarkLifecycleQuit
+  get_startLifetime
+  set_trailLifetime
+  <RunLifetime>d__7
+  HandleRequestLife
+  OnLifetimeExpired
+  add_OnRequestLife
+  RevealVfxLifetime
+  SecondsToNextLife
+  FcmTokenLifecycle
+  LifetimeStagesWon
+  _accountLifecycle
+  LifecycleNotifier
+  LifeAmountPerSend
+  ClansExtraLifeRow
+  m_LifetimeSeconds
+  LifetimeClaimCount
+  TrackLifeInventory
+  SeenLifeRequestIds
+  coinRefillLifeCost
+  _speedOverLifetime
+  GuildLifeInventory
+  _colorOverLifetime
+  m_StartLifetimeSet
+  SetPendingLifeLoss
+  ActionLifeReceived
+  m_CoverVfxLifetime
+  CrumbleVfxLifetime
+  KeyLifetimeRevenue
+  SeenReceivedLifeIds
+  CollapseVfxLifetime
+  LifecycleGameObject
+  eventLifeTimeInDays
+  _coinRefillLifeCost
+  m_RevealVfxLifetime
+
+=== lives (41 unique) ===
+  lives
+  _lives
+  livestime
+  lives_time
+  livesService
+  _livesRefills
+  _livesService
+  livesRecovered
+  livesFullNotificationTitle
+  livesFullNotificationMessage
+   hidden while lives are full or infinite.
+  ZNext life timer / full / infinite lives line.
+  How long the burst lives once it has been launched 
+  The first row (the normal five hearts), hidden while lives are infinite.
+  The single reward's infinite-lives icon (shown when the reward is LivesTime).
+  Shown once open; the active look lives inside it and only the animator switches to it.
+  One heart with the infinity symbol, shown instead of the rows while lives are infinite.
+  "When on, code never changes any icon sprite (single/chest) or the infinite-lives icon toggle 
+  The canvas everything below lives on, nested under the popup holder's canvas. Switched as one.
+  RewardsDisplay placed on/near the START button. Shows the once-per-event infinite-lives perk before it has been granted.
+  Transform used as the fly-to-HUD origin when the player taps START and the lives are granted. Typically the badge itself.
+   it is left behind in the hole when the token flies off, so this outlives the token. Cover the longest particle system on it (its duration plus the longest start lifetime) or the tail is cut short.
+  Delay between the currency flys (coins / lives) and the booster wave when a milestone pays out, so they read as two waves rather than one burst. Mirrors the Streak Tournament popup's booster pacing.
+
+=== Daily (566 unique) ===
+  Daily
+  DailyCap
+  DailyStage
+  DailyLimit
+  DailyReward
+  HasDailyCap
+  GetDailyCap
+  Daily Reward
+  get_DailyCap
+  isAtDailyCap
+  DailyCalendar
+  limitDailyCap
+  DailyRewardUI
+  RvDailyCapped
+  Daily Rewards
+  DailyRewardId
+  _isAtDailyCap
+  DailyShowDate
+  ConfigDailyCap
+  _limitDailyCap
+  DailyShowCount
+  get_DailyLimit
+  set_DailyLimit
+  m_DailyRewardUI
+  DailyRewardSync
+  DailyRewardData
+  get_HasDailyCap
+  DailyRewardBase
+  DailyRewardInfo
+  DailyCapReached
+  DailyRewardItem
+  DailyRewardTrack
+  DailyRewardError
+  DailyRewardsData
+  DailyRewardPopup
+  DailyReward|Test
+  DailyRewardClaim
+  DailyRewardUtils
+  AddCountDailyCap
+  DailyImpressions
+  ConfigDailyCapIaa
+  set_RvDailyCapped
+   DailyRewardsData
+  DailyRewardClient
+  DailyClaimedCount
+  get_RvDailyCapped
+  DailyFreebiesData
+  get_DailyShowDate
+  DailyRewardConfig
+  DailyDisplayLimit
+  set_DailyShowDate
+  "DailyFreebiesData
+  DailyRewardForfeit
+  DailyShowDateTicks
+  set_DailyShowCount
+  DailyRewardSyncReq
+  DailyRewardsModule
+  DailyRewardsConfig
+  CanShowDailyReward
+  get_DailyShowCount
+  DailyRewardsLogger
+  |DailyRewardConfig
+  DailyFreebiesConfig
+  IDailyRewardsClient
+  DailyFreebiesReward
+  GetDailyImpressions
+  m_ButtonDailyReward
+  DailyRewardClaimReq
+  DailyRewardsService
+  DailyRewardSyncResp
+  IDailyRewardsService
+  ConfigDailyCapHybrid
+  DailyRewardClaimData
+  DailyRewardSyncAsync
+  DailyRewardDataCache
+  DailyRewardTrackGoal
+  DailyFreebiesStrings
+  DailyRewardsShortcut
+  DailyFreebiesService
+  DailyReward|RewardUI
+  IDailyRewardsStorage
+  DailyRewardResurrect
+  DailyRewardClaimResp
+  DailyRewardsDebugger
+  IDailyRewardContainer
+  DailyReward|TimeUtils
+  DailyRewardGetConfigs
+  |DailyRewardsDebugger
+  IDailyRewardsSettings
+  DailyRewardReflection
+  DailyRewardForfeitReq
+  DailyFreebiesDebugger
+  DailyRewardClaimAsync
+  DailyFreebiesDebugRow
+  GameDailyRewardConfig
+  DailyRewardStreakData
+  IDailyFreebiesStorage
+  DailyRewardClaimResult
+  DailyRewardTrackConfig
+  DailyRewardForfeitData
+  DailyFreebiesDayConfig
+  DailyReward|RewardInfo
+  GrpcDailyRewardsClient
+  *[DailyFreebies/Debug]
+  DailyRewardProtoMapper
+  DailyFreebiesBootstrap
+  DailyRewardForfeitResp
+  DailyFreebiesTileState
+  DailyFreebiesDebugTools
+  DailyRewardServerConfig
+  DailyRewardResurrectReq
+  DailyRewardForfeitAsync
+  IntroDailyImpressionCap
+  OnDailyRewardImpression
+  DailyRewardStreakStatus
+  DailyFreebiesUISettings
+  IDailyFreebiesAnalytics
+  DailyRewardResurrectResp
+  DailyRewardsSequenceItem
+  DailyFreebiesRewardEntry
+
+=== daily (31 unique) ===
+  dailyCap
+  dailyLimit
+  dailyRvCap
+  dailyStage
+  dailyReward
+  dailyCapIaa
+  daily_reward
+  daily_rewards
+  dailyShowDate
+  dailyCapHybrid
+  dailyShowCount
+  daily_freebies
+  dailyMaxStreak
+  dailyRewardData
+  dailyCapReached
+  dailyMissedCount
+  dailyClaimedCount
+   dailyImpressions
+  _dailyRewardConfig
+  (dailyrewarddatacache
+  0pendingdailyrewardclaims
+  4kt_daily_reward_impression
+  ?(daily_freebies_title2daily_freebies_refresh_in
+  Daily FreebiesJcom.pc.sand.loop_offer_daily_freebies
+  watch_ad connect_internet*daily_freebies_stage_$shop_product_shown(shop_product_clicked(
+
+=== Shop (227 unique) ===
+  Shop
+  ShopId
+  ShopUI
+  isShop
+  SetShop
+  InitShop
+  ShowShop
+  ShopName
+  m_ShopGO
+  GameShop
+  ShopItem
+  Shopping
+  gameShop
+  OpenShop
+  _gameShop
+  IGameShop
+  ShopEntry
+  ShopIdKey
+  ShopConfig
+  GameShopUI
+  ShopSource
+  get_ShopId
+  ShopPayload
+  ShopDebugUI
+  ShopSection
+  byShopPopup
+  ShopRequest
+  CurrentShop
+  DefaultShop
+  IShopClient
+  ShopManager
+  CopyShopUrl
+  ShopNameKey
+  _isShopOpen
+  CopyShopData
+  get_ShopName
+  IShopPayload
+  _defaultShop
+  get_GameShop
+  ShopConfigSO
+  ShowShopHome
+  Shop section
+  OnShopOpened
+  m_ButtonShop
+  ShopSections
+  IShopSection
+  m_ShopConfig
+  ShopProducts
+  m_GameShopUI
+  ShopTabIndex
+  OnShopClosed
+  _PROJECT.Shop
+  CacheShopData
+  ShopSubheader
+  isShopProduct
+  UIShopManager
+  countOpenShop
+  ShopProductId
+  isShopEnabled
+  GameShopEnter
+  IsShopUnlocked
+  get_ShopConfig
+  ForShopProduct
+  ShopUrlHandler
+  get_ShopManager
+  OnGameShopEnter
+  get_DefaultShop
+  set_CurrentShop
+  TrackShopOpened
+  get_CurrentShop
+  Shop References
+  ShopProductName
+  TrackShopClosed
+  ShopProductDebug
+  ShopProductIdKey
+  ShopOpenSourceId
+  ShopProductLabel
+  Voodoo.Live.Shop
+  ShopConfigStatus
+  get_ShopProducts
+  set_ShopProducts
+  ShopSequenceItem
+  ShopSourcePayload
+  get_ShopProductId
+  SendGameShopEnter
+  VaultShopCurrency
+  OverlayShopLoading
+  TrackGameShopEnter
+  ShopOpenSourceName
+  ShopProductNameKey
+  ShopProductPayload
+  IShopSourcePayload
+  get_IsShopUnlocked
+  get_ShopProductName
+  |OverlayShopLoading
+  Voodoo.Live.Shop.UI
+  TrackShopOpenFailed
+  ShopManagementClass
+  IShopProductPayload
+  ShopProductNameValue
+  OnGameShopEnterEvent
+  get_ShopOpenSourceId
+  Voodoo.Live.Shop.Data
+  TrackShopProductShown
+  TrackShopConfigStatus
+  _PROJECT.Shop|BadgeUI
+  ShopProductHasNoAdsTag
+  get_ShopOpenSourceName
+  ShopNonCashTransaction
+  VT|ShopManagementClass
+  ,VoodooLive/Shop/Config
+  _PROJECT.Shop|ProductUI
+  <ShopId>k__BackingField
+  TrackShopProductClicked
+  Voodoo.Live|IShopClient
+  Voodoo.Live.Shop|Product
+  DailyFreebiesShopSection
+  _PROJECT.Shop|GameShopUI
+  DailyFreebiesShopContext
+  add_OnGameShopEnterEvent
+
+=== shop (259 unique) ===
+  shop
+  shopId
+  webshop
+  Webshop
+  shop_id
+  shopList
+  IsWebshop
+  shop_name
+  icon_shop
+  _shopList
+  shopConfig
+  WebshopUrl
+  webshopUrl
+  HasWebshop
+  _shopIdTxt
+  hasWebshop
+  WebshopLink
+  _shopConfig
+  shopVisitId
+  shopManager
+  _shopUrlTxt
+  shopSection
+  shopConfigSO
+  _shopManager
+  _shopSection
+  WebshopAlias
+  WebshopPrice
+  webshopPrice
+  m_WebshopMode
+  set_hasWebshop
+  GetWebshopHost
+  get_HasWebshop
+  set_HasWebshop
+  get_hasWebshop
+  GetWebshopLink
+  set_WebshopUrl
+  get_WebshopUrl
+  _shopUrlCopyBtn
+  game_shop_enter
+  IWebshopService
+  FetchWebshopUrl
+  WebshopLinkData
+  k_ButtonWebshop
+  set_WebshopPrice
+  get_WebshopPrice
+  WebshopLinkParam
+  WebshopException
+  _shopDataCopyBtn
+  m_WebshopService
+   WebshopLinkParam
+  IsWebshopDeepLink
+  RedirectToWebshop
+  GetWebshopService
+  WebshopLinkRequest
+  IsWebshopSupported
+  BuildWebshopButton
+  webshopPriceString
+  webshopLinkRequest
+  WebshopException`1
+  k_WebshopSchemaPath
+  ComputeWebshopBadge
+  $WebshopLinkRequest
+  WebshopLinkApiClient
+  <GetWebshopLink>b__0
+  webshopClientWrapper
+  CreateWebshopService
+  WebshopExternalToken
+  WebshopClientWrapper
+  <GetWebshopLink>d__7
+  IWebshopClientWrapper
+  localizedWebshopPrice
+  IWebshopLinkApiClient
+  m_WebshopLinkApiClient
+  <FetchWebshopUrl>d__71
+  shopProductDebugPrefab
+  m_WebshopClientWrapper
+  get_WebshopLinkRequest
+  WebshopServiceProvider
+  CreateWebshopLinkAsync
+  get_webshopPriceString
+  InternalWebshopService
+  set_webshopPriceString
+  <<GetWebshopLink>b__0>d
+  _shopProductDebugPrefab
+  _shopProductLabelPrefab
+  <FetchWebshopUrl>b__71_0
+  MapWebshopExternalTokens
+  <BuildWebshopButton>b__0
+  CreateWebshopLinkRequest
+  k_WebshopDeepLinkKeyword
+  InitializeWebshopService
+  <RedirectToWebshop>d__69
+  WebshopClientIsAvailable
+  WebshopExternalTokenType
+  set_localizedWebshopPrice
+  WebshopLinkApiBaseRequest
+  WebshopExceptionExtension
+  get_localizedWebshopPrice
+  SetWebshopPresentationMode
+  <WebshopUrl>k__BackingField
+  <HasWebshop>k__BackingField
+  <hasWebshop>k__BackingField
+  k_WebshopUnsupportedMessage
+  MapWebshopExternalTokenType
+  get_WebshopClientIsAvailable
+  <CreateWebshopLinkAsync>d__7
+  <WebshopPrice>k__BackingField
+  WebshopServiceExceptionMapper
+  IWebshopServiceExceptionMapper
+  Unity.Purchasing.WebshopService
+  >Unity.Purchasing.WebshopService
+  shop_product_id"shop_product_name
+  @voodoolive_local_shop_cache.json
+  <webshopPriceString>k__BackingField
+  <WebshopLinkRequest>k__BackingField
+  Unity.Purchasing.WebshopService.dll
+  UnityEngine.Purchasing.WebshopService
+  <localizedWebshopPrice>k__BackingField
+  shop_list:voodoolive_shop_config_status
+  UnityEngine.Purchasing.WebshopService.Http
+
+=== Price (217 unique) ===
+  Price
+  IPrice
+  PriceId
+  m_Price
+  UsdPrice
+  PriceIap
+  usdPrice
+  GetPrice
+  MapPrice
+  _usdPrice
+  PriceFree
+  packPrice
+  spinPrice
+  set_Price
+  PriceType
+  PriceKind
+  FreePrice
+  get_Price
+  OfferPrice
+  PriceLabel
+  PriceMicro
+  get_PriceId
+  _floorPrice
+  UpdatePrice
+  SetPriceIap
+  buyAllPrice
+  set_PriceId
+  rerollPrice
+  googlePrice
+  PriceTypeIap
+  GetPriceText
+  SetPriceText
+  DisplayPrice
+  Price label.
+  displayPrice
+  IsPriceValid
+  _cachedPrice
+  GetPriceInfo
+  m_PriceLabel
+  ResolvePrice
+  get_UsdPrice
+  _oldPriceTxt
+  WebshopPrice
+  webshopPrice
+  set_UsdPrice
+  PriceTypeName
+  PriceTypeFree
+  iapPriceLabel
+  ClassifyPrice
+  get_PriceKind
+  IapPriceLabel
+  PriceTypeWord
+  set_PriceKind
+  get_PriceType
+  FloorPriceDto
+  applePriceTier
+  ParameterPrice
+  localizedPrice
+  formattedPrice
+  get_PriceLabel
+  set_PriceLabel
+  set_PriceMicro
+  PriceConverter
+  OfferPriceType
+  get_PriceMicro
+  m_CoinPriceText
+  ChargeFullPrice
+  set_WebshopPrice
+  get_DisplayPrice
+  get_WebshopPrice
+  RefreshIapPrices
+  _countriesPrices
+  SingleOfferPrice
+  buyAllPriceLabel
+  get_IsPriceValid
+  ToFormattedPrice
+  RealCurrencyPrice
+  introductoryPrice
+  CreatePriceString
+  _currentPriceKind
+  LocalizedPriceInfo
+  RewardedVideoPrice
+  PriceIdFieldNumber
+  IsBuyAllPriceValid
+  webshopPriceString
+  set_localizedPrice
+  localizedPriceInfo
+  get_localizedPrice
+  PriceRewardedVideo
+  Voodoo.Live|IPrice
+  IapPriceDiagnostics
+  m_IntroductoryPrice
+  countriesPricesJson
+  ChargeProratedPrice
+  requestedFloorPrice
+  getIntroductoryPrice
+  localizedPriceString
+  LocalizedPriceString
+  currentStepPriceType
+  GetIntroductoryPrice
+  VirtualCurrencyPrice
+  ResolveIapPriceLabel
+  get_introductoryPrice
+  set_introductoryPrice
+  Voodoo.Live|FreePrice
+  localizedWebshopPrice
+  EndlessOfferPriceKind
+  GetProductPriceDefault
+  <Price>k__BackingField
+  get_IsBuyAllPriceValid
+  get_webshopPriceString
+  set_webshopPriceString
+  introductoryPriceCycles
+  introductoryPriceLocale
+  introductoryPricePeriod
+  <ToFormattedPrice>b__5_0
+  get_LocalizedPriceString
+  set_LocalizedPriceString
+  get_currentStepPriceType
+  <PriceId>k__BackingField
+
+=== price (50 unique) ===
+  price
+  _price
+  priceId
+  priceId_
+  set_price
+  priceText
+  priceKind
+  priceType
+  get_price
+  _priceTxt
+  usd_price
+  priceLabel
+  price_type
+  floor_price
+  pricePrefix
+  m_priceText
+  priceButton
+  total_price
+  priceString
+  priceInMicros
+  priceButtonRoot
+  priceButtonLabel
+  priceButtonAnimation
+  _priceButtonBaseScale
+  <price>k__BackingField
+  total_price$iap_local_currency
+  <The item's green price button.
+  JPrice/Free label on the price button.
+   hidden when the NPO has no buy-all price.
+  The Button component inside priceButtonRoot 
+  ZCoin icon + price; shown in Create mode only.
+   the reskinned popup only renders IAP prices.' 
+   contains the label, buy button, price label, and discount badge.
+  The price label on the button; receives the store-localized price.
+   scales the price button out. The checkmark tween is chained onto its completion. Keep autoPlay OFF (code-triggered).
+
+=== Conveyor (93 unique) ===
+  m_Conveyor
+  NewConveyor
+  ConveyorBelt
+  stopConveyor
+  IsConveyorFull
+  LegacyConveyor
+  _isConveyorFull
+  ConveyorService
+  m_ConveyorSpine
+  ConveyorManager
+  PathConveyorBelt
+  continueConveyor
+  m_ConveyorBankRig
+  ConveyorArtConfig
+  slotMovingConveyor
+  SlotMovingConveyor
+  LegacyConveyorBelt
+  m_ConveyorBankClip
+  WarpedPathConveyor
+  ReportConveyorFull
+  get_IsConveyorFull
+  stopConveyorOnShow
+  m_ConveyorClearRig
+  ConveyorDropTracker
+  ResolveConveyorType
+  ReapplyConveyorPath
+  ConveyorFullChanged
+  ShowConveyorRigForArm
+  OnConveyorFullChanged
+  ConveyorPathDefinition
+  ResolveConveyorService
+  ConveyorDividerVisuals
+  continueConveyorOnHide
+  WarpedPathConveyorBelt
+  m_ConveyorOneBucketClip
+  *Reapply Conveyor PathU
+  ,Conveyor Tiling Effect
+  add_ConveyorFullChanged
+  m_ConveyorBucketAnimator
+  m_ConveyorTwoBucketsClip
+  BootstrapConveyorService
+  0m_ConveyorOneBucketState
+  SandLoop.Services.Conveyor
+  SandLoop.GamePlay.Conveyor
+  SandLoop.Gameplay.Conveyor
+  2m_ConveyorTwoBucketsState
+  remove_ConveyorFullChanged
+  m_ConveyorBankOneBucketClip
+  PlayConveyorBucketAnimation
+  AdvanceConveyorWhileStopped
+  _PROJECT.Scripts.Namnh.Conveyor
+  >Conveyor bucket animation (EGP)
+  SandLoop.Services.ConveyorProduction
+  'SandLoop.Gameplay.Conveyor|ConveyorBelt
+  PSandLoop/Conveyor/Slot Entrance Settings
+  )SandLoop.Gameplay.Conveyor|BeltBucketData
+  *SandLoop.Services.Conveyor|ConveyorService
+  +SandLoop.Gameplay.Conveyor|PathConveyorBelt
+  ,SandLoop.GamePlay.Conveyor|ConveyorArtConfig
+  -SandLoop.Gameplay.Conveyor|LegacyConveyorBelt
+  .SandLoop.GamePlay.Conveyor|SlotIndicatorConfig
+  /SandLoop.Gameplay.Conveyor|SlotEntranceSettings
+  /_PROJECT.Scripts.Namnh.Conveyor|ConveyorManager
+  /SandLoop.Gameplay.Conveyor|SlotEntranceDirector
+  1SandLoop.Gameplay.Conveyor|ConveyorDividerVisuals
+  1SandLoop.Gameplay.Conveyor|WarpedPathConveyorBelt
+  1\Assets\Scripts\Gameplay\Conveyor\ConveyorBelt.cs
+  1SandLoop.Gameplay.Conveyor|ConveyorPathDefinition
+  2_PROJECT.Scripts.Namnh.Conveyor|SlotMovingConveyor
+  3\Assets\Scripts\Gameplay\Conveyor\BeltBucketData.cs
+  4\Assets\Scripts\Services\Conveyor\ConveyorService.cs
+  5\Assets\Scripts\Gameplay\Conveyor\PathConveyorBelt.cs
+  6SandLoop.Services.Conveyor|SlotIndicatorConfigProvider
+  6\Assets\Scripts\Gameplay\Conveyor\ConveyorArtConfig.cs
+  7\Assets\Scripts\Gameplay\Conveyor\LegacyConveyorBelt.cs
+  8\Assets\Scripts\Gameplay\Conveyor\SlotIndicatorConfig.cs
+  9\Assets\Scripts\Gameplay\Conveyor\SlotEntranceSettings.cs
+  9\Assets\_PROJECT\Scripts\Namnh\Conveyor\HoldToAddSpeed.cs
+  9\Assets\Scripts\Gameplay\Conveyor\SlotEntranceDirector.cs
+  :\Assets\_PROJECT\Scripts\Namnh\Conveyor\ConveyorManager.cs
+  ;\Assets\Scripts\Gameplay\Conveyor\ConveyorPathDefinition.cs
+  ;\Assets\Scripts\Gameplay\Conveyor\WarpedPathConveyorBelt.cs
+  ;\Assets\Scripts\Gameplay\Conveyor\ConveyorDividerVisuals.cs
+  =\Assets\_PROJECT\Scripts\Namnh\Conveyor\SlotMovingConveyor.cs
+  @\Assets\Scripts\Services\Conveyor\SlotIndicatorConfigProvider.cs
+  HSandLoop.Services.GameplayInputProduction.DragToSlot|ConveyorDropTracker
+  JSandLoop.Services.ConveyorProduction|ProductionSlotIndicatorConfigProvider
+  R\Assets\Scripts\Services\GameplayInputProduction\DragToSlot\ConveyorDropTracker.cs
+  T\Assets\Scripts\Services\ConveyorProduction\ProductionSlotIndicatorConfigProvider.cs
+  \One belt per ConveyorArtConfig.conveyorType value: 0 = release (Belt V1), 1 = path (Belt V2), 2 = warped path (Belt V3). An unknown value or an unwired entry falls back to 0.
+
+=== conveyor (20 unique) ===
+  conveyor
+  _conveyor
+  conveyorType
+  <conveyor>5__3
+  conveyorManager
+  conveyorService
+  _conveyorService
+  conveyorManagerTemp
+   the revive preview (conveyor / bomb) the popup opens on.
+  The same, for the U-shaped belts (V2 path and V3 warped, conveyorType 1 and 2 
+   second bucket skipped.[BeltBuckets] Slot {0} is outside the {1}-slot conveyor 
+   the conveyor is already at maxCount.[AddSlotBoosterTutorial] tutorialLevelJson ({0} chars) did not decode 
+  \One belt per ConveyorArtConfig.conveyorType value: 0 = release (Belt V1), 1 = path (Belt V2), 2 = warped path (Belt V3). An unknown value or an unwired entry falls back to 0.
+
+=== Belt (127 unique) ===
+  Belt
+  Belts
+  BeltX
+  BeltAt
+  onBelt
+  @Belt 
+  m_Belts
+  _onBelt
+  BeltHold
+  get_Belt
+  ReadBelt
+  WatchBelt
+  BeltPause
+  BeltScale
+  BeltSlots
+  SetOnBelt
+  BeltModule
+  endsOnBelt
+  ActiveBelt
+  BeltBucket
+  SelectBelt
+  BeltWorldY
+  EndsOnBelt
+  ResolveBelt
+  WaitForBelt
+  OnBeltParam
+  BeltChanged
+  GetBeltSlot
+  PointOnBelt
+  ConveyorBelt
+  get_BeltHold
+  BeltRenderer
+  _handedToBelt
+  BeltSlotCount
+  set_BeltScale
+  ISandBankBelt
+  WalkAlongBelt
+  _alongTheBelt
+  ApplyBeltHold
+  get_BeltScale
+  get_BeltWorldY
+  HandOverToBelt
+  m_BeltRenderer
+  SeatBeltBucket
+  get_ActiveBelt
+  HandSlotToBelt
+  BeltBucketData
+  FirstWiredBelt
+  HBelt/Animator 
+  set_BeltChanged
+  hasFreeBeltSlot
+  SpawnBeltBucket
+  HasFreeBeltSlot
+  SortByBeltOrder
+  get_BeltChanged
+  SpawnBeltBuckets
+  tapToBeltEnabled
+  PathConveyorBelt
+  get_BeltRenderer
+  TapToBeltDisabled
+  <ReadBelt>b__19_0
+  BeltMaterialIndex
+  get_BeltSlotCount
+  IsBeltSlotClaimed
+  ClampAwayFromBelt
+  PushBeltSlotSpeed
+  LegacyConveyorBelt
+  maxHeightAboveBelt
+  DeactivateAllBelts
+  get_HasFreeBeltSlot
+  ReleaseBeltAndInput
+  eligibleBeltBuckets
+  m_BeltVisibleWindow
+  m_BeltMaterialIndex
+  CommitFirstBeltMove
+  AddBeltBucketDemand
+  _eligibleBeltBuckets
+  SandBankDebugBeltSlot
+  get_BeltMaterialIndex
+  <Belt>k__BackingField
+  get_TapToBeltDisabled
+  DebugRandomBeltBucket
+  BeltSlotCountForBuild
+  OnBucketDepartedToBelt
+  WarpedPathConveyorBelt
+  Belt/Animator_SandBank 
+  <SortByBeltOrder>b__20_0
+  <BeltHold>k__BackingField
+  CollectEligibleBeltBuckets
+  <BeltScale>k__BackingField
+  <BeltWorldY>k__BackingField
+  SlotsControllerSandBankBelt
+  <BeltChanged>k__BackingField
+  <BeltSlotCount>k__BackingField
+  'SandLoop.Gameplay.Conveyor|ConveyorBelt
+  (SandLoop.Services.SandBank|ISandBankBelt
+  )SandLoop.Gameplay.Conveyor|BeltBucketData
+  +SandLoop.Gameplay.Conveyor|PathConveyorBelt
+  -SandLoop.Gameplay.Conveyor|LegacyConveyorBelt
+  /SandLoop.Gameplay.LevelStage.Modules|BeltModule
+  0SandLoop.Services.SandBank|SandBankDebugBeltSlot
+  1SandLoop.Gameplay.Conveyor|WarpedPathConveyorBelt
+  1\Assets\Scripts\Gameplay\Conveyor\ConveyorBelt.cs
+  2\Assets\Scripts\Services\SandBank\ISandBankBelt.cs
+  3\Assets\Scripts\Gameplay\Conveyor\BeltBucketData.cs
+  4\Assets\Scripts\Gameplay\Maze\MazeController.Belt.cs
+  5\Assets\Scripts\Gameplay\Conveyor\PathConveyorBelt.cs
+  7\Assets\Scripts\Gameplay\Conveyor\LegacyConveyorBelt.cs
+   bucket skipped.[BeltBuckets] Slot {0} is already taken 
+  9\Assets\Scripts\Gameplay\LevelStage\Modules\BeltModule.cs
+  ;\Assets\Scripts\Gameplay\Conveyor\WarpedPathConveyorBelt.cs
+  ISandLoop.Services.SandBankProduction.Adapters|SlotsControllerSandBankBelt
+   second bucket skipped.[BeltBuckets] Slot {0} is outside the {1}-slot conveyor 
+  S\Assets\Scripts\Services\SandBankProduction\Adapters\SlotsControllerSandBankBelt.cs
+   colour {1} keeps a share no bucket can collect.[BeltBuckets] Slot {0} is authored twice 
+  b\Assets\_PROJECT\Scripts\GamePlay\Controller\Partial\SlotController\SlotsController.BeltBuckets.cs
+   skipping stage-1 migration. Will retry on next session.[BeltBuckets] Colour {0} is not in this level 
+  Belt progress (0 = path start, 1 = path end) where a jelly pop shows its RendererGroups; outside it they are hidden.
+  Animator on Background/Action_1/Belt. Its controller has an empty default Idle state plus one state per revive clip, named after the clip. Leave empty to no-op 
+  \One belt per ConveyorArtConfig.conveyorType value: 0 = release (Belt V1), 1 = path (Belt V2), 2 = warped path (Belt V3). An unknown value or an unwired entry falls back to 0.
+
+=== belt (77 unique) ===
+  belt
+  _belt
+  beltRoot
+  beltSize
+  _beltPath
+  beltSlots
+  _beltRoot
+  <belt>5__2
+  _beltOrder
+  <belt>5__3
+  beltWorldY
+  _beltLength
+  beltBuckets
+  beltSlotCount
+  _beltDistances
+  beltBucketData
+  _beltSlotCount
+  beltVisibleWindow
+  _beltMaterialIndex
+  _beltVisibleWindow
+  VMaterial slot the full-belt warning pulses.
+  belt:pause bp:popup_fetched coin:record_home
+  hLanding bump when the bucket drops onto a belt slot.
+   it is in carrier units where 1 = a belt-size bucket.
+   the jelly is [JellyBucket] stuck board, belt has room 
+  Scale the show animation by the belt speed multiplier (hold-to-speed).
+  On = the pop shortens as the belt speeds up. Currently off (real time).
+  On = the hold shortens as the belt speeds up. Currently off (real time).
+  Seconds the hand takes to slide from the bucket up to the belt, pressed.
+  On = this pause shortens as the belt speeds up. Currently off (real time).
+  Elastic recovery from the land squash; the belt is already moving under it.
+  On = the fill keeps pace when the belt speeds up (game time). Currently on.
+  This belt's centerline, markers and collection zone (the V2 art's definition).
+  The same, for the U-shaped belts (V2 path and V3 warped, conveyorType 1 and 2 
+  The mesh whose materials carry the scrolling belt texture and the warning pulse.
+  This belt's centerline, markers, initial phase, reveal distance and collection zone.
+  Seconds of MOVING belt after which the slot is shown wherever it is. Safety net only.
+  Off = legacy behaviour: the slot appears instantly and the belt re-spaces in one frame.
+  Seconds the hand rests on the belt after the release before the loop starts again on the bucket.
+  This belt's bucket placement and sand collection zone. Slots match it by the name BoxCheckCanJump.
+  Material slot carrying the scrolling belt texture (the V2 center mesh has frame first, belt second).
+  This belt's front-facing bucket placement and sand collection zone. Resize independently for each belt.
+  Material slot carrying the scrolling belt texture. Leonardo's center mesh has frame first, belt second.
+   the bucket's screen X at the height of the belt's collection zone. Keep X at 0 for a straight vertical slide.
+  Seconds for the belt to compress from the old spacing to the new one. Shorter = the rear slots shuffle up harder.
+  World units the lifted bucket is brought toward the camera (negative Z) so it draws over the board and the belt frame.
+  The bucket-placement disc drawn under each slot while this belt is selected. Empty keeps the slot prefab's own sprite.
+  Canvas units the hand sits from the point it shows (the focus bucket, then the belt above it), so the finger tip lands on it.
+  Scale of a banked bucket relative to its belt size at the reference tier (up to 3 per bank). Every tier below multiplies this.
+  Run the effects at the show speed (reveal scale x belt multiplier) instead of real time. Off = each system's own Simulation Speed.
+  Seconds a shovelled bucket takes to fly from its grid cell to its berth above the belt at a speed multiplier of 1 (Bucket Lift Flight 
+  The hand. Placed every frame between the focus bucket and the belt straight above it, looped: idle, press, hold, slide up, release, rest.
+  Debug only: fallback launch offset from a wall's tower, used when the belt has no bucket to launch the test projectile / fake clear from.
+   the lids play without a look.[LidBucket] an Elevator floor rose at ({0}, {1}) that matches no authored [LidBucket] stuck board, belt has room 
+  $Curve distance the new slot must reach before the belt starts compressing. 0 = start on the purchase, no wait. Tunnel mouth 0.702, StartPos 1.106.
+  *The same offset for a bucket lifted from the BOTTOM row (the last grid y, furthest from the belt). Rows in between blend between the two by grid row.
+  @Final jumbo size, whatever the merge count; reached in equal steps, one per hit (1.15 then 1.3 for three buckets). A jumbo must not overlap its belt neighbours.
+  VOptional point a new bucket's slot is measured from on this belt: the nearest free slot to it wins. Empty = the shared selection origin on the slots controller, as before.
+  \One belt per ConveyorArtConfig.conveyorType value: 0 = release (Belt V1), 1 = path (Belt V2), 2 = warped path (Belt V3). An unknown value or an unwired entry falls back to 0.
+
+=== Trolley (0 unique) ===
+
+=== trolley (0 unique) ===
+
+=== Bucket (717 unique) ===
+  Bucket
+  Buckets
+  BucketId
+  IsBucket
+  BucketAt
+  AddBucket
+  LidBucket
+  GetBucket
+  MS_Bucket
+  BucketHome
+  get_Bucket
+  BucketIcon
+  newBuckets
+  BeltBucket
+  numBuckets
+  set_Bucket
+  BucketUnit
+  trackBucket
+  FillBuckets
+  MultiBucket
+  CleanBucket
+  |BucketHome
+  jumboBucket
+  BucketMount
+  beltBuckets
+  GridBuckets
+  JumboBucket
+  get_Buckets
+  JellyBucket
+  Bucket lift
+  IsLidBucket
+  Bucket fill
+  IsBucketCell
+  IsBucketFull
+  MergeBuckets
+  HeaderBucket
+  set_BucketAt
+  BucketFilled
+  BucketHeader
+  get_BucketAt
+  IsDualBucket
+  SeatedBucket
+  get_IsBucket
+  BucketCounts
+  Jumbo Bucket
+  BankedBucket
+  numOfBuckets
+  MS_Bucket_FX
+  set_BucketId
+  multiBuckets
+  get_BucketId
+  t_tlsBuckets
+  BucketLayers
+  m_MainBucket
+  BucketSeated
+  ShovelBucket
+  AddToBuckets
+  ResolveBucket
+  k_BucketSizes
+  _startBuckets
+  m_BucketImage
+  LidBucketView
+  GetBucketSize
+  m_DownBuckets
+  GuardsABucket
+  GetBucketData
+  ExpandBuckets
+  targetBuckets
+  BucketsByCell
+  LidBucketData
+  m_BucketIndex
+  lidBucketData
+  BucketsSeated
+  BucketOptions
+  StorageBucket
+  OnBucketsRose
+  LidBucketCore
+  LinearBuckets
+  ReleaseBucket
+  AbsorbBuckets
+  clearedBucket
+  _lockedBuckets
+  PreviewBuckets
+  OnBucketBanked
+  OnBucketFilled
+  CanClickBucket
+  IsBucketHidden
+  RendererBucket
+  OnBucketSeated
+  BucketCapacity
+  BucketHomeMain
+  absorbedBucket
+  beltBucketData
+  SeatBeltBucket
+  BeltBucketData
+  BucketsToMerge
+  m_BucketLayers
+  AttachToBucket
+  LidBucketEntry
+  get_BucketMount
+  ReservedBuckets
+  jumboBucketItem
+  multiBucketData
+  MultiBucketData
+  StepJumboBucket
+  _coveredBuckets
+  s_allTlsBuckets
+  ShellBucketLock
+  outBucketOffset
+  BucketModelName
+  HasBucketAround
+  SyncBucketLocks
+  reservedBuckets
+  FreeShellBucket
+  JellyBucketData
+  get_GridBuckets
+  excludedBuckets
+  k_BucketOffsets
+  _previewBuckets
+  TickJumboBucket
+
+=== bucket (270 unique) ===
+  bucket
+  _bucket
+  buckets
+  _buckets
+  bucketNo
+  bucketAt
+  bucketId
+  bucketTap
+  _bucketAt
+  bucketSize
+  bucketLock
+  bucketLand
+  bucket_main
+  jellybucket
+  bucketBatch
+  bucketSizes
+  bucketCount
+  bucketColor
+  bucketIndex
+  bucketOrigin
+  jumbo_bucket
+  bucketSprite
+  bucketOffset
+  <bucket>5__2
+  bucketPrefix
+  bucketLength
+  bucketsByCell
+  bucketsBanked
+  bucketIndices
+  _bucketHidden
+  bucketCounts_
+  <buckets>5__2
+  bucketOffsets
+  bucketsToMerge
+  bucketOptions_
+  Current bucket
+  bucketCapacity
+  bucketComplete
+  _bucketsToMerge
+  <bucketTop>5__4
+  bucketLiftFlight
+  _bucketArraySizes
+  bucketTurnUpSpeed
+  bucketLiftSeconds
+   Upcoming buckets
+  bucketFillBatches
+  bucketCapacityMask
+  bucketWorldPosition
+  bucketCellsPerFloor
+  _bucketCellsPerFloor
+  bucketLiftArrivalScale
+  _bucketPositionOverride
+  _bucketRenderersFallback
+  bucketCompletionOverride
+  _bucketCompletionOverride
+  bucketFillVfxLingerSeconds
+  <bucketSizes>e__FixedBuffer
+  _repeated_bucketCounts_codec
+  6Ease of the sub-bucket pop.
+  FF4A4A,<sprite name="bucket">
+  <bucketOffsets>e__FixedBuffer
+  >Duration of the sub-bucket pop.
+  >Conveyor bucket animation (EGP)
+  Dash of the last absorbed bucket 
+  coral_mechanic&lid_bucket_mechanic
+  DClear clip for a sub-bucket layer.
+  DDash of the first absorbed bucket.
+  FBurst scale for a sub-bucket clear.
+  pillar_mechanic*jelly_bucket_mechanic
+  ^?$lidbucket_appeared"lidbucket_cleared
+  Lfalse = WIP bucket, true = LIVE bucket
+  PAudioManager key for a sub-bucket clear.
+  The overlay mounted on each locked bucket 
+  TWorld Z the sub-bucket burst is placed at.
+  VStill shadow shown beneath a seated bucket.
+  XPlayback speed of the sub-bucket clear clip.
+  XWorld Z a finished sub-bucket layer pops to.
+  XHow far the pull-back goes, in bucket units.
+  inter:request>jumbo_bucket_streak:level_ended
+   the bucket's top, where the flight is tuned 
+  ^Upcoming bucket text materials (per difficulty)
+  The animated child the bucket is parented under 
+  bSmall rise during the pull-back, in bucket units.
+  hLanding bump when the bucket drops onto a belt slot.
+  Size of an absorbed bucket when it reaches the jumbo 
+   it is in carrier units where 1 = a belt-size bucket.
+  How far the jumbo is shoved by a hit, in bucket units 
+  Every lid renderer that takes the bucket's sort order 
+  lBurst scale as a multiple of the bucket's world scale.
+  lMission description label, e.g. 'Fill 6 blue buckets'.
+   bucket skipped.[BeltBuckets] Slot {0} is already taken 
+  rThe clear clip that plays as the completed bucket leaves.
+  tHow the lifted bucket tracks the finger until the release.
+   the bucket rising out of the sand once its castle has gone
+  tScale of the drain's sand cone, sized to the bucket mouth.
+  Scale multiplier the absorbed bucket reaches along its dash 
+   tall and thin. On the bucket root, on top of the jumbo size.
+   wide and short. On the bucket root, on top of the jumbo size.
+  |Scale the bucket starts the pop at, as a fraction of its size.
+  BHow fast the bucket lifts: the lift takes Bucket Lift Seconds 
+  Path of the test file uploaded to the CCD bucket (e.g. probe.json)
+  level_x$jumbo_bucket_tut_1$jumbo_bucket_tut_2(jumbo_perk_activated
+   below that the bucket waits at the berth before any sand arrives.
+  Height of the crumble chunks' centres; lower, the buckets hide them.
+  World Z the drain's sand cone sits at, in front of the lifted bucket.
+  Anticipation before the lift: the bucket squashes down for this long.
+  Seconds the hand idles on the bucket, not pressed, before it presses.
+  World Z a bucket is lifted to before a booster or revive drain starts.
+  World Z the bucket pops to, toward the camera. More negative = closer.
+  State/clip name played when the revive clears one bucket (Control arm).
+  Seconds the hand takes to slide from the bucket up to the belt, pressed.
+   Speed Multiplier divides it); the bucket's board flow starts on impact.
+  Layers the board drag source raycasts for a board bucket under the press.
+  The bucket that hops to the newly active multiplier on a switch. Optional.
+  Seconds between the bucket completing (100%) and the projectiles launching 
+  Seconds the bucket takes to grow to Lift Scale once the press becomes a drag.
+  Stand-up when a board bucket activates. Its last frame becomes the seated pose.
+  Particle prefab for a sub-bucket clear puff. Empty = the shared default effect.
+   second bucket skipped.[BeltBuckets] Slot {0} is outside the {1}-slot conveyor 
+   1 is full strength, 0 is gone. End it at 0 to shrink the Shovel into its bucket.
+
+=== SandLoop (2260 unique) ===
+  SandLoop
+  SandLoop.UI
+  SandLoop.IAP
+  SandLoop.Game
+  SandLoop.Data
+  SandLoop|Utils
+  SandLoop.Config
+  SandLoop.Common
+  SandLoop.Booster
+  SandLoop.Features
+  SandLoop.Game.dll
+  SandLoop.Services
+  SandLoop.UI.Warmup
+  SandLoop.GameTrace
+  SandLoop.UI.Popups
+  SandLoop.Analytics
+  SandLoop.UI.Layout
+  SandLoop.Debugging
+  SandLoop.Bootstrap
+  SandLoop.UI.Effects
+  SandLoop.UI.Rewards
+  SandLoop.UI.Buttons
+  SandLoop.UI.Purchase
+  SandLoop.Services.Win
+  SandLoop.Services.Ads
+  SandLoop.RemoteConfig
+  SandLoop.UI.WinScreen
+  SandLoop.CoreStreak.UI
+  SandLoop.Gameplay.Maze
+  SandLoop.Data|RacesData
+  SandLoop.Services.Clans
+  SandLoop.Services.Races
+  SandLoop.Services.Audio
+  SandLoop.Common|HoldSet
+  SandLoop.Features.Skins
+  SandLoop.IAP|IAPManager
+  SandLoop.Gameplay.Level
+  SandLoop.Booster.Shared
+  SandLoop.Services.Level
+  SandLoop.Services.Lives
+  SandLoop.Gameplay.Coral
+  SandLoop.Data|LivesData
+  SandLoop.Nakama.Modules
+  SandLoop.Gameplay.Board
+  SandLoopOperatorFactory
+  SandLoop.GameTrace.Core
+  SandLoop.Gameplay.Laser
+  SandLoop.Game|GameClock
+  SandLoop.Gameplay.Pillar
+  SandLoop.Services.Nakama
+  SandLoop.GameTrace.Marks
+  SandLoop.Data|RateUsData
+  SandLoopTriggerDecorator
+  SandLoop.Features.Survey
+  SandLoopDecoratorFactory
+  SandLoop.Services.RateUs
+  SandLoop.UI|AvatarIconsSO
+  SandLoop.LiveOps.Missions
+  SandLoop.Gameplay.UI.Home
+  SandLoop.Services.Rewards
+  SandLoop.Gameplay.Picture
+  SandLoop.Services.Haptics
+  0SandLoop/UI/Reward Icons
+  SandLoopFrequencyOperator
+  0SandLoop/UI/Avatar Icons
+  SandLoop.Services.Support
+  SandLoop.Gameplay.Element
+  SandLoop.Services.Conveyor
+  SandLoop.Gameplay.Windmill
+  SandLoop.GamePlay.Conveyor
+  SandLoop.UI.TextAnimations
+  SandLoop.Gameplay.Conveyor
+  SandLoop.Services.SandBank
+  SandLoop.Services.Races.UI
+  SandLoop.Features.LoseFlow
+  SandLoop.Services.Purchase
+  SandLoop.UI|CountdownTimer
+  SandLoop.Data|RvPayoutData
+  SandLoop.Services.Missions
+  SandLoop.Data|TutorialData
+  SandLoop.Services.Clans.UI
+  SandLoop.Data|MissionsData
+  SandLoop.Gameplay.BrickWall
+  SandLoopUnlockLevelOperator
+  SandLoop|PlatformLoginPopUp
+  SandLoopUpdateCheckResolver
+  SandLoop.Services.Tutorials
+  SandLoop.Features.Skins.dll
+  SandLoop.Services.Clans.dll
+  4SandLoop/Config/GameConfig
+  SandLoop.Services.GameSpeed
+  SandLoop.Booster.Shared.dll
+  SandLoop.GameTrace|TraceLog
+  SandLoop.Gameplay.LidBucket
+  SandLoop.Services.Level.dll
+  SandLoop|PlatformLoginTexts
+  4SandLoop/Board/Board Theme
+  SandLoop.Gameplay.Coral.dll
+  SandLoop.Gameplay.SandShell
+  SandLoop.Services.Races.dll
+  SandLoop.Services.Deeplinks
+  SandLoop.Data|FtueChainData
+  SandLoop.Gameplay.Laser.dll
+  SandLoop.Common|AutoDestroy
+  SandLoop.Features.FtueChain
+  SandLoop.Services.Lives.dll
+  SandLoop.Debugging.AutoPlay
+  SandLoop.Gameplay.Obstacles
+  SandLoop.Nakama.Modules.dll
+  SandLoop.Gameplay.BoardTheme
+  SandLoop.Services.FailScreen
+  SandLoop.Config|GameConfigSO
+  SandLoop.Gameplay.BoxBlocker
+  6SandLoop/Clans/Logo Catalog
+  SandLoop.Data|CoreStreakData
+  SandLoop.Nakama.Modules.Grpc
+  SandLoop.Data|SandyQuestData
+  SandLoopLegacyDeviceMigrator
+  SandLoop.Gameplay.LevelStage
+  SandLoop.GameTrace.Marks.dll
+
+=== LevelData (56 unique) ===
+  LevelDataSO
+  m_LevelDataSo
+  LoadLevelDataSO
+  LevelDataConfig
+  loopLevelDataSo
+  LevelDataInfoSO
+  PrepareLevelData
+  CurrentLevelData
+  _queuedLevelData
+  m_LoopLevelDataSo
+  m_LevelDataInfoSo
+  BrickWallLevelData
+  TakeQueuedLevelData
+  GameLevelDataConfig
+  LoadRemoteLevelData
+  get_loopLevelDataSo
+  LoadLoopLevelDataSO
+  loopLevelDataSoReady
+  get_CurrentLevelData
+  GetReadFromLevelData
+  LevelDataWithConfigs
+  set_CurrentLevelData
+  |LevelDataWithConfigs
+  LevelDataSoFunnelSource
+  get_LevelDataWithConfigs
+  <LoadLevelDataSO>b__21_0
+  set_LevelDataWithConfigs
+  0DataSO/Level/LevelDataSO
+  <LoadLoopLevelDataSO>b__22_0
+  8DataSO/Level/LevelDataInfoSO
+  readLevelDifficultyFromLevelData
+  <CurrentLevelData>k__BackingField
+  <LevelDataWithConfigs>k__BackingField
+  readLevelDifficultyFromLevelDataFromLevel
+  RLevel stable guid (LevelDataInfoSO.guid).
+  )SandLoop.RemoteConfig|GameLevelDataConfig
+  readLevelDifficultyFromLevelDataFromLevelEnabled
+  0_PROJECT.Scripts.GamePlay.Data.Level|LevelDataSO
+  4_PROJECT.Scripts.GamePlay.Data.Level|LevelDataInfoSO
+  9SandLoop.Services.LevelProduction|LevelDataSoFunnelSource
+  ;\Assets\_PROJECT\Scripts\GamePlay\Data\Level\LevelDataSO.cs
+  ?\Assets\_PROJECT\Scripts\GamePlay\Data\Level\LevelDataInfoSO.cs
+  ASandLoop.Gameplay.LevelFeatures.BrickWall.Core|BrickWallLevelData
+  C\Assets\Scripts\Services\LevelProduction\LevelDataSoFunnelSource.cs
+  C\Assets\Scripts\Gameplay\LevelFeatures\Coral\Core\CoralLevelData.cs
+  C\Assets\Scripts\Gameplay\LevelFeatures\Laser\Core\LaserLevelData.cs
+   cannot return a level.[LevelService] Loop LevelDataSO has no levels 
+  E\Assets\Scripts\Gameplay\LevelFeatures\Pillar\Core\PillarLevelData.cs
+  I\Assets\Scripts\Gameplay\LevelFeatures\Windmill\Core\WindmillLevelData.cs
+  K\Assets\Scripts\Gameplay\LevelFeatures\LidBucket\Core\LidBucketLevelData.cs
+  M\Assets\Scripts\Gameplay\LevelFeatures\BoxBlocker\Core\BoxBlockerLevelData.cs
+  O\Assets\Scripts\Gameplay\LevelFeatures\JellyBucket\Core\JellyBucketLevelData.cs
+
+=== WinCoin (5 unique) ===
+  m_VfxWinCoin
+  <hasWinCoins>5__4
+  HomeGrantWinCoins
+  GrantWinCoinsInHome
+  ReportWinCoinTransaction
+
+=== Lose (167 unique) ===
+  Lose
+  isLose
+  LoseGame
+  ForceLose
+  LevelLose
+  SetupLose
+  LoseFocus
+  LosePopup
+  LoseScreen
+  TriggerLose
+  LoseTrackKey
+  LoseDetected
+  BeginJamLose
+  m_ButtonLose
+  LoseFlowItem
+  isLoseByBomb
+  _callingLose
+  actionWinLose
+  CheckLoseGame
+  UILoseManager
+  m_LoseStreakBg
+  DelayLoseCheck
+  LoseFlowConfig
+  ActionWhenLose
+  eventLoseTrack
+  LoseAfterDelay
+  EventLoseTrack
+  coinLoseStreak
+  LoseFlowStakes
+  ResetLoseStreak
+  LoseDebugButton
+  LoseFlowSurface
+  LoseEndTimeUnix
+  IsLoseGameStreak
+  QuitToLoseScreen
+  <LoseGame>b__9_0
+  InvokeLoseGiveUp
+  LoseFlowDebugger
+  RequestLoseCheck
+  ScreenLoseScreen
+  LoseDelaySeconds
+  isLoseGameStreak
+  KeepMovingOnLose
+  m_ClockHolderLose
+  CompletedWithLose
+  _isLoseByKillGame
+  coinLoseStreakMax
+  showVideoLeveLose
+  "Lose flow actions
+  LoseFlowLiveOpsIds
+  QueueCheckLoseGame
+  LoseFlowCoreAction
+  coinCostLoseStreak
+  "LoseFlowCoreItems
+  GetLoseDelaySeconds
+  _delayCheckLoseGame
+  SetupLoseByKillGame
+  LoseFlowCoreItemsSO
+  HasKillGameLoseFlag
+  LoseJumpToNewIsland
+  LoseFlowActionPanel
+  <SetupLose>b__104_0
+  LoseFlowFeatureItem
+  hasKillGameLoseFlag
+  set_KeepMovingOnLose
+  set_isLoseGameStreak
+  get_isLoseGameStreak
+  get_KeepMovingOnLose
+  <TriggerLose>b__68_0
+  isInterOnLoseEnabled
+  &[LoseFlow/Debugger]
+  LoseFlowStakeResolver
+  LoseFlowLiveOpsPicker
+  CheckShowFSLoseStreak
+  <LoseAfterDelay>d__44
+  SetDelayCheckLoseGame
+  LoseFlowLiveOpsAction
+  minLoseStreakToActive
+  WillLoseProgressOnFail
+  LoseFlowDebugOverrides
+  willLoseProgressOnFail
+  LoseFlowActionSequence
+  SettleLoseDelaySeconds
+  CooldownWhenLoseMinutes
+  <ActionWhenLose>b__51_0
+  UIWarningLoseCoinAndKey
+  sandyQuestEventLoseTrack
+  |UIWarningLoseCoinAndKey
+  GetFSLoseStreakThreshold
+  HandleQueueCheckLoseGame
+  LavaQuestLevelLoseResult
+  LavaQuestLevelLoseStatus
+  m_TimeToNextEventTextLose
+  WillLoseProgressOnAbandon
+  willLoseProgressOnAbandon
+  <LoseJumpToNewIsland>b__2
+  <LoseJumpToNewIsland>b__1
+  <LoseJumpToNewIsland>b__0
+  <LoseJumpToNewIsland>d__10
+  sandyQuestEventLoseEndTime
+  SandLoop.Features.LoseFlow
+  get_WillLoseProgressOnFail
+  interOnLoseStreakThreshold
+  HandleWhenLoseConditionReach
+  SecondChanceLoseDelaySeconds
+  get_WillLoseProgressOnAbandon
+  cooldownBetweenEventsWhenLose
+  [LoseFlow]&team_challenge_name
+  SandLoop.Features.LoseFlow.dll
+  @SandLoop/UI/Lose Flow Core Items
+  <KeepMovingOnLose>k__BackingField
+  <WillLoseProgressOnFail>k__BackingField
+  <BuildSimulatedResultsSection>g__Lose|1
+  (SandyQuestStartTrack&SandyQuestLoseTrack
+  )SandLoop.Features.LoseFlow|LoseFlowStakes
+  <WillLoseProgressOnAbandon>k__BackingField
+  )SandLoop.Features.LoseFlow|LoseFlowConfig
+  +SandLoop.Features.LoseFlow|LoseFlowDebugger
+  -SandLoop.Features.LoseFlow|LoseFlowLiveOpsIds
+  -_PROJECT.Scripts.Namnh.UI.Popup|UILoseManager
+
+=== Revive (163 unique) ===
+  Revive
+  isRevive
+  OnRevive
+  TryRevive
+  ReviveArms
+  ReviveDrain
+  ReviveTarget
+  RevivePacing
+  ReviveSurface
+  countReviveRv
+  ReviveWithIap
+  OnClickRevive
+  ReviveOutEase
+  PerformRevive
+  coinReviveCost
+  ReviveSequence
+  CanOfferRevive
+  ReviveDelivery
+  m_ReviveButton
+  EndReviveDrains
+  IReviveDelivery
+  ReviveHighlight
+  <Revive>b__13_2
+  <Revive>b__13_1
+  <Revive>b__13_0
+  GetReviveTargets
+  OpenAllForRevive
+  ReviveJumpDepthZ
+  _paidReviveStreak
+  ReviveBucketCount
+  get_ReviveOutEase
+  RefreshReviveMask
+  ReviveBasketLiftZ
+  ReviveOutDuration
+  ReviveCostService
+  UsedReviveBooster
+  HideReviveOutline
+  CurrentReviveCost
+  ReviveCollectVfxZ
+  ReviveClearOutcome
+  get_CanOfferRevive
+  isReviveCollecting
+  get_ReviveDelivery
+  TryReviveWithCoins
+  RunReviveDrainLoop
+  "m_ReviveHighlight
+  ReviveOutlineBaker
+  get_ReviveHighlight
+  RegisterReviveDrain
+  showReviveWithVideo
+  ClearReviveDelivery
+  RevivePreviewModule
+  ResolveReviveTarget
+  ReviveOutOfZoneMode
+  _activeReviveDrains
+  CollectReviveTarget
+  ReviveSandGlowConfig
+  ResolveReviveTargets
+  OpenAllLidsForRevive
+  ReviveDeliveryResult
+  ReviveZoneEntryInset
+  m_ReviveRewardButton
+  <PerformRevive>d__15
+  RevivePlaysClearClip
+  CollectReviveTargets
+  CreateReviveDelivery
+  _legacyReviveTargets
+  m_CostCoinReviveText
+  CollectReviveBuckets
+  get_ReviveJumpDepthZ
+  RunReviveDrainCycles
+  (ReviveSandGlowConfig
+  get_ReviveBucketCount
+  <ReviveSequence>d__49
+  layerReviveJumpDepthZ
+  (m_ReviveRewardButton
+  ReviveCollectVfxScale
+  GetReviveCollectCells
+  layerReviveShrinkEase
+  get_CurrentReviveCost
+  get_ReviveCollectVfxZ
+  get_ReviveOutDuration
+  ValidateReviveTargets
+  get_ReviveBasketLiftZ
+  SandBankReviveDelivery
+  ReviveHighlightOverlay
+  TryAssignReviveParking
+  RegisterPaidReviveUsed
+  CollectReviveTargetSafe
+  ReviveCollectBatchCount
+  ReviveCollectVfxRotation
+  get_RevivePlaysClearClip
+  OnReviveProductPurchased
+  ReviveBasketLiftDuration
+  WaitForReviveCollectZone
+  ForceReviveClearShellLock
+  get_ReviveCollectVfxScale
+  layerReviveShrinkDuration
+  <CollectReviveTarget>b__0
+  layerRevivePlaysClearClip
+  <RunReviveDrainLoop>d__92
+  PlayReviveCompleteSequence
+  m_ReviveRewardButtonParent
+  <CollectReviveTarget>d__88
+  4m_ReviveRewardButtonParent
+  _isClearedByBoosterOrRevive
+  <CollectReviveBuckets>d__83
+  <RunReviveDrainCycles>d__93
+  <CollectReviveTargets>d__82
+  ReviveBasketHighlightConfig
+  6ReviveBasketHighlightConfig
+  get_ReviveBasketLiftDuration
+  <TryAssignReviveParking>b__0
+  <RunReviveDrainCycles>b__93_0
+  <CollectReviveTargetSafe>d__87
+  ReviveCollectVfxShrinkDuration
+  ReviveCollectZoneWaitMaxSeconds
+  <WaitForReviveCollectZone>d__99
+  <PlayReviveCompleteSequence>d__82
+  ReviveCollectVfxLingerMilliseconds
+
+=== revive (40 unique) ===
+  reviveCost
+  reviveAdCount
+  _reviveTargets
+  reviveDelivery
+  reviveCoinCost
+  reviveHighlight
+  _reviveDelivery
+  _reviveCellsTaken
+  reviveCostService
+  reviveBucketCount
+  reviveRewardButton
+  _reviveTargetPicks
+  _reviveCostService
+  _reviveMaskCounters
+  _reviveParkingOrder
+  _reviveParkingPoints
+  _reviveParkingByTarget
+  _reviveDrainLoopRunning
+  reviveZoneWaitMaxSeconds
+  reviveRewardButtonParent
+   the revive preview (conveyor / bomb) the popup opens on.
+  zLanding-spot indicator, pulsing while the revive offer is up.
+  World Z a bucket is lifted to before a booster or revive drain starts.
+  State/clip name played when the revive clears one bucket (Control arm).
+  Ease of the revive shrink. Must not overshoot, or the layer grows first.
+  Cap on the revive's wait for the collect zone, so a paid revive can never hang.
+  The wall-reach reveal (revive / clear booster): see-through alpha and the fade durations.
+  State/clip name played when the revive clears two or more buckets (EGP Double Clear arm).
+  World Z a revived layer pops to. Keep it nearer the camera than liftDepthZ, or the lifted base bucket hides it.
+  On = a layer cleared during a revive plays the full clear (pop, clip, flash, burst). Off = the shipped quiet shrink.
+  State/clip name played when the Sand Bank revive banks a single bucket (depositCount 1). The two-bucket bank clip above plays for 2+.
+   revive skipped. The player's rewards were already granted.[UILoseManager] The baked Special Offer (OutShop) has no item named exactly "ReviveBooster" 
+  Animator on Background/Action_1/Belt. Its controller has an empty default Idle state plus one state per revive clip, named after the clip. Leave empty to no-op 
+  FState/clip name played when the revive BANKS two or more buckets instead of clearing them (Sand Bank arm). The one-bucket bank clip below plays for depositCount 1.
+
+=== Undo (17 unique) ===
+  Undo
+  KeyUndo
+  UndoName
+  PushUndo
+  recordUndo
+  OnUndoRedo
+  UndoNoThrow
+  TimelineUndo
+  PushDestroyUndo
+  RecordResultUndo
+  UndoRedoPerformed
+  k_UndoSetParentTrackText
+  RegisterCreatedObjectUndo
+  !UnityEngine.Timeline|TimelineUndo
+  W\Library\PackageCache\com.unity.timeline@8cd8509afae5\Runtime\Utilities\TimelineUndo.cs
+
+=== Shuffle (56 unique) ===
+  Shuffle
+  CanShuffle
+  ShuffleItem
+  iconShuffle
+  ShuffleType
+  ShuffleColor
+  m_ShufflePos
+  AllowsShuffle
+  ShuffleBaskets
+  ShuffleBooster
+  ShuffleOptions
+  get_CanShuffle
+  m_ShuffleEffect
+  TrackingShuffle
+  ShuffleComponent
+  get_AllowsShuffle
+  GetShuffleBooster
+  ShuffleListIJob`1
+  boosterShuffleUsed
+  set_ShuffleOptions
+  ShuffleArrayIJob`1
+  ShuffleBoosterType
+  levelUnlockShuffle
+  BoosterShuffleUsed
+  ShuffleBoosterTime
+  get_ShuffleOptions
+  BeginShuffleBooster
+  ShuffleWithIntensity
+  <ShuffleBaskets>d__112
+  coinBoosterShuffleCost
+  set_boosterShuffleUsed
+  get_boosterShuffleUsed
+  showVideoBoosterShuffle
+  AddShuffleBoosterAmount
+  m_AudioEventShuffleIndex
+  <ShuffleBaskets>b__112_0
+  countGetShuffleBoosterRv
+  initialBoosterShuffleCount
+  CheckHasAnyBasketCanShuffle
+  DecreaseShuffleBoosterAmount
+  TrackingUpdateShuffleBooster
+  ShuffleWithIntensityAndRange
+  <BeginShuffleBooster>b__152_0
+  <BeginShuffleBooster>b__152_1
+  IsShuffleBlockedByMechanicLock
+  <ShuffleOptions>k__BackingField
+  isFirstShowTutorialShuffleBooster
+  get_IsShuffleBlockedByMechanicLock
+  <CheckHasAnyBasketCanShuffle>b__111_1
+  <CheckHasAnyBasketCanShuffle>b__111_0
+  6_PROJECT.Scripts.Minhng.Util.JobSystem|ShuffleListIJob
+  7_PROJECT.Scripts.Minhng.Util.JobSystem|ShuffleArrayIJob
+
+=== Hammer (21 unique) ===
+  Hammersley
+  StopHammertime
+  Hammersley2dSeq64
+  Hammersley2dSeq16
+  Hammersley2dSeq32
+  Hammersley2dSeq256
+  k_Hammersley2dSeq32
+  k_Hammersley2dSeq64
+  k_Hammersley2dSeq16
+  StopHammertimeAsync
+  k_Hammersley2dSeq256
+  __Method_StopHammertime
+   UnityEngine.Rendering|Hammersley
+  2UnityEngine.Rendering.Hammersley|Hammersley2dSeq16
+  2UnityEngine.Rendering.Hammersley|Hammersley2dSeq64
+  2UnityEngine.Rendering.Hammersley|Hammersley2dSeq32
+  3UnityEngine.Rendering.Hammersley|Hammersley2dSeq256
+  ./Library/PackageCache/com.unity.render-pipelines.core@d555544dc453/Runtime/ShaderLibrary/Sampling/Hammersley.cs
+  o\Library\PackageCache\com.unity.render-pipelines.core@d555544dc453\Runtime\ShaderLibrary\Sampling\Hammersley.cs
+
+=== Magnet (46 unique) ===
+  Magnet
+  EndMagnet
+  iconMagnet
+  IdleMagnet
+  MagnetType
+  MagnetItem
+  m_MagnetVfx
+  ClampMagnetX
+  MagnetBooster
+  MagnetElement
+  MagnetOptions
+  TrackingMagnet
+  <EndMagnet>b__0
+  <IdleMagnet>b__0
+  BoosterMagnetUsed
+  boosterMagnetUsed
+  set_MagnetElement
+  get_MagnetOptions
+  MagnetBoosterTime
+  set_MagnetOptions
+  get_MagnetElement
+  levelUnlockMagnet
+  MagnetBoosterType
+  IsMagnetPickClaimed
+  set_boosterMagnetUsed
+  get_boosterMagnetUsed
+  coinBoosterMagnetCost
+  AddMagnetBoosterAmount
+  get_IsMagnetPickClaimed
+  set_IsMagnetPickClaimed
+  initialBoosterMagnetCount
+  m_UIUseBoosterMagnetCamera
+  DecreaseMagnetBoosterAmount
+  BankPillarHitsForMagnetPick
+  TrackingUpdateMagnetBooster
+  <MagnetOptions>k__BackingField
+  EnableUIUseBoosterMagnetCamera
+  <MagnetElement>k__BackingField
+  isFirstShowTutorialMagnetBooster
+  ,_PROJECT.Scripts.Namnh.Booster|MagnetElement
+  7\Assets\_PROJECT\Scripts\Namnh\Booster\MagnetElement.cs
+
+=== ExtraSlot (4 unique) ===
+  ExtraSlot
+  GetExtraSlot
+  showVideoExtraSlot
+  countGetExtraSlotRv
+
+=== AddSlot (66 unique) ===
+  AddSlots
+  CanAddSlot
+  AddSlotItem
+  m_BtnAddSlot
+  _stateAddSlot
+  get_CanAddSlot
+  BoosterAddSlot
+  AddSlotsBooster
+  m_ButtonAddSlot
+  UIAddSlotManager
+  boosterAddSlotUsed
+  BoosterAddSlotUsed
+  AddSlotBoosterTime
+  UsedAddSlotBooster
+  AddSlotsBoosterType
+  m_BtnAddSlotWithAds
+  PlayAnimationAddSlot
+  AddSlotBoosterConfig
+  AddSlotRowButtonPulse
+  AddSlotBoosterService
+  AddSlotPopupViewState
+  get_boosterAddSlotUsed
+  coinBoosterAddSlotCost
+  AddSlotCanvasIndicator
+  set_boosterAddSlotUsed
+  AddSlotBoosterTutorial
+  DescribeAddSlotTutorial
+  ConfigureAddSlotBooster
+  m_BtnAddSlotWithAdsParent
+  ApplyAddSlotTutorialLevel
+  AddSlotBoosterConfigProvider
+  DescribeAddSlotTutorialLevel
+  ResolveAddSlotBoosterService
+  AddSlotSignIndicatorDeprecated
+  BootstrapAddSlotBoosterService
+  <ConfigureAddSlotBooster>b__4_0
+  SandLoop.Services.AddSlotBooster
+  ProductionAddSlotBoosterConfigProvider
+  SandLoop.Services.AddSlotBoosterProduction
+  SandLoop.Services.AddSlotBooster.Indicators
+  0_PROJECT.Scripts.Namnh.UI.Popup|UIAddSlotManager
+  5SandLoop.Services.AddSlotBooster|AddSlotBoosterConfig
+  6SandLoop.Services.AddSlotBooster|AddSlotBoosterService
+  6SandLoop.Services.AddSlotBooster|AddSlotPopupViewState
+  6SandLoop.Services.AddSlotBooster|AddSlotRowButtonPulse
+  7SandLoop.Services.AddSlotBooster|AddSlotBoosterTutorial
+  ;\Assets\_PROJECT\Scripts\Namnh\UI\Popup\UIAddSlotManager.cs
+  =SandLoop.Services.AddSlotBooster|AddSlotBoosterConfigProvider
+  ?\Assets\Scripts\Services\AddSlotBooster\AddSlotBoosterConfig.cs
+  @\Assets\Scripts\Services\AddSlotBooster\AddSlotPopupViewState.cs
+  @\Assets\Scripts\Services\AddSlotBooster\AddSlotRowButtonPulse.cs
+  @\Assets\Scripts\Services\AddSlotBooster\AddSlotBoosterService.cs
+  A\Assets\Scripts\Services\AddSlotBooster\AddSlotBoosterTutorial.cs
+  BSandLoop.Services.AddSlotBooster.Indicators|AddSlotCanvasIndicator
+  G\Assets\Scripts\Services\AddSlotBooster\AddSlotBoosterConfigProvider.cs
+  JSandLoop.Services.AddSlotBooster.Indicators|AddSlotSignIndicatorDeprecated
+  L\Assets\Scripts\Services\AddSlotBooster\Indicators\AddSlotCanvasIndicator.cs
+  QSandLoop.Services.AddSlotBoosterProduction|ProductionAddSlotBoosterConfigProvider
+  T\Assets\Scripts\Services\AddSlotBooster\Indicators\AddSlotSignIndicatorDeprecated.cs
+  [\Assets\Scripts\Services\AddSlotBoosterProduction\ProductionAddSlotBoosterConfigProvider.cs
+   the conveyor is already at maxCount.[AddSlotBoosterTutorial] tutorialLevelJson ({0} chars) did not decode 
+   the funnel's level will play at the tutorial level.[AddSlotBoosterTutorial] tutorialLevelJson decoded without a guid 
+   the VoodooTune AddSlotBoosterConfig will NOT apply this session.[AddSlotBoosterService] The tutorial's free slot was refused 
+   the level already ended.[AddSlotBoosterService] Registered a default-config fallback instance before the loading bootstrap ran 

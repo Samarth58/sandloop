@@ -339,7 +339,7 @@ export class HowToPlayModal extends Container {
     this.addChild(backdrop);
 
     const cardW = 344;
-    const cardH = 336;
+    const cardH = 374;
     const card = new Container();
 
     const cardBevel = new Graphics().roundRect(0, 4, cardW, cardH, 20).fill(TOKENS.tileBorder);
@@ -367,35 +367,35 @@ export class HowToPlayModal extends Container {
       text: 'How to Play Sand Loop',
       style: new TextStyle({
         fontFamily: 'Boogaloo, system-ui, sans-serif',
-        fontSize: 26,
+        fontSize: 22,
         fontWeight: '400',
         fill: TOKENS.inverseSurface,
       }),
     });
-    heading.position.set(66, 21);
+    heading.position.set(64, 24);
 
     const closeBtn = createBevelButton('✕', 38, 38, TOKENS.surfaceLowest, TOKENS.tileBorder, onClose, TOKENS.lightPrimary, 16);
     closeBtn.position.set(cardW - 54, 16);
 
     const panel = new Graphics()
-      .roundRect(18, 72, cardW - 36, 182, 14)
+      .roundRect(18, 72, cardW - 36, 222, 14)
       .fill(0xeff5fd)
       .stroke({ width: 1.5, color: TOKENS.tileBorder });
 
     const instructions = new Text({
       text: [
-        '1. Tap a trolley below to send it onto the railway.',
-        '2. Trolleys collect matching colored sand from the board.',
-        '3. Manage track capacity — a full track loses the run!',
-        '4. Tap +1 (75 coins) to buy an extra track slot.',
-        '5. Clear all sand from the board to win the level.',
+        '1. Tap an upright open bucket to send it onto the belt.',
+        '2. Buckets collect matching colored sand from the board.',
+        '3. Closed buckets flip open once the one above leaves.',
+        '4. Manage belt capacity — a full belt loses the run!',
+        '5. Tap + on the belt counter to buy an extra slot.',
       ].join('\n'),
       style: new TextStyle({
         fontFamily: 'system-ui, sans-serif',
-        fontSize: 13,
+        fontSize: 12.5,
         fontWeight: '600',
         fill: 0x1e293b,
-        lineHeight: 22,
+        lineHeight: 20,
         wordWrap: true,
         wordWrapWidth: cardW - 60,
       }),
@@ -403,7 +403,7 @@ export class HowToPlayModal extends Container {
     instructions.position.set(30, 84);
 
     const gotItBtn = createBevelButton('Got It', cardW - 40, 46, TOKENS.actionGreen, TOKENS.actionGreenDeep, onClose, 0xffffff, 19);
-    gotItBtn.position.set(20, 272);
+    gotItBtn.position.set(20, 310);
 
     card.addChild(cardBevel, cardBg, badge, badgeMark, heading, closeBtn, panel, instructions, gotItBtn);
     setupCardEntrance(this, card, cardW, cardH, width, height);

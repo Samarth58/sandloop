@@ -1,0 +1,10 @@
+Level_Complete.png
+size:1024,1024
+filter:Linear,Linear
+pma:true
+Mat_chinh
+bounds:2,505,618,310
+Tai_phai
+bounds:622,596,193,219
+Tai_trai
+bounds:2,303,233,200

@@ -1,0 +1,8 @@
+Icon_Chiakhoa.png
+size:512,512
+filter:Linear,Linear
+pma:true
+Daily_reward_3
+bounds:236,240,208,204
+vfx_saoY
+bounds:2,58,232,386

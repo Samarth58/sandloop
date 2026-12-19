@@ -1,0 +1,37 @@
+Ads_Mascot.png
+size:1024,1024
+filter:Linear,Linear
+pma:true
+Folder 2
+bounds:2,768,541,254
+Folder 2 Copy 2
+bounds:529,461,123,74
+rotate:90
+Folder 4
+bounds:2,383,382,383
+Layer 11
+bounds:529,586,94,129
+Layer 13 Copy
+bounds:2,57,232,145
+Layer 27 Copy
+bounds:545,854,416,168
+Layer 27 Copy 2
+bounds:386,239,527,141
+rotate:90
+Layer 3
+bounds:2,204,316,177
+Layer 4
+bounds:781,760,160,92
+Layer 4 Copy
+bounds:236,67,135,96
+rotate:90
+Layer 5
+bounds:963,863,35,159
+Layer 6
+bounds:320,281,100,60
+rotate:90
+Layer 8
+bounds:943,792,60,79
+rotate:90
+Layer 9
+bounds:545,717,234,135

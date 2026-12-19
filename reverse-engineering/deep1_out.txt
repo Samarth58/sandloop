@@ -1,0 +1,334 @@
+﻿.so count []
+total 2468
+b"UnityFS\x00\x00\x00\x00\x085.x.x\x006000.3.14f1\x00\x00\x00\x00\x00\x01\xe4w\x9a\x00\x00\rV\x00\x00\x1f7\x00\x00\x02C\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x1d\x00\x01\x00\xc2\x02\xe0\x00\x02\x00\x00\x00\x016\xd3\x00\x03\n\x00#LC\n\x004\x00\xac-\n\x00${\x14\n\x00$z\xca\n\x00$|%\n\x00$~\xa4\n\x00$\x92\x05\n\x00$\xe7\xed\n\x00\x15`<\x00$\xa8\xc7\n\x00$\xa7X\n\x00$m8\n\x00$p|\n\x00$o\x0b\n\x00%l\xa6\x1e\x00\x150\x14\x00\x15\x1b(\x00\x14[\n\x00%\x9aF\n\x00\x14d\n\x00$\x1fh\xd2\x00$\x00N\x14\x00$\xd3\xaa\x14\x00$\x1cP\n\x00$J\xa7\n\x00$O\xb7(\x00$\xf0\t\x14\x00$\x0e\xc5\x14\x00$\xcb\n\n\x00$t$\n\x00%\x99B<\x00\x14\xad\n\x00$>L\x1e\x00$\xc8W\n\x00$\x95\x0c\n\x00$\x15\x16\n\x00$\x10@\n\x00$\x0f\x84\n\x00%\x11\xc7\x1e\x00\x15\x97\n\x00\x14\x00\n\x00$@\xd0\n\x00$&\x9d\n\x00$,\xfc\n\x00$A\xb9\n\x00\x15!\xa4\x01%)\xd1\n\x00\x05\xbe\x00$'\xe1\n\x00$+\x1d\n\x00$*\x8e\n\x00%0\xc6\n\x00\x145\n\x00%h\x1e<\x00\x15\x95\x82\x00\x15U<\x00\x14.\n\x00$(o\n\x00%$\xf92\x00\x15B\x1e\x00\x15\x0e\x8c\x00\x15\x99<\x00\x159\x14\x00\x15q(\x00\x15\x86\n\x00\x15\x13\xaa\x00\x15-\xf0\x00\x15\x1a\x14\x00\x14\xae\n\x00%-\x1e\n\x00\x14\xf5\n\x00$/O\n\x00%.\xa4n\x00\x15\x08\x14\x00\x15\xdfF\x00\x15\xb1\x82\x00\x15\xe3d\x00\x06P\x00\x14h\n\x00%%\xbd\xd2\x00\x15\xa3\n\x00\x15\xfdF\x00\x1e\xea\xf0\x00%$\x8f\x90\x01\x15\xdcF\x00\x15\x95(\x00\x15\x06\x14\x00\x15*\x82\x00\x15\r\xaa\x00\x05H\x03%#\xde2\x00\x15\xd0\n\x00"
+unity ver in data.unity3d head: []
+metadata magic af1bb1fa27000000 (4205910959, 39)
+metadata header ints: (4205910959, 39, 380, 153732, 38433, 154112, 1280996, 38432)
+catalog.bin strings 595
+AddressablesMainContentCatalogA
+UnityEngine.ResourceManagement.ResourceProviders.InstanceProvider'
+0, Culture=neutral, PublicKeyToken=null
+ResourceManager, Version=0.0.0
+Unity
+InstanceProvider
+ResourceProviders
+ResourceManagement
+UnityEngine
+UnityEngine.ResourceManagement.ResourceProviders.SceneProvider
+SceneProvider
+UnityEngine.ResourceManagement.ResourceProviders.AssetBundleProvider
+AssetBundleProvider
+UnityEngine.ResourceManagement.ResourceProviders.BundledAssetProvider
+BundledAssetProviderz
+UnityEngine.ResourceManagement.ResourceProviders.AtlasSpriteProvider
+AtlasSpriteProvider
+f46cefe5dbccf48eab8bdd05674b9601T
+161c6cad8d2d02eb63792b6e733f4f6c_monoscripts_5ab4faacc8c7ab095822a5cfe7be5f2e.bundle@
+{UnityEngine.AddressableAssets.Addressables.RuntimePath}/Android
+monoscripts 
+161c6cad8d2d02eb63792b6e733f4f6c,
+AssetBundleRequestOptions|
+IAssetBundleResource
+161c6cad8d2d02eb63792b6e733f4f6c_unitybuiltinassets_5d636c8981d9e75a2969c93968db07f1.bundle
+unitybuiltinassetsl
+manager_assets_all_261381f7955b9201022e78a9837b6eae.bundle
+b6026cf8e6df062b07f0c4e13b1e9f29
+sharedatlases_assets_all_a33c4b5f9b62c2d682cf12ff64896411.bundlet
+8ea73aca3d681887d6f164f5bf488340
+skin_black_friday_assets_all_46f4bad91fcc9fa3be773bd66d7c9f9b.bundle,
+c97c34b4168b0d4d1a9683f684347b1fx
+skin_christmas_assets_all_1f659f39c07640ba9dbb2a5a1ea17bde.bundle
+99fbb2a4a7bc6c362cb6519fa747f8411
+skin_cybermonday_assets_all_6c11c842469ded5ad7c58827c4ea7e7b.bundle
+cc70f3b142719bbfde73fbf2bf5c8ae9
+skin_thanksgiving_assets_all_809b56792413eaf8117242d16f3805ef.bundle\
+83f3b92726a966943508c5ea06899dfe
+skin_winter_assets_all_4be18124abd31af4d08322bcc16ca70e.bundle
+23aa8afc8f2e4fb8d2cba63026e2fb67^
+BattlePassAtlas
+BattlePassAtlas.spriteatlas
+2D Textures
+_PROJECT
+Assets#
+CoreModule, Version=0.0.0M
+SpriteAtlas
+UnityEngine.U2D
+In Game Sprite Atlas 
+In Game Sprite Atlas.spriteatlas
+In Home Sprite Atlas 
+In Home Sprite Atlas.spriteatlasH
+ClaimGiftBoxUI.prefab
+DailyReward/Prefabs
+GameObject
+DailyRewardPopup.prefab
+LevelDataSO - V4 - 20260518.asset
+_PROJECT/Data~
+Control-20260623.asset
+Assembly-CSharp, Version=0.0.0
+LevelDataSO
+Data.Level
+GamePlay
+_PROJECT.Scripts
+Control-20260724.assett
+Control-20260812.asset
+Control-20260818.asset
+Control-20260828.asset.
+LevelDataSO - V1.assetl
+LevelDataSO - V2 - 20260411.asset
+LevelDataSO - V3 - 20260423.asset
+UISandyQuest.prefab
+HomeEvent
+UI/Popup
+_PROJECT/Prefabsl
+UIAddBooster
+UIAddBooster.prefab
+Popup/Ingame
+Prefabs/UI
+UIAddSlot
+UIAddSlot.prefabB
+UILevelFailed.prefabz
+UILose
+UILose.prefab
+UIQuit.prefab
+UIRefillLives
+UIRefillLives.prefabK
+UIReplay
+UIReplay.prefab
+UISettings
+UISettings.prefab
+UIShop
+UIShop.prefab
+UIShopHome
+UIShopHome.prefab^
+UITutorialBooster
+UITutorialBooster.prefab
+UIUseBooster
+UIUseBooster.prefab
+UIWarningLoseCoinAndKey.prefab7
+UIWin
+UIWin.prefab
+PopupManager.prefab
+UIAdsBreak.prefab
+UIBuyRemoveAds.prefab. 
+UIRemoveAds.prefabk 
+ColorManager-Load.asset
+Data/Color
+_PROJECT/Scripts
+ColorManagerSO
+GamePlay.Data
+OutOfCoinPopup.prefab
+Prefabs/TwoPO
+VoodooLive/Offer
+TwoThreePOPopup.prefab
+GameShopUI.prefab
+Shop/Prefabs
+VoodooLive."
+PillarCollapseVfx
+PillarCollapseVfx.prefab
+Pillar/Prefabs
+FTF Art/3D
+PillarCoverVfx
+PillarCoverVfx.prefab
+PillarCrumbleVfx
+PillarCrumbleVfx.prefabX#
+PillarRevealVfx
+PillarRevealVfx.prefab
+Particle_CrateScraps.prefab
+3D/Prefabs
+Assets/FTF Art
+BottomLeft
+BrickWall/Castlei$
+MS_Castle_BottomLeft.fbx
+9Sliced_Modules
+SandCastle
+UnityEngine.Mesh
+BottomMiddle>%
+MS_Castle_BottomMiddle.fbxV%
+BottomRight
+MS_Castle_BottomRight.fbx
+Castle/Center
+BrickWall9&
+MS_Castle_Center.fbxV&
+MiddleLeft
+MS_Castle_MiddleLeft.fbx
+MiddleRight '
+MS_Castle_MiddleRight.fbx7'
+InnerCorner
+MS_Castle_OuterCorner.fbx
+Castle/TopLeft
+MS_Castle_TopLeft.fbx"(
+TopMiddle{(
+MS_Castle_TopMiddle.fbx
+TopRight
+MS_Castle_TopRight.fbx
+DifficultyIntroUI
+DifficultyIntroUI.prefab
+BoardTheme
+FTF Art/Prefabs
+BoxBlockerView
+BoxBlockerView.prefab
+BoxBlocker
+BrickWall/CounterD*
+BrickWallCounter.prefab9&
+FlightParticle
+BrickWallFlightParticle.prefab
+BrickWall/Tile
+BrickWallTile.prefab"+
+PF_BuyAll_Main.prefab
+BuyAllOfferw+
+PF_Main_Winscreen
+PF_Main_Winscreen.prefab
+Prefabs/Common
+PF_Popup_RateUs
+PF_Popup_RateUs.prefab
+Common/Rate UsN,
+PF_Popup_Sign in_Are_You_Sure.prefab
+Common/Sign In
+PF_Popup_Sign in_Saved_Progress_Warning.prefab
+PF_Coral.prefab
+Prefabs/Coral[-
+CoreStreakShovelDigMechanicView
+CoreStreak
+CoreStreakShovelDigMechanicView.prefab
+UICoreStreakLevelStart
+UICoreStreakLevelStart.prefabI.
+UICoreStreakPopup
+UICoreStreakPopup.prefab
+UIDragToSlotTutorial 
+PF_DragToSlotTutorialView.prefab
+DragToSlot
+PF_EndlessOffer
+PF_Endless_Main_6.prefab
+Endless Offer
+PF_Popup_EndlessOffer 
+PF_Popup_EndlessOffer_DEV.prefab
+PF_JellyBucket.prefab
+JellyBucket?0
+PF_UIJumboBucketPopup.prefab
+JumboBucket
+LaserView.prefab
+Prefabs/Laser
+PF_LidBucket.prefab
+LidBucket=1
+PillarCover
+PillarCover.prefab
+Prefabs/Pillar
+PF_ProgressOffer
+PF_ProgressOffer.prefab
+ProgressOffer
+PF_Popup_Purchase_Feedback!
+PF_Popup_Purchase_Feedback.prefab
+Purchase
+PF_Races
+PF_Races.prefab
+Prefabs/Races
+Skin_single_offer_black_friday&
+PF_SingleOffer_Main_BlackFriday.prefab
+Black Friday
+SingleOffer
+PF_SingleOffer_Default.prefab
+SingleOffer/Default
+Skin_collection_bar_christmas!
+PF_CollectionBar_Christmas.prefab
+Christmas
+Prefabs/Skins
+Skin_missions_christmas
+PF_Missions_Christmas.prefab
+Skin_buy_all_offer_cybermonday!
+PF_BuyAll_Main_CyberMonday.prefab
+CyberMonday
+Skin_endless_offer_thanksgiving%
+PF_Endless_Main_6_Thanksgiving.prefab
+Thanksgiving$6
+Skin_progress_offer_winter
+PF_ProgressOffer_Winter.prefab
+Skins/Winter
+TeamChallengeTeamStrip!
+PF_TeamChallenge_TeamStrip.prefab
+TeamChallenge+7
+TeamChallengeTopBadge 
+PF_TeamChallenge_TopBadge.prefab
+TeamChallengeWidget
+PF_TeamChallenge_Widget.prefab
+Windmill.prefab&8
+S_UI_Core_LDFIcons_BigBasket.png
+LDF Icons
+New Folder/Core
+Sprites/Core
+Texture2D
+UnityEngine.Sprite
+S_UI_Core_LDFIcons_BigBasket_Outline.png\9
+S_UI_Core_LDFIcons_Coral.png
+S_UI_Core_LDFIcons_Coral_Outline.png0:
+S_UI_Core_LDFIcons_Curtain.png
+S_UI_Core_LDFIcons_Curtain_Outline.png
+S_UI_Core_LDFIcons_DualBucket.pngt;
+S_UI_Core_LDFIcons_DualBucket_Outline.png
+S_UI_Core_LDFIcons_Elevator.pngF<
+S_UI_Core_LDFIcons_Elevator_Outline.png
+S_UI_Core_LDFIcons_HiddenBucket.png$=
+S_UI_Core_LDFIcons_HiddenBucket_Outline.png
+S_UI_Core_LDFIcons_Ice.png
+S_UI_Core_LDFIcons_Ice_Outline.pngp>
+S_UI_Core_LDFIcons_JellyBucket.png
+S_UI_Core_LDFIcons_JellyBucket_Outline.pngD?
+S_UI_Core_LDFIcons_Laser.png
+S_UI_Core_LDFIcons_Laser_Outline.png
+S_UI_Core_LDFIcons_LidBucket.pngz@
+S_UI_Core_LDFIcons_LidBucket_Outline.png
+S_UI_Core_LDFIcons_LockandKey.pngJA
+S_UI_Core_LDFIcons_LockandKey_Outline.png
+S_UI_Core_LDFIcons_LockedChain.png,B
+S_UI_Core_LDFIcons_LockedChain_Outline.png
+S_UI_Core_LDFIcons_PictureLock.png
+S_UI_Core_LDFIcons_PictureLock_Outline.png~C
+S_UI_Core_LDFIcons_Pillar.png
+S_UI_Core_LDFIcons_Pillar_Outline.pngUD
+S_UI_Core_LDFIcons_Pin.png
+S_UI_Core_LDFIcons_Pin_Outline.png$E
+S_UI_Core_LDFIcons_Pufferfish.png
+S_UI_Core_LDFIcons_Pufferfish_Outline.png
+S_UI_Core_LDFIcons_Rope.pngtF
+S_UI_Core_LDFIcons_Rope_Outline.png
+S_UI_Core_LDFIcons_SandBlock.pngJG
+S_UI_Core_LDFIcons_SandBlock_Outline.png
+S_UI_Core_LDFIcons_SandCastle.png
+S_UI_Core_LDFIcons_SandCastle_Outline.png
+S_UI_Core_LDFIcons_Shell.png
+S_UI_Core_LDFIcons_Shell_Outline.pngLI
+S_UI_Core_LDFIcons_ShellBucket.png
+S_UI_Core_LDFIcons_ShellBucket_Outline.png
+S_UI_Core_LDFIcons_Stack.png
+S_UI_Core_LDFIcons_Stack_Outline.png
+S_UI_Core_LDFIcons_SwitchingBucket.png`K
+S_UI_Core_LDFIcons_SwitchingBucket_Outline.png
+S_UI_Core_LDFIcons_Treadmill.pngLL
+S_UI_Core_LDFIcons_Treadmill_Outline.png
+S_UI_Core_LDFIcons_Windmill.png,M
+CloudContent Catalogue head: b'[{"localPath":"funnels/500-Funnel-20260629.json","remotePath":"ccd/funnels/013051e38c730e97604293e94f97a65e08e2b3d9abfccac73b0fad9547e1130b.gzip","sha256":"013051e38c730e97604293e94f97a65e08e2b3d9abfccac73b0fad9547e1130b","loadingType":2},{"localPath":"funnels/700-Loop-20260629.json","remotePath":"ccd/funnels/fc241c03bf14f20547049e5fe225059071fa5522e48ab93559989d02aa91a8bb.gzip","sha256":"fc241c03bf14f20547049e5fe225059071fa5522e48ab93559989d02aa91a8bb","loadingType":2},{"localPath":"funnels/Control-20260724.json","remotePath":"ccd/funnels/b0e4bdc7e72fbe53885b88eea42feb385e5ecdfbcdc20daefa6baed540c68515.gzip","sha256":"b0e4bdc7e72fbe53885b88eea42feb385e5ecdfbcdc20daefa6baed540c68515","loadingType":2},{"localPath":"funnels/Control-20260812.json","remotePath":"ccd/funnels/3b138f2f68ed5af9385ff7e84c9dc22e65f7b9f6beeb4f796edcd8962b0433fd.gzip","sha256":"3b138f2f68ed5af9385ff7e84c9dc22e65f7b9f6beeb4f796edcd8962b0433fd","loadingType":2},{"localPath":"funnels/Control-20260818.json","remotePath":"ccd/funnels/92290d04ba974e68e72e7be1a71659a0f42fa558bedd5ab934b980b1c9f23b06.gzip","sha256":"92290d04ba974e68e72e7be1a71659a0f42fa558bedd5ab934b980b1c9f23b06","loadingType":2},{"localPath":"funnels/Control-20260828.json","remotePath":"ccd/funnels/21e4750ed47cf60ea1a18a3ca377baa8f6929ae6d374c172d7c3fa6040d36e31.gzip","sha256":"21e4750ed47cf60ea1a18a3ca377baa8f6929ae6d374c172d7c3fa6040d36e31","loadingType":2},{"localPath":"funnels/Control-20260916.json","remotePath":"ccd/funnels/e387ac4d37cf80ad25107f001b0b1054c2dddfa125949d12a2c50243d0e388ae.gzip","sha256":"e387ac4d37cf80ad25107f001b0b1054c2dddfa125949d12a2c50243d0e388ae","loadingType":2},{"localPath":"funnels/Control-20261028.json","remotePath":"ccd/funnels/84d849dd4a4c5b250caf6910a4c534e0c9574aa625e5ae787fb8d34fd8027684.gzip","sha256":"84d849dd4a4c5b250caf6910a4c534e0c9574aa625e5ae787fb8d34fd8027684","loadingType":2},{"localPath":"funnels/Control-20261110.json","remotePath":"ccd/funnels/7fa13a01d06084e3d05a9a5bf2c5aedab8461faf4004'
+link.xml len 37819 <linker>
+  <assembly fullname="Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="_PROJECT.Offers.BuyAllPOItemUI" preserve="all" />
+    <type fullname="_PROJECT.Offers.OfferPurchaseBtnUI" preserve="all" />
+    <type fullname="_PROJECT.Offers.OutOfCoinPopup" preserve="all" />
+    <type fullname="_PROJECT.Offers.TWOPOItemUI" preserve="all" />
+    <type fullname="_PROJECT.Offers.TwoThreePOPopupUI" preserve="all" />
+    <type fullname="_PROJECT.Scripts.GamePlay.Data.ColorManagerSO" preserve="all" />
+    <type fullname="_PROJECT.Scripts.GamePlay.Data.Level.LevelDataInfoSO" preserve="all" />
+    <type fullname="_PROJECT.Scripts.GamePlay.Data.Level.LevelDataSO" preserve="all" />
+    <type fullname="_PROJECT.Scripts.GamePlay.UI.AdsAnimation" preserve="all" />
+    <type fullname="_PROJECT.Scripts.GamePlay.UI.UIAdsBreak" preserve="all" />
+    <type fullname="_PROJECT.Scripts.GamePlay.UI.UIBuyRemoveAds" preserve="all" />
+    <type fullname="_PROJECT.Scripts.GamePlay.UI.UIRemoveAds" preserve="all" />
+    <type fullname="_PROJECT.Scripts.Localization.LocalizationUI" preserve="all" />
+    <type fullname="_PROJECT.Scripts.Localization.Translator" preserve="all" />
+    <type fullname="_PROJECT.Scripts.Namnh.Spine.ChangeAnimByName" preserve="all" />
+    <type fullname="_PROJECT.Scripts.Namnh.UI.Base.ButtonBase" preserve="all" />
+    <type fullname="_PROJECT.Scripts.Namnh.UI.Base.ButtonEffect" preserve="all" />
+    <type fullname="_PROJECT.Scripts.Namnh.UI.Base.ButtonInter" preserve="all" />
+    <type fullname="_PROJECT.Scripts.Namnh.UI.Base.ButtonPurchase" preserve="all" />
+    <type fullname="_PROJECT.Scripts.Namnh.UI.Base.ButtonReward" preserve="all" />
+    <type fullname="_PROJECT.Scripts.Namnh.UI.Base.HandTutorialBooster" preserve="all" />
+    <type fullname="_PROJECT.Scripts.Namnh.UI.Base.ToggleSetting" preserve="all" />
+    <type fullname="_PROJECT.Scripts.Namnh.UI.CenteredGridLayoutGroup" preserve="all" />
+    <type fullname="_PROJECT

@@ -1,0 +1,33 @@
+﻿/SandLoop.Services.AddSlotBooster.AddSlotBoosterConfig[0]/addSlotBoosterEnabled = True
+/SandLoop.Services.AddSlotBooster.AddSlotBoosterConfig[0]/slotEntranceAnimationEnabled = True
+/SandLoop.Features.FtueChain.FtueChainConfig[0]/hideLivesInChain = True
+/SandLoop.RemoteConfig.GameCoreConfig[0]/showVideoExtraSlot = False
+/SandLoop.RemoteConfig.GameCoreConfig[0]/livesFullNotificationTitle = 'Sand Loop'
+/SandLoop.RemoteConfig.GameCoreConfig[0]/livesFullNotificationMessage = 'Lives are full again - hop in! Γ¥ñ∩╕Å'
+/SandLoop.RemoteConfig.GameEconomyConfig[0]/reviveBucketCount = 1
+/SandLoop.RemoteConfig.GameEconomyConfig[0]/coinBoosterAddSlotCost = 900
+/SandLoop.RemoteConfig.GameEconomyConfig[0]/initialBoosterClearCount = 2
+/SandLoop.RemoteConfig.GameEconomyConfig[0]/initialBoosterMagnetCount = 2
+/SandLoop.RemoteConfig.GameEconomyConfig[0]/initialBoosterShuffleCount = 2
+/SandLoop.Services.GameplayInput.GameplayInputConfig[0]/inZoneSlotsOnly = False
+/SandLoop.Services.GameplayInput.GameplayInputConfig[0]/tapToBeltEnabled = True
+/SandLoop.Services.GameplayInput.GameplayInputConfig[0]/dragToSlotEnabled = False
+/SandLoop.Services.JumboBucketStreak.Core.JumboBucketConfig[0]/mergeCount = 3
+/SandLoop.Services.ProgressOffer.ProgressOfferVTConfig[0]/displayedDiscountPercent = 0
+/SandLoop.Services.SandBank.SandBankConfig[0]/depositCount = 2
+--- looping keys ---
+loopingLevels str 4974 '150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,196,197,198,199,200,203,204,205,206,207,209,210,211,212,213,214,215,216,21'
+loopingLevelStart int -1 '-1'
+isLoopingLevelsEnabled bool True 'True'
+--- addslot keys ---
+tutorialLevelJson str 8305
+addSlotBoosterEnabled bool True
+unlockTutorialEnabled bool True
+boosterRowPlacementEnabled bool True
+unlockLevelWhenInBoosterRow int 16
+slotEntranceAnimationEnabled bool True
+--- reward type enum search in metadata strings ---
+RewardType [" using built-in defaults.' has no ICoreStreakMechanicView on its root.' has no RewardType mapping ", '8SandLoop.Services.DailyFreebies|DailyFreebiesRewardTypes', 'B\\Assets\\Scripts\\Services\\DailyFreebies\\DailyFreebiesRewardTypes.cs', 'BattlePassRewardType', 'DailyFreebiesRewardTypes', 'IAPRewardType', 'RewardType', 'ToInventoryRewardType', 'TryGetBoosterRewardType', 'TryGetRewardType', 'TryMapRewardType', 'battlePassRewardType', 'iapRewardType', 'm_RewardType']
+ResourceKey ['GetUsingResourceKeysSwitchValue', 'ResourceKey', 'UsingResourceKeys', 'overflowResourceKey', 's_usingResourceKeys']
+InfiniteLive ['<InfiniteLivesEndUtc>k__BackingField', 'HasInfiniteLives', 'InfiniteLivesEndUtc', 'InfiniteLivesMinutes', 'InfiniteLivesStartTicks', 'OnInfiniteLivesChanged', 'OnReceiveInfiniteLives', 'TrackingUpdateInfiniteLives', 'add_OnInfiniteLivesChanged', 'get_HasInfiniteLives', 'get_InfiniteLivesEndUtc', 'iconInfiniteLive', 'm_InfiniteLivesIcon', 'remove_OnInfiniteLivesChanged', 'set_InfiniteLivesEndUtc']
+enum.*Reward ['<>3__enumerable', '<enumerator>5__2', '\\Assets\\VoodooSauce\\Privacy\\Sourcepoint\\3rdParty\\ConsentManagementProvider\\Scripts\\enum\\Android\\PRIVACY_MANAGER_TAB_STRING_KEY.cs', '_enumName', '_enumNames', '_enumerable', '_enumeration', '_enumerator', '_repeated_enumListEmpty_codec', '_repeated_enumListMultiItem_codec', '_repeated_enumListSingleItem_codec', '_repeated_enumType_codec', '_repeated_enums_codec', '_repeated_enumvalue_codec', 'assemblyenum', 'enum', 'enumData', 'enumDescriptor', 'enumListEmpty_', 'enumListMultiItem_', 'enumListSingleItem_', 'enumName', 'enumNames', 'enumSeperator', 'enumSeperatorCharArray', 'enumToTypeCode', 'enumType', 'enumType_', 'enumValue', 'enumValues']

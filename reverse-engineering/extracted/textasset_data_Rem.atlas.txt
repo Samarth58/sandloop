@@ -1,0 +1,33 @@
+Rem.png
+size:1024,1024
+filter:Linear,Linear
+pma:true
+Ellipse 1
+bounds:394,87,61,56
+Ellipse 2 copy 2
+bounds:652,450,82,26
+Layer 14 copy
+bounds:2,30,113,194
+rotate:90
+Layer 15 copy
+bounds:947,868,43,66
+Layer 20
+bounds:947,936,59,70
+Layer 22
+bounds:532,116,322,222
+rotate:90
+Layer 23
+bounds:2,440,648,566
+Layer 26
+bounds:652,478,293,528
+Layer 26 copy
+bounds:2,145,293,528
+rotate:90
+Layer 27
+bounds:457,100,43,66
+rotate:90
+Layer 28
+bounds:198,30,113,194
+rotate:90
+vfx_vang
+bounds:394,31,48,54

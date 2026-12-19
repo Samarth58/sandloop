@@ -210,10 +210,10 @@ async function run() {
     await page.waitForTimeout(100);
     assert.deepEqual(await getSceneTexts(page, 5), [], 'Escape should close HowToPlayModal');
 
-    // Purchase confirmation: tap +1 (75●) twice at (270, 474)
-    await clickLogical(page, 270, 474);
+    // Purchase confirmation: tap +1 (75●) twice at (270, 444)
+    await clickLogical(page, 270, 444);
     await page.waitForTimeout(100);
-    await clickLogical(page, 270, 474);
+    await clickLogical(page, 270, 444);
     await page.waitForTimeout(150);
     const hudAfterBuy = await getSceneTexts(page, 1);
     assert.ok(hudAfterBuy.includes('125'), `Coins should drop from 200 to 125, got: ${hudAfterBuy.join(', ')}`);
@@ -304,12 +304,12 @@ async function run() {
     assert.ok(oohTexts.includes('Heart Ready!'), `Expected Heart Ready!, got: ${oohTexts.join(', ')}`);
     assert.ok(oohTexts.includes('Resume Level'), `Expected Resume Level button, got: ${oohTexts.join(', ')}`);
 
-    // Escape from OutOfHeartsModal goes to Sand Mine Map (valid screen, never stalled)
+    // Escape from OutOfHeartsModal goes to World Map (valid screen, never stalled)
     await heartsPage.keyboard.press('Escape');
     await heartsPage.waitForTimeout(250);
     assert.deepEqual(await getSceneTexts(heartsPage, 5), [], 'Modal layer should be cleared after Escape');
     const flowTexts = await getSceneTexts(heartsPage, 4);
-    assert.ok(flowTexts.includes('Sand Mine Map'), `Escape from OutOfHearts should open Sand Mine Map, got: ${flowTexts.join(', ')}`);
+    assert.ok(flowTexts.includes('World Map'), `Escape from OutOfHearts should open World Map, got: ${flowTexts.join(', ')}`);
     await heartsPage.close();
 
     assert.deepEqual(errors, [], `Unexpected console/page errors:\n${errors.join('\n')}`);

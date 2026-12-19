@@ -1,0 +1,12 @@
+O_khoa.png
+size:256,256
+filter:Linear,Linear
+pma:true
+Group 2378
+bounds:2,133,140,109
+Group 2378 copy
+bounds:2,32,130,99
+Layer 3
+bounds:144,160,98,82
+Layer 3 copy
+bounds:144,86,88,72

@@ -1,29 +1,28 @@
 import { Assets, Container, FillGradient, Graphics, Sprite, Text, TextStyle } from 'pixi.js';
-import { TrackTrolleyCartView } from './railwayView.js';
+import { DS_COLORS, DS_FONTS } from './designSystem.js';
 
 export const TOKENS = {
-  lightPrimary: 0x0c69a8,
-  lightTertiary: 0x15803d,
-  actionGreen: 0x22c55e,
-  actionGreenDeep: 0x15803d,
-  goldCoin: 0xf5b700,
-  goldCoinDeep: 0xb87e00,
-  bucketRed: 0xf03e3e,
-  bucketRedDeep: 0xb51e1e,
-  surfaceLowest: 0xffffff,
-  tileBorder: 0xc3d5ee,
-  inverseSurface: 0x1e293b,
-  inverseOnSurface: 0xf8fafc,
-  heartRed: 0xef4444,
+  lightPrimary: DS_COLORS.primary,
+  lightTertiary: DS_COLORS.tertiary,
+  actionGreen: DS_COLORS.actionGreen,
+  actionGreenDeep: DS_COLORS.actionGreenDeep,
+  goldCoin: DS_COLORS.goldCoin,
+  goldCoinDeep: DS_COLORS.goldCoinDeep,
+  bucketRed: DS_COLORS.bucketRed,
+  bucketRedDeep: DS_COLORS.bucketRedDeep,
+  surfaceLowest: DS_COLORS.surfaceLowest,
+  tileBorder: DS_COLORS.tileBorder,
+  inverseSurface: DS_COLORS.inverseSurface,
+  inverseOnSurface: DS_COLORS.inverseOnSurface,
+  heartRed: DS_COLORS.heartRed,
   onWarning: 0x451a03,
 };
 
-const KEY_ART_URLS = {
-  loading: '/images/loading_trolley_bg.jpg',
-  victory: '/images/victory_trolley_bg.jpg',
-  level_failed: '/images/failed_trolley_bg.jpg',
-};
+const LOADING_KEY_ART_URL = '/images/loading_sand_loop_bg.png';
 
+/**
+ * Full-bleed Stitch key-art screen (used for Game Loading).
+ */
 export class FullBleedKeyArtScreen extends Container {
   constructor(kind) {
     super();
@@ -39,17 +38,17 @@ export class FullBleedKeyArtScreen extends Container {
 
   async mount(width = 540, height = 960) {
     try {
-      const texture = await Assets.load(KEY_ART_URLS[this.kind]);
+      const texture = await Assets.load(LOADING_KEY_ART_URL);
       const bg = new Sprite(texture);
       const scale = Math.max(width / texture.width, height / texture.height);
       this.baseBgScale = scale;
       bg.scale.set(scale);
-      bg.anchor.set(0.5);
-      bg.position.set(width / 2, height / 2);
+      // object-cover object-top
+      bg.anchor.set(0.5, 0);
+      bg.position.set(width / 2, 0);
       this.bgSprite = bg;
       this.bgContainer.addChild(bg);
     } catch {
-      // Fallback gradient if image asset is not yet available
       const fallback = new Graphics()
         .rect(0, 0, width, height)
         .fill(
@@ -58,9 +57,9 @@ export class FullBleedKeyArtScreen extends Container {
             start: { x: 0, y: 0 },
             end: { x: 0, y: 1 },
             colorStops: [
-              { offset: 0, color: 0x0f172a },
-              { offset: 0.6, color: 0x1e293b },
-              { offset: 1, color: 0xd97706 },
+              { offset: 0, color: DS_COLORS.skyTop },
+              { offset: 0.45, color: 0xfde68a },
+              { offset: 1, color: 0xf59e0b },
             ],
           }),
         );
@@ -69,48 +68,79 @@ export class FullBleedKeyArtScreen extends Container {
     this.buildUI(width, height);
   }
 
-  buildUI(_width, _height) {
-    // Subclasses populate top banner (y: 24..210) and bottom dock (y: 710..936)
-    // leaving y: 210..710 completely open for the 3D trolley & miner showcase.
-  }
+  buildUI(_width, _height) {}
 
   update(dt) {
     this.elapsed += dt;
-    if (this.bgSprite) {
-      const breath = 1 + 0.02 * (1 - Math.cos(this.elapsed * 0.7));
-      this.bgSprite.scale.set(this.baseBgScale * breath);
-    }
   }
 }
 
+/**
+ * Cardless dark-translucent Stitch overlay screen (used for Victory & Level Failed).
+ */
+export class CardlessOverlayScreen extends Container {
+  constructor() {
+    super();
+    this.eventMode = 'static';
+    this.bgContainer = new Container();
+    this.uiLayer = new Container();
+    this.elapsed = 0;
+    this.addChild(this.bgContainer, this.uiLayer);
+  }
+
+  async mount(width = 540, height = 960) {
+    const backdrop = new Graphics()
+      .rect(0, 0, width, height)
+      .fill({ color: DS_COLORS.inverseSurface, alpha: 0.85 });
+    this.bgContainer.addChild(backdrop);
+    this.buildUI(width, height);
+  }
+
+  buildUI(_width, _height) {}
+
+  update(dt) {
+    this.elapsed += dt;
+  }
+}
+
+/**
+ * Stitch Loading Progress Bar: dark slate track, crisp 4px white border, ocean-deep ring, green fill + highlight.
+ */
 export class LoadingProgressBar extends Container {
   constructor() {
     super();
-    this.barWidth = 260;
-    this.barHeight = 24;
+    this.barWidth = 360;
+    this.barHeight = 32;
     this.fill = new Graphics();
 
-    const bevel = new Graphics()
-      .roundRect(0, 2, this.barWidth, this.barHeight, 12)
-      .fill(TOKENS.lightPrimary);
+    const outerRing = new Graphics()
+      .roundRect(-2, -2, this.barWidth + 4, this.barHeight + 4, 18)
+      .fill(DS_COLORS.bucketOceanDeep);
+    const whiteBorder = new Graphics()
+      .roundRect(0, 0, this.barWidth, this.barHeight, 16)
+      .fill(DS_COLORS.surfaceLowest);
     const track = new Graphics()
-      .roundRect(0, 0, this.barWidth, this.barHeight, 12)
-      .fill(TOKENS.surfaceLowest)
-      .stroke({ width: 2, color: TOKENS.lightPrimary });
+      .roundRect(4, 4, this.barWidth - 8, this.barHeight - 8, 12)
+      .fill(DS_COLORS.inverseSurface);
 
-    this.addChild(bevel, track, this.fill);
+    this.addChild(outerRing, whiteBorder, track, this.fill);
     this.setProgress(0);
   }
 
   setProgress(ratio) {
     if (!this.fill || this.fill.destroyed) return;
     const clamped = Math.max(0, Math.min(1, ratio));
-    const innerWidth = Math.max(14, (this.barWidth - 8) * clamped);
+    const maxInner = this.barWidth - 14;
+    const innerWidth = Math.max(16, maxInner * clamped);
+    this.fill.clear();
+    if (clamped <= 0) return;
     this.fill
-      .clear()
-      .roundRect(4, 4, innerWidth, this.barHeight - 8, 8)
-      .fill(TOKENS.actionGreen)
-      .stroke({ width: 1.5, color: TOKENS.actionGreenDeep });
+      .roundRect(7, 7, innerWidth, this.barHeight - 14, 9)
+      .fill(TOKENS.actionGreen);
+    // Subtle top specular highlight strip
+    this.fill
+      .roundRect(10, 9, Math.max(8, innerWidth - 6), 4, 2)
+      .fill({ color: 0xffffff, alpha: 0.35 });
   }
 }
 
@@ -120,151 +150,162 @@ export function createBevelButton(
   height,
   fillColor,
   bevelColor,
-  onTap,
+  onPress,
   textColor = 0xffffff,
-  fontSize = 22,
+  fontSize = 20,
 ) {
   const btn = new Container();
   btn.eventMode = 'static';
   btn.cursor = 'pointer';
 
-  const bg = new Graphics()
-    .roundRect(0, 4, width, height, 14)
-    .fill(bevelColor)
-    .roundRect(0, 0, width, height, 14)
-    .fill(fillColor)
-    .stroke({ width: 2, color: bevelColor });
-
+  const bevel = new Graphics().roundRect(0, 4, width, height, 16).fill(bevelColor);
+  const face = new Graphics().roundRect(0, 0, width, height, 16).fill(fillColor).stroke({ width: 2, color: bevelColor });
+  const highlight = new Graphics().roundRect(6, 3, width - 12, Math.max(6, height * 0.3), 10).fill({ color: 0xffffff, alpha: 0.22 });
   const text = new Text({
     text: label,
     style: new TextStyle({
-      fontFamily: 'Boogaloo, system-ui, sans-serif',
+      fontFamily: DS_FONTS.display,
       fontSize,
       fontWeight: '400',
       fill: textColor,
+      stroke: textColor === 0xffffff ? { color: bevelColor, width: 2.5 } : undefined,
     }),
   });
   text.anchor.set(0.5);
   text.position.set(width / 2, height / 2);
 
-  let pressed = false;
-  btn.on('pointerover', () => {
-    btn.scale.set(1.03);
-  });
-  btn.on('pointerout', () => {
-    btn.scale.set(1);
-  });
+  btn.addChild(bevel, face, highlight, text);
+
+  let isDown = false;
   btn.on('pointerdown', () => {
-    pressed = true;
-    btn.y += 2;
-    btn.scale.set(0.97);
+    isDown = true;
+    face.y = 2;
+    highlight.y = 2;
+    text.y = height / 2 + 2;
   });
   btn.on('pointerup', () => {
-    if (!pressed) return;
-    pressed = false;
-    btn.y -= 2;
-    btn.scale.set(1.03);
-    onTap();
+    face.y = 0;
+    highlight.y = 0;
+    text.y = height / 2;
+    if (isDown) {
+      isDown = false;
+      if (typeof onPress === 'function') onPress();
+    }
   });
   btn.on('pointerupoutside', () => {
-    if (!pressed) return;
-    pressed = false;
-    btn.y -= 2;
-    btn.scale.set(1);
+    isDown = false;
+    face.y = 0;
+    highlight.y = 0;
+    text.y = height / 2;
   });
-
-  btn.addChild(bg, text);
+  btn._label = text;
   return btn;
 }
 
-export function drawVectorGlyph(kind, color = 0x0c69a8, bgHole = 0xffffff) {
+export function drawVectorGlyph(kind, color = 0xffffff, innerColor = TOKENS.lightPrimary) {
   const g = new Graphics();
   if (kind === 'settings') {
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
       g.circle(Math.cos(a) * 6.5, Math.sin(a) * 6.5, 2.3).fill(color);
     }
-    g.circle(0, 0, 5.5).fill(color).circle(0, 0, 2.5).fill(bgHole);
+    g.circle(0, 0, 5.5).fill(color).circle(0, 0, 2.6).fill(innerColor);
   } else if (kind === 'replay') {
-    g.arc(0, 0, 6.5, -Math.PI * 0.75, Math.PI * 0.75).stroke({ width: 2.4, color });
+    g.arc(0, 0, 6.5, -Math.PI * 0.75, Math.PI * 0.75).stroke({ width: 2.5, color });
     g.poly([-6, -6, -1, -7, -5, -2]).fill(color);
   } else if (kind === 'home') {
     g.poly([0, -8, -8, -1, 8, -1]).fill(color);
     g.rect(-6, -1, 12, 8).fill(color);
-    g.rect(-2, 2, 4, 5).fill(bgHole);
-  } else if (kind === 'warn') {
-    g.poly([0, -9, -9, 7, 9, 7]).fill(color);
-    g.roundRect(-1.3, -4, 2.6, 6, 1).fill(bgHole);
-    g.circle(0, 4.2, 1.4).fill(bgHole);
+    g.rect(-2, 2, 4, 5).fill(innerColor);
   } else if (kind === 'coin') {
-    g.circle(0, 0, 6.5).fill(0xfbbf24).stroke({ width: 1.5, color: 0xb45309 });
-    g.circle(-1.5, -1.5, 2).fill(0xfef08a);
+    g.circle(0, 0, 9).fill(TOKENS.goldCoin).stroke({ width: 1.8, color: TOKENS.goldCoinDeep });
+    g.circle(-2, -2, 2.5).fill(0xfef08a);
+  } else if (kind === 'warn') {
+    g.poly([0, -8, -8, 7, 8, 7]).fill(color);
+    g.rect(-1.2, -3, 2.4, 5).fill(innerColor);
+    g.circle(0, 4.5, 1.3).fill(innerColor);
   }
   return g;
 }
 
-function createIconCircleButton(symbolOrKind, onTap, size = 40) {
-  const isVector = ['settings', 'replay', 'home', 'warn'].includes(symbolOrKind);
-  const btn = createBevelButton(
-    isVector ? '' : symbolOrKind,
-    size,
-    size,
-    TOKENS.surfaceLowest,
-    TOKENS.tileBorder,
-    onTap,
-    TOKENS.lightPrimary,
-    18,
-  );
-  if (isVector) {
-    const glyph = drawVectorGlyph(symbolOrKind, TOKENS.lightPrimary, TOKENS.surfaceLowest);
-    glyph.position.set(size / 2, size / 2);
-    btn.addChild(glyph);
-  }
+export function createIconCircleButton(kind, onPress, size = 44, { fill = TOKENS.surfaceLowest, border = TOKENS.tileBorder, iconColor = TOKENS.lightPrimary } = {}) {
+  const btn = new Container();
+  btn.eventMode = 'static';
+  btn.cursor = 'pointer';
+  const r = size / 2;
+
+  const bevel = new Graphics().circle(r, r + 3, r).fill(border);
+  const bg = new Graphics().circle(r, r, r).fill(fill).stroke({ width: 2, color: border });
+  const icon = drawVectorGlyph(kind, iconColor, fill);
+  icon.position.set(r, r);
+  btn.addChild(bevel, bg, icon);
+
+  let pressed = false;
+  btn.on('pointerdown', () => {
+    pressed = true;
+    bg.y = 2;
+    icon.y = r + 2;
+  });
+  btn.on('pointerup', () => {
+    bg.y = 0;
+    icon.y = r;
+    if (pressed) {
+      pressed = false;
+      if (typeof onPress === 'function') onPress();
+    }
+  });
+  btn.on('pointerupoutside', () => {
+    pressed = false;
+    bg.y = 0;
+    icon.y = r;
+  });
   return btn;
 }
 
 function createHudBar(heartsLabel, coinsValue, onSettings) {
   const hud = new Container();
 
-  const settingsBtn = createIconCircleButton('settings', onSettings || (() => {}), 40);
-  settingsBtn.position.set(20, 20);
-  hud.addChild(settingsBtn);
+  if (typeof onSettings === 'function') {
+    const settingsBtn = createIconCircleButton('settings', onSettings, 36);
+    settingsBtn.position.set(16, 16);
+    hud.addChild(settingsBtn);
+  }
 
   // Heart pill
   const heartPill = new Graphics()
-    .roundRect(334, 22, 86, 34, 17)
+    .roundRect(334, 18, 86, 32, 16)
     .fill(TOKENS.surfaceLowest)
     .stroke({ width: 2, color: TOKENS.tileBorder });
   const heartText = new Text({
-    text: `♥ ${heartsLabel}`,
+    text: heartsLabel === 'FULL' ? '♥ FULL' : `♥ ${heartsLabel}`,
     style: new TextStyle({
-      fontFamily: 'system-ui, sans-serif',
-      fontSize: 13,
-      fontWeight: '800',
+      fontFamily: DS_FONTS.mono,
+      fontSize: 12.5,
+      fontWeight: '700',
       fill: TOKENS.heartRed,
     }),
   });
   heartText.anchor.set(0.5);
-  heartText.position.set(377, 39);
+  heartText.position.set(377, 34);
 
-  // Coin pill with vector coin icon
+  // Coin pill
   const coinPill = new Graphics()
-    .roundRect(428, 22, 92, 34, 17)
+    .roundRect(428, 18, 96, 32, 16)
     .fill(TOKENS.surfaceLowest)
     .stroke({ width: 2, color: TOKENS.tileBorder });
   const coinGlyph = drawVectorGlyph('coin');
-  coinGlyph.position.set(444, 39);
+  coinGlyph.position.set(444, 34);
   const coinText = new Text({
     text: `${coinsValue}`,
     style: new TextStyle({
-      fontFamily: '"Source Code Pro", monospace',
+      fontFamily: DS_FONTS.mono,
       fontSize: 13,
-      fontWeight: '800',
-      fill: TOKENS.goldCoinDeep,
+      fontWeight: '700',
+      fill: TOKENS.inverseSurface,
     }),
   });
   coinText.anchor.set(0.5);
-  coinText.position.set(482, 39);
+  coinText.position.set(484, 34);
 
   hud.addChild(heartPill, heartText, coinPill, coinGlyph, coinText);
   hud._heartText = heartText;
@@ -272,111 +313,226 @@ function createHudBar(heartsLabel, coinsValue, onSettings) {
   return hud;
 }
 
+/**
+ * Draw the Stitch curved 3D red ribbon banner with folded tails and white Boogaloo title.
+ */
+function createRedRibbonBanner(line1, line2 = '') {
+  const banner = new Container();
+
+  const g = new Graphics();
+  // Left folded tail
+  g.poly([-152, -16, -94, -24, -94, 32, -152, 28, -132, 6])
+    .fill(0xb91c1c)
+    .stroke({ width: 2.5, color: 0x7f1d1d, join: 'round' });
+  // Right folded tail
+  g.poly([152, -16, 94, -24, 94, 32, 152, 28, 132, 6])
+    .fill(0xb91c1c)
+    .stroke({ width: 2.5, color: 0x7f1d1d, join: 'round' });
+  // Main curved banner
+  g.moveTo(-114, -34)
+    .quadraticCurveTo(0, -52, 114, -34)
+    .lineTo(102, 40)
+    .quadraticCurveTo(0, 22, -102, 40)
+    .closePath()
+    .fill(0xf03e3e)
+    .stroke({ width: 3, color: 0x7f1d1d, join: 'round' });
+  // Top highlight arc
+  g.moveTo(-98, -28)
+    .quadraticCurveTo(0, -44, 98, -28)
+    .stroke({ width: 3, color: 0xfca5a5, alpha: 0.7, cap: 'round' });
+
+  const titleText = line2 ? `${line1}\n${line2}` : line1;
+  const title = new Text({
+    text: titleText,
+    style: new TextStyle({
+      fontFamily: DS_FONTS.display,
+      fontSize: 30,
+      fontWeight: '400',
+      fill: 0xffffff,
+      align: 'center',
+      lineHeight: 30,
+      stroke: { color: 0x7f1d1d, width: 3.5 },
+    }),
+  });
+  title.anchor.set(0.5);
+  title.position.set(0, -2);
+
+  banner.addChild(g, title);
+  return banner;
+}
+
+/**
+ * Draw the Stitch golden sand-filled trophy with yellow shovel, cyan shell, pink starfish & purple gem.
+ */
+function createSandTrophyIllustration() {
+  const container = new Container();
+  const g = new Graphics();
+
+  // Radiant glow behind trophy
+  g.circle(0, 0, 96).fill({ color: 0xfde047, alpha: 0.22 });
+  g.circle(0, 0, 66).fill({ color: 0xfde047, alpha: 0.28 });
+
+  // Yellow toy shovel sticking out of sand (tilted left)
+  g.save?.();
+  g.poly([-48, -68, -22, -76, -16, -56, -42, -48])
+    .stroke({ width: 6, color: 0xf59e0b, join: 'round' });
+  g.poly([-34, -52, -26, -55, -16, -24, -24, -21])
+    .fill(0xfbbf24)
+    .stroke({ width: 1.8, color: 0xd97706 });
+
+  // Left & right handles
+  g.moveTo(-50, -24).bezierCurveTo(-84, -28, -84, 16, -44, 22).stroke({ width: 10, color: 0xf59e0b, cap: 'round' });
+  g.moveTo(50, -24).bezierCurveTo(84, -28, 84, 16, 44, 22).stroke({ width: 10, color: 0xf59e0b, cap: 'round' });
+
+  // Pedestal base
+  g.roundRect(-16, 30, 32, 22, 4).fill(0xd97706).stroke({ width: 2, color: 0x92400e });
+  g.ellipse(0, 66, 46, 12).fill(0xb45309).stroke({ width: 2.5, color: 0x78350f });
+  g.ellipse(0, 56, 42, 12).fill(0xfcd34d).stroke({ width: 2.5, color: 0x92400e });
+
+  // Golden bowl
+  g.moveTo(-56, -34)
+    .lineTo(56, -34)
+    .bezierCurveTo(54, 20, 28, 38, 0, 38)
+    .bezierCurveTo(-28, 38, -54, 20, -56, -34)
+    .closePath()
+    .fill(0xf59e0b)
+    .stroke({ width: 2.5, color: 0xb45309 });
+  g.ellipse(0, -34, 56, 14).fill(0xfde047).stroke({ width: 2.5, color: 0xb45309 });
+
+  // Cream beach sand mound overflowing rim
+  g.moveTo(-52, -34)
+    .bezierCurveTo(-50, -56, 50, -56, 52, -34)
+    .bezierCurveTo(48, -24, 22, -26, 0, -22)
+    .bezierCurveTo(-22, -20, -48, -24, -52, -34)
+    .closePath()
+    .fill(0xfef3c7)
+    .stroke({ width: 2, color: 0xf59e0b });
+
+  // Cyan seashell on left
+  g.moveTo(-36, -34)
+    .bezierCurveTo(-36, -45, -18, -45, -18, -34)
+    .lineTo(-24, -28)
+    .lineTo(-30, -28)
+    .closePath()
+    .fill(0x22eeff)
+    .stroke({ width: 1.8, color: 0x0891b2 });
+
+  // Pink starfish on right
+  g.poly([24, -56, 29, -48, 38, -48, 31, -42, 34, -33, 24, -38, 15, -33, 18, -42, 11, -48, 20, -48])
+    .fill(0xf43f5e)
+    .stroke({ width: 1.8, color: 0x9f1239 });
+
+  // Purple diamond gem on cup front
+  g.poly([0, -10, 14, 4, 0, 18, -14, 4])
+    .fill(0xa855f7)
+    .stroke({ width: 2.2, color: 0x6b21a8 });
+  g.poly([0, -6, 9, 4, 0, 14, -9, 4])
+    .fill({ color: 0xe879f9, alpha: 0.55 });
+
+  container.addChild(g);
+  return container;
+}
+
+/**
+ * Draw 3D stacked gold coins icon for Victory reward.
+ */
+function createCoinStackIllustration() {
+  const g = new Graphics();
+  const drawCoin = (cx, cy, topColor) => {
+    g.ellipse(cx, cy, 16, 6).fill(topColor).stroke({ width: 1.5, color: 0x78350f });
+  };
+  drawCoin(-16, 14, 0xb45309);
+  drawCoin(-16, 8, 0xf59e0b);
+  drawCoin(-16, 2, 0xfcd34d);
+  drawCoin(14, 14, 0xb45309);
+  drawCoin(14, 8, 0xfcd34d);
+  drawCoin(0, -6, 0xb45309);
+  drawCoin(0, -12, 0xfde047);
+  return g;
+}
+
+/**
+ * Draw 3D gradient broken heart emblem for Level Failed.
+ */
+function createBrokenHeartIllustration() {
+  const g = new Graphics();
+  // Left half
+  g.moveTo(-4, -22)
+    .bezierCurveTo(-16, -38, -46, -34, -46, -8)
+    .bezierCurveTo(-46, 18, -14, 36, -2, 48)
+    .lineTo(-8, 24)
+    .lineTo(2, 8)
+    .lineTo(-10, -8)
+    .closePath()
+    .fill(0xef4444)
+    .stroke({ width: 3, color: 0x7f1d1d, join: 'round' });
+  // Right half
+  g.moveTo(4, -22)
+    .bezierCurveTo(16, -38, 46, -34, 46, -8)
+    .bezierCurveTo(46, 18, 14, 36, 2, 48)
+    .lineTo(-2, 24)
+    .lineTo(8, 8)
+    .lineTo(-4, -8)
+    .closePath()
+    .fill(0xdc2626)
+    .stroke({ width: 3, color: 0x7f1d1d, join: 'round' });
+  return g;
+}
+
 export class LoadingScreen extends FullBleedKeyArtScreen {
   constructor(version = 'v2.4.0') {
     super('loading');
     this.version = version;
     this.progressBar = new LoadingProgressBar();
-    this.logo = null;
+    this.pctText = null;
   }
 
   buildUI(width, height) {
-    // Top Logo Plaque (y: 36..164)
-    const logo = new Container();
-    logo.position.set(width / 2, 102);
-    this.logo = logo;
+    const footer = new Container();
+    footer.position.set(width / 2, height - 92);
 
-    const splash = new Graphics()
-      .roundRect(-130, -56, 260, 112, 28)
-      .fill(0xfde047)
-      .stroke({ width: 4, color: 0x92400e });
-
-    const sandText = new Text({
-      text: 'SAND',
-      style: new TextStyle({
-        fontFamily: 'Boogaloo, system-ui, sans-serif',
-        fontSize: 52,
-        fontWeight: '400',
-        fill: 0xfef9c3,
-        stroke: { color: 0x78350f, width: 6 },
-        dropShadow: { color: 0x78350f, distance: 3, angle: Math.PI / 2, alpha: 0.7 },
-      }),
-    });
-    sandText.anchor.set(0.5);
-    sandText.position.set(0, -18);
-
-    const clearText = new Text({
-      text: 'LOOP',
-      style: new TextStyle({
-        fontFamily: 'Boogaloo, system-ui, sans-serif',
-        fontSize: 42,
-        fontWeight: '400',
-        fill: 0xe0f2fe,
-        stroke: { color: 0x0c4a6e, width: 6 },
-        dropShadow: { color: 0x0c4a6e, distance: 3, angle: Math.PI / 2, alpha: 0.7 },
-      }),
-    });
-    clearText.anchor.set(0.5);
-    clearText.position.set(0, 26);
-
-    logo.addChild(splash, sandText, clearText);
-    this.uiLayer.addChild(logo);
-
-    // Bottom Loading Dock (y: 790..920)
-    const dock = new Container();
-    dock.position.set(width / 2, height - 120);
-
-    const loadingPill = new Graphics()
-      .roundRect(-72, -46, 144, 30, 15)
-      .fill(TOKENS.inverseSurface)
-      .stroke({ width: 2, color: TOKENS.surfaceLowest });
     const loadingLabel = new Text({
-      text: 'LOADING...',
+      text: 'Loading...',
       style: new TextStyle({
-        fontFamily: 'Boogaloo, system-ui, sans-serif',
-        fontSize: 16,
+        fontFamily: DS_FONTS.display,
+        fontSize: 24,
         fontWeight: '400',
-        fill: TOKENS.inverseOnSurface,
+        fill: DS_COLORS.onSurface,
+        stroke: { color: 0xffffff, width: 3 },
       }),
     });
-    loadingLabel.anchor.set(0.5);
-    loadingLabel.position.set(0, -31);
+    loadingLabel.anchor.set(0, 1);
+    loadingLabel.position.set(-172, -10);
 
-    this.progressBar.position.set(-130, -4);
-
-    const versionPill = new Graphics()
-      .roundRect(-38, 32, 76, 22, 11)
-      .fill(TOKENS.surfaceLowest)
-      .stroke({ width: 1.5, color: TOKENS.tileBorder });
-    const versionLabel = new Text({
-      text: this.version,
+    const pctText = new Text({
+      text: '0%',
       style: new TextStyle({
-        fontFamily: '"Source Code Pro", monospace',
-        fontSize: 11,
+        fontFamily: DS_FONTS.mono,
+        fontSize: 18,
         fontWeight: '700',
-        fill: TOKENS.inverseSurface,
+        fill: DS_COLORS.onSurface,
+        stroke: { color: 0xffffff, width: 3 },
       }),
     });
-    versionLabel.anchor.set(0.5);
-    versionLabel.position.set(0, 43);
+    pctText.anchor.set(1, 1);
+    pctText.position.set(172, -10);
+    this.pctText = pctText;
 
-    dock.addChild(loadingPill, loadingLabel, this.progressBar, versionPill, versionLabel);
-    this.uiLayer.addChild(dock);
+    this.progressBar.position.set(-180, -2);
+    footer.addChild(loadingLabel, pctText, this.progressBar);
+    this.uiLayer.addChild(footer);
   }
 
   setProgress(ratio) {
-    this.progressBar.setProgress(ratio);
-  }
-
-  update(dt) {
-    super.update(dt);
-    if (this.logo) {
-      this.logo.y = 102 + Math.sin(this.elapsed * 2.2) * 3;
+    const clamped = Math.max(0, Math.min(1, ratio));
+    this.progressBar.setProgress(clamped);
+    if (this.pctText && !this.pctText.destroyed) {
+      this.pctText.text = `${Math.round(clamped * 100)}%`;
     }
   }
 }
 
-export class VictoryScreen extends FullBleedKeyArtScreen {
+export class VictoryScreen extends CardlessOverlayScreen {
   constructor({
     levelNumber,
     coins,
@@ -390,7 +546,7 @@ export class VictoryScreen extends FullBleedKeyArtScreen {
     onHome,
     onSettings,
   }) {
-    super('victory');
+    super();
     this.levelNumber = levelNumber;
     this.coins = coins;
     this.hearts = hearts;
@@ -404,238 +560,152 @@ export class VictoryScreen extends FullBleedKeyArtScreen {
     this.onSettings = onSettings;
     this.hud = null;
     this.banner = null;
-    this.dock = null;
+    this.trophy = null;
     this.stars = [];
     this.nextBtn = null;
     this.sparkles = [];
-    this.dockTargetY = 0;
-    this.victoryTrolley = null;
   }
 
   buildUI(width, height) {
     const heartLabel = this.hearts >= 5 ? 'FULL' : `${this.hearts}`;
     this.hud = createHudBar(heartLabel, Math.max(0, this.coins - this.rewardCoins), this.onSettings);
-    this.hud.alpha = 0;
-    this.hud.y = -24;
     this.uiLayer.addChild(this.hud);
 
-    // Top Victory Banner (y: 72..176)
-    const banner = new Container();
-    banner.position.set(width / 2, 118);
-    banner.alpha = 0;
+    // Confetti burst across upper canvas
+    const confettiColors = [0xfde047, 0x22eeff, 0xf472b6, 0x22c55e, 0xf03e3e, 0x1d9bf0];
+    for (let i = 0; i < 24; i++) {
+      const isDot = i % 3 === 0;
+      const sp = new Graphics();
+      const col = confettiColors[i % confettiColors.length];
+      if (isDot) {
+        sp.circle(0, 0, 3.2).fill(col);
+      } else {
+        sp.roundRect(-6, -2.5, 12, 5, 2).fill(col);
+        sp.rotation = ((i * 37) % 180) * (Math.PI / 180);
+      }
+      sp.position.set(44 + ((i * 41) % (width - 88)), 92 + ((i * 29) % 240));
+      this.uiLayer.addChild(sp);
+      this.sparkles.push({
+        gfx: sp,
+        phase: i * 0.6,
+        speed: 1.8 + (i % 4) * 0.5,
+      });
+    }
+
+    // Curved Red 3D Ribbon Banner: Level Complete
+    const banner = createRedRibbonBanner('Level', 'Complete');
+    banner.position.set(width / 2, 168);
     this.banner = banner;
+    this.uiLayer.addChild(banner);
 
-    const starPill = new Graphics()
-      .roundRect(-64, -46, 128, 34, 17)
-      .fill(TOKENS.inverseSurface)
-      .stroke({ width: 2, color: TOKENS.goldCoin });
+    // Golden Sand-Filled Trophy
+    const trophy = createSandTrophyIllustration();
+    trophy.position.set(width / 2, 340);
+    this.trophy = trophy;
+    this.uiLayer.addChild(trophy);
 
-    this.stars = [-34, 0, 34].map((sx, idx) => {
+    // Earned Stars Row
+    this.stars = [-36, 0, 36].map((sx, idx) => {
       const earned = idx < this.starsEarned;
       const star = new Text({
         text: '★',
         style: new TextStyle({
           fontFamily: 'system-ui, sans-serif',
-          fontSize: idx === 1 ? 24 : 19,
+          fontSize: idx === 1 ? 30 : 24,
           fontWeight: '900',
           fill: earned ? TOKENS.goldCoin : 0x475569,
         }),
       });
       star.anchor.set(0.5);
-      star.position.set(sx, -29);
+      star.position.set(width / 2 + sx, 444);
       star.scale.set(0);
+      this.uiLayer.addChild(star);
       return star;
     });
 
-    const plaqueBevel = new Graphics()
-      .roundRect(-168, -2, 336, 48, 14)
-      .fill(TOKENS.goldCoinDeep);
-    const plaque = new Graphics()
-      .roundRect(-168, -6, 336, 48, 14)
-      .fill(TOKENS.goldCoin)
-      .stroke({ width: 2, color: TOKENS.goldCoinDeep });
-    const titleText = this.allLevelsCompleted
-      ? `LEVEL ${this.levelNumber} • ALL COMPLETE!`
-      : `LEVEL ${this.levelNumber} COMPLETE!`;
-    const title = new Text({
-      text: titleText,
+    // Gold Coin Stack + xReward
+    const coinStack = createCoinStackIllustration();
+    coinStack.position.set(width / 2, 514);
+    const rewardLabel = new Text({
+      text: `x${this.rewardCoins}`,
       style: new TextStyle({
-        fontFamily: 'Boogaloo, system-ui, sans-serif',
-        fontSize: this.allLevelsCompleted ? 23 : 26,
+        fontFamily: DS_FONTS.display,
+        fontSize: 34,
         fontWeight: '400',
-        fill: TOKENS.onWarning,
+        fill: 0xffffff,
+        stroke: { color: DS_COLORS.inverseSurface, width: 3 },
       }),
     });
-    title.anchor.set(0.5);
-    title.position.set(0, 18);
+    rewardLabel.anchor.set(0.5);
+    rewardLabel.position.set(width / 2, 558);
+    this.uiLayer.addChild(coinStack, rewardLabel);
 
-    banner.addChild(starPill, ...this.stars, plaqueBevel, plaque, title);
-    this.uiLayer.addChild(banner);
-
-    // Ambient gold sparkles in sky zone
-    for (let i = 0; i < 12; i++) {
-      const sp = new Graphics().circle(0, 0, 2.5).fill(TOKENS.goldCoin);
-      sp.position.set(40 + Math.random() * (width - 80), 40 + Math.random() * 140);
-      sp.alpha = 0;
-      this.uiLayer.addChild(sp);
-      this.sparkles.push({
-        gfx: sp,
-        phase: Math.random() * Math.PI * 2,
-        speed: 1.5 + Math.random() * 1.5,
-      });
-    }
-
-    // Bottom Rewards & CTA Dock (y: 748..928)
-    const dockW = 340;
-    const dockH = 148;
-    const dock = new Container();
-    this.dockTargetY = height - dockH - 28;
-    dock.position.set((width - dockW) / 2, this.dockTargetY + 40);
-    dock.alpha = 0;
-    this.dock = dock;
-
-    const cardBevel = new Graphics()
-      .roundRect(0, 4, dockW, dockH, 16)
-      .fill(TOKENS.tileBorder);
-    const card = new Graphics()
-      .roundRect(0, 0, dockW, dockH, 16)
-      .fill(TOKENS.surfaceLowest)
-      .stroke({ width: 2, color: TOKENS.tileBorder });
-
-    // 2-Column Reward Grid
-    const coinBadge = new Graphics()
-      .roundRect(16, 16, 148, 44, 12)
-      .fill(0xfef9c3)
-      .stroke({ width: 2, color: TOKENS.goldCoin });
-    const coinRewardGlyph = drawVectorGlyph('coin');
-    coinRewardGlyph.position.set(50, 38);
-    const coinReward = new Text({
-      text: `+${this.rewardCoins}`,
-      style: new TextStyle({
-        fontFamily: '"Source Code Pro", monospace',
-        fontSize: 18,
-        fontWeight: '800',
-        fill: TOKENS.goldCoinDeep,
-      }),
-    });
-    coinReward.anchor.set(0.5);
-    coinReward.position.set(96, 38);
-
-    const pctBadge = new Graphics()
-      .roundRect(176, 16, 148, 44, 12)
-      .fill(this.allLevelsCompleted ? 0xfef3c7 : 0xdcfce7)
-      .stroke({ width: 2, color: this.allLevelsCompleted ? TOKENS.goldCoin : TOKENS.actionGreen });
-    const pctText = new Text({
-      text: this.allLevelsCompleted ? '🏆 ALL DONE!' : '✔ 100%',
-      style: new TextStyle({
-        fontFamily: '"Source Code Pro", monospace',
-        fontSize: this.allLevelsCompleted ? 15 : 18,
-        fontWeight: '800',
-        fill: this.allLevelsCompleted ? TOKENS.onWarning : TOKENS.actionGreenDeep,
-      }),
-    });
-    pctText.anchor.set(0.5);
-    pctText.position.set(250, 38);
-
-    // Action Row
+    // Primary Green CONTINUE → CTA
     const primaryBtn = this.hasNextLevel
       ? createBevelButton(
-          `▶ Next Level ${this.levelNumber + 1}`,
-          196,
-          48,
+          this.allLevelsCompleted ? 'ALL COMPLETE!' : 'CONTINUE  →',
+          260,
+          56,
           TOKENS.actionGreen,
           TOKENS.actionGreenDeep,
           this.onNextLevel,
           0xffffff,
-          20,
+          28,
         )
       : createBevelButton(
-          '🏆 Level Selection',
-          196,
-          48,
+          'WORLD MAP  →',
+          260,
+          56,
           TOKENS.lightPrimary,
           0x075985,
           this.onHome,
           0xffffff,
-          19,
+          26,
         );
-    primaryBtn.position.set(16, 78);
+    primaryBtn.pivot.set(130, 28);
+    primaryBtn.position.set(width / 2, 646);
     this.nextBtn = primaryBtn;
+    this.uiLayer.addChild(primaryBtn);
 
+    // Secondary compact icon buttons (Replay & Map)
     const replayBtn = createIconCircleButton('replay', this.onReplay, 48);
-    replayBtn.position.set(222, 78);
-
+    replayBtn.position.set(width / 2 - 58, 704);
     const homeBtn = createIconCircleButton('home', this.onHome, 48);
-    homeBtn.position.set(276, 78);
-
-    dock.addChild(
-      cardBevel,
-      card,
-      coinBadge,
-      coinRewardGlyph,
-      coinReward,
-      pctBadge,
-      pctText,
-      primaryBtn,
-      replayBtn,
-      homeBtn,
-    );
-    this.uiLayer.addChild(dock);
+    homeBtn.position.set(width / 2 + 10, 704);
+    this.uiLayer.addChild(replayBtn, homeBtn);
   }
 
   update(dt) {
     super.update(dt);
     const t = this.elapsed;
 
-    // Staggered entrances
-    if (this.hud) {
-      const p = Math.min(1, t / 0.3);
-      this.hud.alpha = p;
-      this.hud.y = -24 * (1 - p);
-      if (this.hud._coinText) {
-        const coinProgress = Math.min(1, Math.max(0, (t - 0.25) / 0.65));
-        const startCoins = Math.max(0, this.coins - this.rewardCoins);
-        const currentCoins = Math.round(startCoins + this.rewardCoins * coinProgress);
-        this.hud._coinText.text = `${currentCoins}`;
-      }
-    }
-    if (this.banner) {
-      const p = Math.min(1, Math.max(0, (t - 0.08) / 0.32));
-      this.banner.alpha = p;
-      this.banner.y = 118 - 30 * (1 - p);
-    }
-    if (this.dock) {
-      const p = Math.min(1, Math.max(0, (t - 0.16) / 0.35));
-      this.dock.alpha = p;
-      this.dock.y = this.dockTargetY + 40 * (1 - p);
+    if (this.hud && this.hud._coinText) {
+      const coinProgress = Math.min(1, Math.max(0, (t - 0.15) / 0.6));
+      const startCoins = Math.max(0, this.coins - this.rewardCoins);
+      this.hud._coinText.text = `${Math.round(startCoins + this.rewardCoins * coinProgress)}`;
     }
 
-    // Sequential 3-star pop + gentle idle shimmer
     this.stars.forEach((star, idx) => {
-      const st = Math.max(0, t - (0.25 + idx * 0.15));
+      const st = Math.max(0, t - (0.15 + idx * 0.14));
       if (st <= 0) return;
       const p = Math.min(1, st / 0.28);
-      const scale = p < 0.6 ? (p / 0.6) * 1.3 : 1.3 - ((p - 0.6) / 0.4) * 0.3;
-      const shimmer = p >= 1 ? 1 + 0.06 * Math.sin(t * 4 + idx * 1.2) : 1;
-      star.scale.set(scale * shimmer);
+      const scale = p < 0.6 ? (p / 0.6) * 1.25 : 1.25 - ((p - 0.6) / 0.4) * 0.25;
+      star.scale.set(scale);
     });
 
-    // Gold sparkles
     for (const sp of this.sparkles) {
-      sp.gfx.alpha = 0.35 + 0.45 * Math.sin(t * sp.speed + sp.phase);
+      sp.gfx.alpha = 0.45 + 0.45 * Math.sin(t * sp.speed + sp.phase);
     }
 
-    // Pulsing Next Level button
     if (this.nextBtn) {
-      const s = 1 + 0.025 * Math.sin(t * 3.2);
-      this.nextBtn.scale.set(s);
+      this.nextBtn.scale.set(1 + 0.025 * Math.sin(t * 3.2));
     }
   }
 }
 
-export class LevelFailedScreen extends FullBleedKeyArtScreen {
+export class LevelFailedScreen extends CardlessOverlayScreen {
   constructor({ hearts, coins, beltUsed, beltCapacity, onAddSlots, onTryAgain, onHome, onSettings }) {
-    super('level_failed');
+    super();
     this.hearts = hearts;
     this.coins = coins;
     this.beltUsed = beltUsed;
@@ -646,102 +716,59 @@ export class LevelFailedScreen extends FullBleedKeyArtScreen {
     this.onSettings = onSettings;
     this.hud = null;
     this.banner = null;
-    this.warnPill = null;
     this.reviveBtn = null;
-    this.dock = null;
-    this.dockTargetY = 0;
+    this.actionStack = null;
+    this.dockShakeTime = 0;
+    this.stackBaseX = 0;
   }
 
   buildUI(width, height) {
     this.hud = createHudBar(`${this.hearts}`, this.coins, this.onSettings);
     this.uiLayer.addChild(this.hud);
 
-    // Top Failure Banner (y: 72..176)
-    const banner = new Container();
-    banner.position.set(width / 2, 118);
+    // Curved Red 3D Ribbon Banner: Out of Slots!
+    const banner = createRedRibbonBanner('Out of', 'Slots!');
+    banner.position.set(width / 2, 188);
     this.banner = banner;
-
-    const warnPill = new Graphics()
-      .roundRect(-84, -46, 168, 32, 16)
-      .fill(TOKENS.inverseSurface)
-      .stroke({ width: 2, color: TOKENS.heartRed });
-    this.warnPill = warnPill;
-    const warnText = new Text({
-      text: `⚠ ${this.beltUsed}/${this.beltCapacity} TRACK FULL`,
-      style: new TextStyle({
-        fontFamily: '"Source Code Pro", monospace',
-        fontSize: 12,
-        fontWeight: '800',
-        fill: TOKENS.inverseOnSurface,
-      }),
-    });
-    warnText.anchor.set(0.5);
-    warnText.position.set(0, -30);
-
-    const plaqueBevel = new Graphics()
-      .roundRect(-146, -2, 292, 48, 14)
-      .fill(TOKENS.bucketRedDeep);
-    const plaque = new Graphics()
-      .roundRect(-146, -6, 292, 48, 14)
-      .fill(TOKENS.bucketRed)
-      .stroke({ width: 2, color: TOKENS.bucketRedDeep });
-    const title = new Text({
-      text: 'OUT OF SLOTS!',
-      style: new TextStyle({
-        fontFamily: 'Boogaloo, system-ui, sans-serif',
-        fontSize: 28,
-        fontWeight: '400',
-        fill: 0xffffff,
-      }),
-    });
-    title.anchor.set(0.5);
-    title.position.set(0, 18);
-
-    banner.addChild(warnPill, warnText, plaqueBevel, plaque, title);
     this.uiLayer.addChild(banner);
 
-    // Bottom Continue & Retry Dock (y: 722..930)
-    const dockW = 340;
-    const dockH = 176;
-    const dock = new Container();
-    this.dockTargetY = height - dockH - 28;
-    dock.position.set((width - dockW) / 2, this.dockTargetY + 32);
-    dock.alpha = 0;
-    this.dock = dock;
-
-    const cardBevel = new Graphics()
-      .roundRect(0, 4, dockW, dockH, 16)
-      .fill(TOKENS.tileBorder);
-    const card = new Graphics()
-      .roundRect(0, 0, dockW, dockH, 16)
-      .fill(TOKENS.surfaceLowest)
-      .stroke({ width: 2, color: TOKENS.tileBorder });
+    // 3D Broken Heart Emblem
+    const brokenHeart = createBrokenHeartIllustration();
+    brokenHeart.position.set(width / 2, 336);
+    this.uiLayer.addChild(brokenHeart);
 
     const canAfford = this.coins >= 100;
-    this.dockShakeTime = 0;
-    this.dockBaseX = (width - dockW) / 2;
-
     const helper = new Text({
       text: canAfford
-        ? 'Clear 2 railway slots to keep mining!'
-        : `Need ${100 - this.coins} more coins for +2 slots`,
+        ? 'So close! Add +2 slots on the belt to keep collecting sand.'
+        : `Need ${100 - this.coins} more coins for +2 slots.`,
       style: new TextStyle({
-        fontFamily: 'system-ui, sans-serif',
-        fontSize: 12.5,
-        fontWeight: '700',
-        fill: canAfford ? TOKENS.inverseSurface : TOKENS.bucketRedDeep,
+        fontFamily: DS_FONTS.body,
+        fontSize: 14,
+        fill: canAfford ? DS_COLORS.inverseOnSurface : 0xfca5a5,
+        align: 'center',
+        wordWrap: true,
+        wordWrapWidth: 280,
+        lineHeight: 20,
       }),
     });
-    helper.anchor.set(0.5);
-    helper.position.set(dockW / 2, 24);
+    helper.anchor.set(0.5, 0);
+    helper.position.set(width / 2, 412);
+    this.uiLayer.addChild(helper);
 
-    // Primary Revive CTA
+    // Direct Action Stack (Cardless, 300px wide)
+    const stackW = 300;
+    const stack = new Container();
+    this.stackBaseX = (width - stackW) / 2;
+    stack.position.set(this.stackBaseX, 492);
+    this.actionStack = stack;
+
     const reviveBtn = createBevelButton(
       'Add +2 Slots',
-      308,
-      48,
-      canAfford ? TOKENS.actionGreen : 0xe2e8f0,
-      canAfford ? TOKENS.actionGreenDeep : 0x94a3b8,
+      stackW,
+      56,
+      canAfford ? TOKENS.actionGreen : 0x64748b,
+      canAfford ? TOKENS.actionGreenDeep : 0x475569,
       () => {
         if (!canAfford) {
           this.dockShakeTime = 0.28;
@@ -750,109 +777,72 @@ export class LevelFailedScreen extends FullBleedKeyArtScreen {
         }
         this.onAddSlots();
       },
-      canAfford ? 0xffffff : 0x334155,
-      20,
+      0xffffff,
+      24,
     );
-    reviveBtn.position.set(16, 44);
+    reviveBtn._label.position.set(108, 28);
     this.reviveBtn = reviveBtn;
 
+    // Embedded 100 Gold Coin Pill inside Add +2 Slots button
     const costPill = new Graphics()
-      .roundRect(234, 54, 74, 28, 14)
-      .fill(canAfford ? TOKENS.goldCoin : 0xcbd5e1)
-      .stroke({ width: 1.5, color: canAfford ? TOKENS.goldCoinDeep : 0x64748b });
+      .roundRect(216, 13, 70, 30, 15)
+      .fill(canAfford ? TOKENS.goldCoin : 0x94a3b8)
+      .stroke({ width: 1.5, color: canAfford ? TOKENS.goldCoinDeep : 0x475569 });
     const costCoin = drawVectorGlyph('coin');
-    costCoin.scale.set(0.8);
-    costCoin.position.set(248, 68);
+    costCoin.scale.set(0.78);
+    costCoin.position.set(232, 28);
     const costText = new Text({
       text: '100',
       style: new TextStyle({
-        fontFamily: '"Source Code Pro", monospace',
+        fontFamily: DS_FONTS.mono,
         fontSize: 13,
-        fontWeight: '800',
-        fill: canAfford ? TOKENS.onWarning : 0x334155,
+        fontWeight: '700',
+        fill: canAfford ? TOKENS.onWarning : 0x1e293b,
       }),
     });
     costText.anchor.set(0.5);
-    costText.position.set(279, 68);
+    costText.position.set(262, 28);
 
-    // Secondary Row
+    // Secondary Row: Circular Home button + Retry Level button
+    const homeBtn = createIconCircleButton('home', this.onHome, 48);
+    homeBtn.position.set(0, 72);
+
     const tryAgainBtn = createBevelButton(
-      'Try Again',
-      248,
+      '↻  Retry Level',
+      240,
       48,
       TOKENS.surfaceLowest,
       TOKENS.tileBorder,
       this.onTryAgain,
-      TOKENS.inverseSurface,
-      19,
+      DS_COLORS.onSurface,
+      18,
     );
-    tryAgainBtn.position.set(16, 108);
+    tryAgainBtn.position.set(60, 72);
 
-    const homeBtn = createIconCircleButton('home', this.onHome, 48);
-    homeBtn.position.set(276, 108);
-
-    dock.addChild(
-      cardBevel,
-      card,
-      helper,
-      reviveBtn,
-      costPill,
-      costCoin,
-      costText,
-      tryAgainBtn,
-      homeBtn,
-    );
-    this.uiLayer.addChild(dock);
+    stack.addChild(reviveBtn, costPill, costCoin, costText, homeBtn, tryAgainBtn);
+    this.uiLayer.addChild(stack);
   }
 
   update(dt) {
     super.update(dt);
     const t = this.elapsed;
 
-    // Damped shake on OUT OF SLOTS plaque
     if (this.banner) {
-      if (t < 0.55) {
-        const decay = 1 - t / 0.55;
-        this.banner.x = 270 + Math.sin(t * 48) * 10 * decay;
+      if (t < 0.45) {
+        const decay = 1 - t / 0.45;
+        this.banner.x = 270 + Math.sin(t * 48) * 8 * decay;
       } else {
         this.banner.x = 270;
       }
     }
 
-    // Red warning pulse on TRACK FULL pill
-    if (this.warnPill) {
-      this.warnPill.alpha = 0.72 + 0.28 * Math.sin(t * 6);
-    }
-
-    // Heart decrement feedback
-    if (this.hud && this.hud._heartText) {
-      if (t < 0.7) {
-        const s = 1 + 0.22 * Math.sin((t / 0.7) * Math.PI);
-        this.hud._heartText.scale.set(s);
-      } else {
-        this.hud._heartText.scale.set(1);
-      }
-    }
-
-    // Periodic attention pulse on Add +2 Slots
-    if (this.reviveBtn) {
-      const cycle = t % 2.4;
-      const pulse = cycle < 0.5 ? 1 + 0.03 * Math.sin((cycle / 0.5) * Math.PI) : 1;
-      this.reviveBtn.scale.set(pulse);
-    }
-
-    // Smooth slide-up entrance for bottom dock + insufficient-coin shake
-    if (this.dock) {
-      const p = Math.min(1, t / 0.32);
-      const ease = 1 - Math.pow(1 - p, 3);
-      this.dock.alpha = p;
-      this.dock.y = this.dockTargetY + 32 * (1 - ease);
+    if (this.actionStack) {
       if (this.dockShakeTime > 0) {
         this.dockShakeTime = Math.max(0, this.dockShakeTime - dt);
         const sp = this.dockShakeTime / 0.28;
-        this.dock.x = this.dockBaseX + Math.sin(sp * Math.PI * 6) * 8 * sp;
+        this.actionStack.x = this.stackBaseX + Math.sin(sp * Math.PI * 6) * 8 * sp;
       } else {
-        this.dock.x = this.dockBaseX;
+        this.actionStack.x = this.stackBaseX;
       }
     }
   }

@@ -1,0 +1,156 @@
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Pufferfish_Outline.png
+Assets/_PROJECT/Data/Control-20260818.asset
+Assets/FTF Configurations/TutorialLDF/TutorialFeatureKeyMap.asset
+Assets/FTF Art/3D/SandCastle/9Sliced_Modules/MS_Castle_MiddleRight.fbx
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Laser_Outline.png
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UIWarningLoseCoinAndKey.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_WIndmill_Outline.png
+Assets/FTF Art/Prefabs/JellyBucket/PF_JellyBucket.prefab
+Assets/FTF Art/3D/SandCastle/9Sliced_Modules/MS_Castle_BottomMiddle.fbx
+Assets/Prefabs/CollectionBar/CollectionBarUI.prefab
+Assets/FTF Art/Sprites/CoreStreak/S_CoreStreak_Shovel.png
+Assets/_PROJECT/Data/LevelDataSO - V3 - 20260423.asset
+Assets/FTF Art/Prefabs/Common/Rate Us/PF_Popup_RateUs.prefab
+Assets/FTF Art/3D/SandCastle/9Sliced_Modules/MS_Castle_BottomLeft.fbx
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Stack_Outline.png
+Assets/Prefabs/Lives/PF_UILifeBalance.prefab
+Assets/FTF Art/3D/SandCastle/9Sliced_Modules/MS_Castle_Center.fbx
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Shell_Outline.png
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UISettings.prefab
+Assets/FTF Art/Prefabs/Endless Offer/PF_Popup_EndlessOffer_DEV.prefab
+Assets/_PROJECT/Data/Control-20260724.asset
+Assets/FTF Art/3D/SandCastle/9Sliced_Modules/MS_Castle_BottomRight.fbx
+Assets/FTF Art/3D/Pillar/Prefabs/PillarCrumbleVfx.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UIShopHome.prefab
+Assets/FTF Art/3D/SandCastle/9Sliced_Modules/MS_Castle_TopMiddle.fbx
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UIAddBooster.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_ShellBucket.png
+Assets/FTF Art/3D/Prefabs/Particle_CrateScraps.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/PopupManager.prefab
+Assets/Levels/Catalogs/Control-20261110.asset
+Assets/Prefabs/Missions.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_SandCastle_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_JellyBucket_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_JellyBucket.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_LidBucket.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_PictureLock.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Pillar.png
+Assets/FTF Art/Prefabs/SingleOffer/Default/PF_SingleOffer_Default.prefab
+Assets/FTF Art/Prefabs/Coral/PF_Coral.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Treadmill.png
+Assets/FTF Art/Prefabs/BuyAllOffer/PF_BuyAll_Main.prefab
+Assets/_PROJECT/VoodooLive/Offer/Prefabs/TwoPO/TwoThreePOPopup.prefab
+Assets/FTF Art/Prefabs/LidBucket/PF_LidBucket.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/HomeEvent/UISandyQuest.prefab
+Assets/FTF Art/3D/SandCastle/9Sliced_Modules/MS_Castle_TopRight.fbx
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Pin_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Rope.png
+Assets/FTF Art/Prefabs/TeamChallenge/PF_TeamChallenge_TopBadge.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_BigBasket_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_DualBucket.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Laser.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Pin.png
+Assets/FTF Art/Prefabs/CoreStreak/UICoreStreakPopup.prefab
+Assets/FTF Art/Prefabs/Endless Offer/PF_Endless_Main_6.prefab
+Assets/FTF Art/Prefabs/ProgressOffer/PF_ProgressOffer.prefab
+Assets/Levels/Catalogs/v3-500-Funnel-20260824.asset
+Assets/FTF Art/3D/Pillar/Prefabs/PillarCoverVfx.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_DualBucket_Outline.png
+Assets/FTF Art/Prefabs/BoardTheme/DifficultyIntroUI.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_LockandKey_Outline.png
+Assets/Prefabs/Survey/PF_UISurvey.prefab
+Assets/FTF Art/Prefabs/Common/Sign In/PF_Popup_Sign in_Are_You_Sure.prefab
+Assets/FTF Art/Prefabs/DragToSlot/PF_DragToSlotTutorialView.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UIWin.prefab
+Assets/FTF Art/Prefabs/Common/Sign In/PF_Popup_Sign in_Saved_Progress_Warning.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UIShop.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_HiddenBucket_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Rope_Outline.png
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UITutorialBooster.prefab
+Assets/FTF Art/Prefabs/Laser/LaserView.prefab
+Assets/FTF Art/Prefabs/Races/PF_Races.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_SwitchingBucket.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Pillar_Outline.png
+Assets/Prefabs/Clans/PF_UIClansExtraLives.prefab
+Assets/Root/TeamChallenge/Prefabs/PF_TeamChallenge.prefab
+Assets/Root/TeamChallenge/Prefabs/PF_UITeamChallengeMembersOnly.prefab
+Assets/Percas/Modules/BattlePass/Prefabs/UIOffer.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Ice.png
+Assets/FTF Art/3D/SandCastle/9Sliced_Modules/MS_Castle_OuterCorner.fbx
+Assets/FTF Art/Prefabs/BrickWall/BrickWallCounter.prefab
+Assets/_PROJECT/Data/LevelDataSO - V2 - 20260411.asset
+Assets/_PROJECT/VoodooLive/Offer/Prefabs/TwoPO/OutOfCoinPopup.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_SwitchingBucket_Outline.png
+Assets/FTF Art/Prefabs/TeamChallenge/PF_TeamChallenge_TeamStrip.prefab
+Assets/Sprites/TutorialsLDF/2 11.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_ShellBucket_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_LidBucket_Outline.png
+Assets/FTF Art/Prefabs/BrickWall/BrickWallTile.prefab
+Assets/_PROJECT/Scripts/GamePlay/Data/Color/ColorManager-Load.asset
+Assets/Prefabs/PF_Popup_Force_Update.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Treadmill_Outline.png
+Assets/FTF Art/Prefabs/Windmill.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_LockedChain.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Coral.png
+Assets/FTF Art/Prefabs/Purchase/PF_Popup_Purchase_Feedback.prefab
+Assets/Prefabs/StreakTournament_DuckFishing.prefab
+Assets/FTF Art/3D/Pillar/Prefabs/PillarCollapseVfx.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_PictureLock_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Stack.png
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UILose.prefab
+Assets/_PROJECT/Prefabs/UI/UIRemoveAds.prefab
+Assets/FTF Art/Prefabs/TeamChallenge/PF_TeamChallenge_Widget.prefab
+Assets/Percas/Modules/BattlePass/Prefabs/BattlePassController.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_SandCastle.png
+Assets/_PROJECT/Data/Control-20260623.asset
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Elevator_Outline.png
+Assets/FTF Art/3D/Pillar/Prefabs/PillarRevealVfx.prefab
+Assets/_PROJECT/DailyReward/Prefabs/ClaimGiftBoxUI.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Shell.png
+Assets/_PROJECT/Prefabs/UI/UIAdsBreak.prefab
+Assets/FTF Art/Prefabs/CoreStreak/UICoreStreakLevelStart.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_HiddenBucket.png
+Assets/FTF Configurations/LevelFeatures/CoralPresentationSettings.asset
+Assets/Prefabs/Clans/PF_UIClansUnlock.prefab
+Assets/FTF Art/Prefabs/BrickWall/BrickWallFlightParticle.prefab
+Assets/_PROJECT/DailyReward/Prefabs/DailyRewardPopup.prefab
+Assets/Scripts/Services/Tutorials/Screens/UIFeatureTutorialScreen.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UIRefillLives.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Coral_Outline.png
+Assets/_PROJECT/Prefabs/UI/UIBuyRemoveAds.prefab
+Assets/FTF Art/Prefabs/Common/PF_Main_Winscreen.prefab
+Assets/_PROJECT/Data/LevelDataSO - V1.asset
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_SandBlock.png
+Assets/FTF Art/Prefabs/BoxBlocker/BoxBlockerView.prefab
+Assets/FTF Configurations/TutorialLDF/LdfFeatureCatalog.asset
+Assets/Spine/Runtime/spine-unity/Materials/UI-PMATexture/SkeletonGraphicDefault.mat
+Assets/FTF Art/Prefabs/Pillar/PillarCover.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UIUseBooster.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Ice_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Pufferfish.png
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UIAddSlot.prefab
+Assets/FTF Art/3D/SandCastle/9Sliced_Modules/MS_Castle_MiddleLeft.fbx
+Assets/Levels/Catalogs/Loop-20260623.asset
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UIReplay.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_LockandKey.png
+Assets/_PROJECT/VoodooLive/Shop/Prefabs/GameShopUI.prefab
+Assets/_PROJECT/Data/Control-20260812.asset
+Assets/Levels/Catalogs/Control-20261117.asset
+Assets/FTF Art/Prefabs/CoreStreak/CoreStreakShovelDigMechanicView.prefab
+Assets/FTF Art/UI/UISecondChanceScreen.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_BigBasket.png
+Assets/_PROJECT/Data/Control-20260828.asset
+Assets/FTF Art/Prefabs/JumboBucket/PF_UIJumboBucketPopup.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_LockedChain_Outline.png
+Assets/Prefabs/Clans/PF_UIClansEditProfile.prefab
+Assets/FTF Art/3D/SandCastle/9Sliced_Modules/MS_Castle_TopLeft.fbx
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Elevator.png
+Assets/Prefabs/StreakTournament_AquaRush.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UILevelFailed.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_SandBlock_Outline.png
+Assets/Levels/Catalogs/Control-20261028.asset
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Curtain_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Windmill.png
+Assets/Prefabs/Clans/PF_UIClansProfile.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Curtain.png
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UIQuit.prefab

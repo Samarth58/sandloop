@@ -1,0 +1,84 @@
+Icon_BuyAll.png
+size:2048,2048
+filter:Linear,Linear
+pma:true
+Folder 2 Copy
+bounds:2,862,261,276
+Folder 2 Copy copy
+bounds:604,1467,244,259
+Group 1231 copy 56
+bounds:126,438,180,96
+rotate:90
+Group 1231 copy 59
+bounds:126,438,180,96
+rotate:90
+Group 1231 copy 65
+bounds:126,438,180,96
+rotate:90
+Group 1231 copy 66
+bounds:126,438,180,96
+rotate:90
+Group 1231 copy 67
+bounds:126,438,180,96
+rotate:90
+Group 1231 copy 68
+bounds:126,438,180,96
+rotate:90
+Group 1231 copy 79
+bounds:126,438,180,96
+rotate:90
+Group 1231 copy 83
+bounds:126,438,180,96
+rotate:90
+Group 1231 copy 84
+bounds:126,438,180,96
+rotate:90
+Group 1231 copy 86
+bounds:126,438,180,96
+rotate:90
+Group 1231 copy 91
+bounds:126,438,180,96
+rotate:90
+Group 1231 copy 71
+bounds:2,178,192,108
+rotate:90
+Group 1231 copy 94
+bounds:2,178,192,108
+rotate:90
+Group 1231 copy 95
+bounds:2,178,192,108
+rotate:90
+Group 1231 copy 96
+bounds:2,178,192,108
+rotate:90
+Group 1231 copy 93
+bounds:1409,1850,170,171
+Group 1231 copy 97
+bounds:1742,1862,158,159
+Group 1233 copy 2
+bounds:1581,1860,159,161
+Layer 13
+bounds:604,1728,291,293
+Layer 14
+bounds:2,1538,600,483
+Layer 15
+bounds:604,1218,247,209
+rotate:90
+Layer 16
+bounds:1902,1913,119,108
+Layer 17
+bounds:2,372,246,122
+rotate:90
+Layer 18
+bounds:2,1140,600,396
+Layer 19
+bounds:1167,1847,174,240
+rotate:90
+image 33
+bounds:897,1787,268,234
+image 33 copy
+bounds:265,916,256,222
+vfx_vang
+bounds:897,1731,48,54
+vnndg copy
+bounds:2,620,242,240

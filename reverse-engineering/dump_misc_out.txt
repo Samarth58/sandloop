@@ -1,0 +1,228 @@
+﻿MANAGER CONTAINER 218
+Assets/FTF Art/3D/Pillar/Prefabs/PillarCollapseVfx.prefab
+Assets/FTF Art/3D/Pillar/Prefabs/PillarCoverVfx.prefab
+Assets/FTF Art/3D/Pillar/Prefabs/PillarCrumbleVfx.prefab
+Assets/FTF Art/3D/Pillar/Prefabs/PillarRevealVfx.prefab
+Assets/FTF Art/3D/Prefabs/Particle_CrateScraps.prefab
+Assets/FTF Art/3D/SandCastle/9Sliced_Modules/MS_Castle_BottomLeft.fbx
+Assets/FTF Art/3D/SandCastle/9Sliced_Modules/MS_Castle_BottomMiddle.fbx
+Assets/FTF Art/3D/SandCastle/9Sliced_Modules/MS_Castle_BottomRight.fbx
+Assets/FTF Art/3D/SandCastle/9Sliced_Modules/MS_Castle_Center.fbx
+Assets/FTF Art/3D/SandCastle/9Sliced_Modules/MS_Castle_MiddleLeft.fbx
+Assets/FTF Art/3D/SandCastle/9Sliced_Modules/MS_Castle_MiddleRight.fbx
+Assets/FTF Art/3D/SandCastle/9Sliced_Modules/MS_Castle_OuterCorner.fbx
+Assets/FTF Art/3D/SandCastle/9Sliced_Modules/MS_Castle_TopLeft.fbx
+Assets/FTF Art/3D/SandCastle/9Sliced_Modules/MS_Castle_TopMiddle.fbx
+Assets/FTF Art/3D/SandCastle/9Sliced_Modules/MS_Castle_TopRight.fbx
+Assets/FTF Art/Prefabs/BoardTheme/DifficultyIntroUI.prefab
+Assets/FTF Art/Prefabs/BoxBlocker/BoxBlockerView.prefab
+Assets/FTF Art/Prefabs/BrickWall/BrickWallCounter.prefab
+Assets/FTF Art/Prefabs/BrickWall/BrickWallFlightParticle.prefab
+Assets/FTF Art/Prefabs/BrickWall/BrickWallTile.prefab
+Assets/FTF Art/Prefabs/BuyAllOffer/PF_BuyAll_Main.prefab
+Assets/FTF Art/Prefabs/Common/PF_Main_Winscreen.prefab
+Assets/FTF Art/Prefabs/Common/Rate Us/PF_Popup_RateUs.prefab
+Assets/FTF Art/Prefabs/Common/Sign In/PF_Popup_Sign in_Are_You_Sure.prefab
+Assets/FTF Art/Prefabs/Common/Sign In/PF_Popup_Sign in_Saved_Progress_Warning.prefab
+Assets/FTF Art/Prefabs/Coral/PF_Coral.prefab
+Assets/FTF Art/Prefabs/CoreStreak/CoreStreakShovelDigMechanicView.prefab
+Assets/FTF Art/Prefabs/CoreStreak/UICoreStreakLevelStart.prefab
+Assets/FTF Art/Prefabs/CoreStreak/UICoreStreakPopup.prefab
+Assets/FTF Art/Prefabs/DragToSlot/PF_DragToSlotTutorialView.prefab
+Assets/FTF Art/Prefabs/Endless Offer/PF_Endless_Main_6.prefab
+Assets/FTF Art/Prefabs/Endless Offer/PF_Popup_EndlessOffer_DEV.prefab
+Assets/FTF Art/Prefabs/JellyBucket/PF_JellyBucket.prefab
+Assets/FTF Art/Prefabs/JumboBucket/PF_UIJumboBucketPopup.prefab
+Assets/FTF Art/Prefabs/Laser/LaserView.prefab
+Assets/FTF Art/Prefabs/LidBucket/PF_LidBucket.prefab
+Assets/FTF Art/Prefabs/Pillar/PillarCover.prefab
+Assets/FTF Art/Prefabs/ProgressOffer/PF_ProgressOffer.prefab
+Assets/FTF Art/Prefabs/Purchase/PF_Popup_Purchase_Feedback.prefab
+Assets/FTF Art/Prefabs/Races/PF_Races.prefab
+Assets/FTF Art/Prefabs/SingleOffer/Default/PF_SingleOffer_Default.prefab
+Assets/FTF Art/Prefabs/TeamChallenge/PF_TeamChallenge_TeamStrip.prefab
+Assets/FTF Art/Prefabs/TeamChallenge/PF_TeamChallenge_TopBadge.prefab
+Assets/FTF Art/Prefabs/TeamChallenge/PF_TeamChallenge_Widget.prefab
+Assets/FTF Art/Prefabs/Windmill.prefab
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_BigBasket.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_BigBasket_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Coral.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Coral_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Curtain.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Curtain_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_DualBucket.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_DualBucket_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Elevator.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Elevator_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_HiddenBucket.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_HiddenBucket_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Ice.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Ice_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_JellyBucket.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_JellyBucket_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Laser.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Laser_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_LidBucket.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_LidBucket_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_LockandKey.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_LockandKey_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_LockedChain.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_LockedChain_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_PictureLock.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_PictureLock_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Pillar.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Pillar_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Pin.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Pin_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Pufferfish.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Pufferfish_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Rope.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Rope_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_SandBlock.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_SandBlock_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_SandCastle.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_SandCastle_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Shell.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_ShellBucket.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_ShellBucket_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Shell_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Stack.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Stack_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_SwitchingBucket.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_SwitchingBucket_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Treadmill.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Treadmill_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_WIndmill_Outline.png
+Assets/FTF Art/Sprites/Core/LDF Icons/S_UI_Core_LDFIcons_Windmill.png
+Assets/FTF Art/Sprites/CoreStreak/S_CoreStreak_Shovel.png
+Assets/FTF Art/UI/UISecondChanceScreen.prefab
+Assets/FTF Configurations/LevelFeatures/CoralPresentationSettings.asset
+Assets/FTF Configurations/TutorialLDF/LdfFeatureCatalog.asset
+Assets/FTF Configurations/TutorialLDF/TutorialFeatureKeyMap.asset
+Assets/Levels/Catalogs/Control-20261028.asset
+Assets/Levels/Catalogs/Control-20261110.asset
+Assets/Levels/Catalogs/Control-20261117.asset
+Assets/Levels/Catalogs/Loop-20260623.asset
+Assets/Levels/Catalogs/v3-500-Funnel-20260824.asset
+Assets/Percas/Modules/BattlePass/Prefabs/BattlePassController.prefab
+Assets/Percas/Modules/BattlePass/Prefabs/UIOffer.prefab
+Assets/Prefabs/Clans/PF_UIClansEditProfile.prefab
+Assets/Prefabs/Clans/PF_UIClansExtraLives.prefab
+Assets/Prefabs/Clans/PF_UIClansProfile.prefab
+Assets/Prefabs/Clans/PF_UIClansUnlock.prefab
+Assets/Prefabs/CollectionBar/CollectionBarUI.prefab
+Assets/Prefabs/Lives/PF_UILifeBalance.prefab
+Assets/Prefabs/Missions.prefab
+Assets/Prefabs/PF_Popup_Force_Update.prefab
+Assets/Prefabs/StreakTournament_AquaRush.prefab
+Assets/Prefabs/StreakTournament_DuckFishing.prefab
+Assets/Prefabs/Survey/PF_UISurvey.prefab
+Assets/Root/TeamChallenge/Prefabs/PF_TeamChallenge.prefab
+Assets/Root/TeamChallenge/Prefabs/PF_UITeamChallengeMembersOnly.prefab
+Assets/Scripts/Services/Tutorials/Screens/UIFeatureTutorialScreen.prefab
+Assets/Spine/Runtime/spine-unity/Materials/UI-PMATexture/SkeletonGraphicDefault.mat
+Assets/Sprites/TutorialsLDF/2 11.png
+Assets/_PROJECT/DailyReward/Prefabs/ClaimGiftBoxUI.prefab
+Assets/_PROJECT/DailyReward/Prefabs/DailyRewardPopup.prefab
+Assets/_PROJECT/Data/Control-20260623.asset
+Assets/_PROJECT/Data/Control-20260724.asset
+Assets/_PROJECT/Data/Control-20260812.asset
+Assets/_PROJECT/Data/Control-20260818.asset
+Assets/_PROJECT/Data/Control-20260828.asset
+Assets/_PROJECT/Data/LevelDataSO - V1.asset
+Assets/_PROJECT/Data/LevelDataSO - V2 - 20260411.asset
+Assets/_PROJECT/Data/LevelDataSO - V3 - 20260423.asset
+Assets/_PROJECT/Prefabs/UI/Popup/HomeEvent/UISandyQuest.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UIAddBooster.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UIAddSlot.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UILevelFailed.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UILose.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UIQuit.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UIRefillLives.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UIReplay.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UISettings.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UIShop.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UIShopHome.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UITutorialBooster.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UIUseBooster.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UIWarningLoseCoinAndKey.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/Ingame/UIWin.prefab
+Assets/_PROJECT/Prefabs/UI/Popup/PopupManager.prefab
+Assets/_PROJECT/Prefabs/UI/UIAdsBreak.prefab
+Assets/_PROJECT/Prefabs/UI/UIBuyRemoveAds.prefab
+Assets/_PROJECT/Prefabs/UI/UIRemoveAds.prefab
+Assets/_PROJECT/Scripts/GamePlay/Data/Color/ColorManager-Load.asset
+Assets/_PROJECT/VoodooLive/Offer/Prefabs/TwoPO/OutOfCoinPopup.prefab
+Assets/_PROJECT/VoodooLive/Offer/Prefabs/TwoPO/TwoThreePOPopup.prefab
+Assets/_PROJECT/VoodooLive/Shop/Prefabs/GameShopUI.prefab
+
+=== manager TextAssets
+ TextAsset name='Heart_Refill' len=2742 head='{\n"skeleton": {\n\t"hash": "/4oPNUtLtV0",\n\t"spine": "4.2.35",\n\t"x": -187.5,\n\t"y": -178.37,\n\t"width": 375,\n\t"height": 375,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Sand Loop/Heart_Refill/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "bone", "parent": "root" },\n\t{ "name": "Ellipse 1", '
+ TextAsset name='SQ_Dao_cat.atlas' len=281 head='SQ_Dao_cat.png\nsize:2048,2048\nfilter:Linear,Linear\npma:true\ncat1\nbounds:1219,1694,304,156\ncat2\nbounds:1525,1784,325,66\ncat3\nbounds:2,716,351,100\ncat4\nbounds:884,1219,115,49\ncat5\nbounds:2,1270,1186,185\ncat7\nbounds:2,818,873,146\ncat8\nbounds:2,966,880,302\ncat9\nbounds:2,1457,1215,393\n'
+ TextAsset name='Mascot_SandyPass' len=18950 head='{\n"skeleton": {\n\t"hash": "TMVknldqzz0",\n\t"spine": "4.2.35",\n\t"x": -366.46,\n\t"y": -162.78,\n\t"width": 728.51,\n\t"height": 693.4,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Sand Loop/Lose/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "all", "parent": "root", "y": -345.96 },\n\t{ "name": "L'
+ TextAsset name='O_khoa.atlas' len=183 head='O_khoa.png\nsize:256,256\nfilter:Linear,Linear\npma:true\nGroup 2378\nbounds:2,133,140,109\nGroup 2378 copy\nbounds:2,32,130,99\nLayer 3\nbounds:144,160,98,82\nLayer 3 copy\nbounds:144,86,88,72\n'
+ TextAsset name='Ads_Mascot' len=24177 head='{\n"skeleton": {\n\t"hash": "7WVKqoYiRlI",\n\t"spine": "4.2.35",\n\t"x": -433.84,\n\t"y": -128.83,\n\t"width": 770,\n\t"height": 541,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Sand Loop/Ads_Mascot/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "all", "parent": "root", "y": -191.65 },\n\t{ "name": "'
+ TextAsset name='Ads_Break.atlas' len=763 head='Ads_Break.png\nsize:2048,2048\nfilter:Linear,Linear\npma:true\nFolder 10\nbounds:460,488,545,776\nFolder 2\nbounds:460,286,350,200\nFolder 2 Copy 2\nbounds:1320,526,201,123\nFolder 4\nbounds:2,1266,869,751\nFolder 5\nbounds:1007,797,634,620\nFolder 5 Copy 2\nbounds:1643,1054,158,130\nFolder 6 Copy\nbounds:1007,543,3'
+ TextAsset name='SQ_Dao_cat' len=11606 head='{\n"skeleton": {\n\t"hash": "1ouF4YoqBXc",\n\t"spine": "4.2.35",\n\t"x": -631.86,\n\t"y": -305.08,\n\t"width": 1215,\n\t"height": 504,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Sand Loop/Sandy_Quest/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "cat", "parent": "root", "y": -421.39, "color": "fd'
+ TextAsset name='Level_Complete' len=16772 head='{\n"skeleton": {\n\t"hash": "6gPtzm7WIII",\n\t"spine": "4.2.35",\n\t"x": -474.55,\n\t"y": -161.79,\n\t"width": 888.57,\n\t"height": 333.98,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/SandLoop/Level_Complete/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "all", "parent": "root", "y": 35.53 },\n\t{ "n'
+ TextAsset name='SQ_Boat.atlas' len=595 head='SQ_Boat.png\nsize:1024,1024\nfilter:Linear,Linear\npma:true\nFolder 10\nbounds:2,752,632,249\nFolder 12 Copy\nbounds:2,412,187,145\nFolder 12 Copy 2\nbounds:2,283,171,127\nLayer 22 Copy\nbounds:191,461,93,62\nLayer 24 Copy\nbounds:2,160,46,121\nLayer 25 Copy\nbounds:636,778,34,33\nLayer 25 Copy 2\nbounds:910,857,16,'
+ TextAsset name='icon_goi_ban' len=51939 head='{\n"skeleton": {\n\t"hash": "mblQCa7wVvk",\n\t"spine": "4.2.35",\n\t"x": -124,\n\t"y": -168,\n\t"width": 333.74,\n\t"height": 336,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Sand Loop/Goi_ban/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "ads", "parent": "root", "color": "ffffffff", "icon": "arro'
+ TextAsset name='SQ_Boat' len=42793 head='{\n"skeleton": {\n\t"hash": "tyyTFa5NRv4",\n\t"spine": "4.2.35",\n\t"x": -960,\n\t"y": -960,\n\t"width": 1920,\n\t"height": 1920,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Sand Loop/SQ_Thuyen/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "all", "parent": "root", "y": -197.75 },\n\t{ "name": "Folde'
+ TextAsset name='Heart_Refill.atlas' len=155 head='Heart_Refill.png\nsize:1024,1024\nfilter:Linear,Linear\npma:true\nEllipse 1\nbounds:2,346,375,375\nFolder_1 1\nbounds:379,493,254,228\nimage 18\nbounds:2,2,350,342\n'
+ TextAsset name='Level_Complete.atlas' len=157 head='Level_Complete.png\nsize:1024,1024\nfilter:Linear,Linear\npma:true\nMat_chinh\nbounds:2,505,618,310\nTai_phai\nbounds:622,596,193,219\nTai_trai\nbounds:2,303,233,200\n'
+ TextAsset name='Sandy_Quest.atlas' len=1930 head='Sandy_Quest.png\nsize:2048,2048\nfilter:Linear,Linear\npma:true\n1\nbounds:844,1061,360,147\n1_giot\nbounds:1279,730,96,61\n2\nbounds:840,1368,419,166\n2_giot\nbounds:1016,584,282,122\nrotate:90\n3\nbounds:933,1536,527,202\n3_giot\nbounds:888,569,297,126\nrotate:90\n4\nbounds:584,439,566,220\nrotate:90\n4_giot\nbounds:2,'
+ TextAsset name='Bang_ron' len=52455 head='{\n"skeleton": {\n\t"hash": "+J1bwozJYkI",\n\t"spine": "4.2.35",\n\t"x": -440.55,\n\t"y": -350.57,\n\t"width": 897,\n\t"height": 796.25,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Sand Loop/Bang_ron/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "choose_your_offer", "parent": "root", "y": -145.36 '
+ TextAsset name='Ads_Mascot.atlas' len=562 head='Ads_Mascot.png\nsize:1024,1024\nfilter:Linear,Linear\npma:true\nFolder 2\nbounds:2,768,541,254\nFolder 2 Copy 2\nbounds:529,461,123,74\nrotate:90\nFolder 4\nbounds:2,383,382,383\nLayer 11\nbounds:529,586,94,129\nLayer 13 Copy\nbounds:2,57,232,145\nLayer 27 Copy\nbounds:545,854,416,168\nLayer 27 Copy 2\nbounds:386,239'
+ TextAsset name='icon_goi_ban.atlas' len=828 head='icon_goi_ban.png\nsize:1024,1024\nfilter:Linear,Linear\npma:true\nGroup 1232 1\nbounds:516,576,112,80\nGroup 1232 copy 1\nbounds:672,730,128,104\nGroup 1235 1\nbounds:2,2,192,164\nrotate:90\nGroup 1239 1\nbounds:2,196,236,144\nrotate:90\nGroup 1243 1\nbounds:672,836,248,172\nLayer 1 1\nbounds:204,602,176,156\nMask gr'
+ TextAsset name='Hand_tap' len=3673 head='{\n"skeleton": {\n\t"hash": "4hWBQ6cmluA",\n\t"spine": "4.2.35",\n\t"x": -121.48,\n\t"y": -95.72,\n\t"width": 213.54,\n\t"height": 265.03,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Tangle Frenzy/Tutorial_4/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "all2", "parent": "root", "x": 33.44, "y": -'
+ TextAsset name='Sandy_Quest' len=306803 head='{\n"skeleton": {\n\t"hash": "Zmj00eJE5jI",\n\t"spine": "4.2.35",\n\t"x": -902.84,\n\t"y": -967.88,\n\t"width": 1804.99,\n\t"height": 1603.45,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Sand Loop/Sandy_Quest/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "all", "parent": "root", "y": -142.13 },\n\t{ '
+ TextAsset name='Hand_tap.atlas' len=111 head='Hand_tap.png\nsize:512,512\nfilter:Linear,Linear\npma:true\nHAnd\nbounds:2,132,177,230\nimage_217\nbounds:2,2,128,128\n'
+ TextAsset name='Mascot_SandyPass.atlas' len=567 head='Mascot_SandyPass.png\nsize:1024,1024\nfilter:Linear,Linear\npma:true\nLayer 12 Copy\nbounds:770,355,102,151\nLayer 14 Copy\nbounds:2,122,287,140\nLayer 3\nbounds:312,273,131,202\nLayer 4\nbounds:970,868,153,51\nrotate:90\nLayer 6 Copy\nbounds:2,477,535,544\nLayer 7\nbounds:770,508,234,127\nrotate:90\nLayer 8\nbounds:4'
+ TextAsset name='O_khoa' len=4061 head='{\n"skeleton": {\n\t"hash": "JedWe/t86bs",\n\t"spine": "4.2.35",\n\t"x": -74.66,\n\t"y": -72.81,\n\t"width": 140,\n\t"height": 160,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Sand Loop/O_khoa/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "all", "parent": "root", "y": -94.43 },\n\t{ "name": "Group 2'
+ TextAsset name='Gift_Box.atlas' len=522 head='Gift_Box.png\nsize:2048,2048\nfilter:Linear,Linear\npma:true\nbox1\nbounds:1429,1391,650,615\nrotate:90\nbox3\nbounds:744,1393,683,648\nbox4\nbounds:2,725,700,663\ndgg\nbounds:1149,381,768,459\nfront1\nbounds:704,738,650,443\nrotate:90\nfront4\nbounds:579,23,700,479\nrotate:90\ntop1\nbounds:1149,842,686,547\ntop3\nbounds'
+ TextAsset name='Ads_Break' len=19378 head='{\n"skeleton": {\n\t"hash": "3BsmRUSkO+M",\n\t"spine": "4.2.35",\n\t"x": -532.05,\n\t"y": -312.56,\n\t"width": 1005.5,\n\t"height": 1041.91,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Sand Loop/Ads_Break/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "all", "parent": "root", "y": -251.9, "icon": "'
+ TextAsset name='Gift_Box' len=52167 head='{\n"skeleton": {\n\t"hash": "h31GcIwTfyk",\n\t"spine": "4.2.35",\n\t"x": -384,\n\t"y": -241.17,\n\t"width": 768,\n\t"height": 861.36,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Sand Loop/Gift_Box/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{\n\t\t"name": "red_box",\n\t\t"parent": "root",\n\t\t"y": -229.99,\n\t\t"sca'
+ TextAsset name='Bang_ron.atlas' len=790 head='Bang_ron.png\nsize:2048,2048\nfilter:Linear,Linear\npma:true\n111\nbounds:2,1053,624,624\nLayer 3 copy\nbounds:901,1695,163,189\nrotate:90\nLayer 3 copy 2\nbounds:2,187,163,189\nLayer 5 copy\nbounds:2,69,148,116\nLayer 5 copy 2\nbounds:1639,1930,148,116\nShape 1\nbounds:1092,1807,51,171\nrotate:90\nShape 1 copy\nbound'
+
+=== data TextAssets
+ TextAsset name='Rem.atlas' len=489 head='Rem.png\nsize:1024,1024\nfilter:Linear,Linear\npma:true\nEllipse 1\nbounds:394,87,61,56\nEllipse 2 copy 2\nbounds:652,450,82,26\nLayer 14 copy\nbounds:2,30,113,194\nrotate:90\nLayer 15 copy\nbounds:947,868,43,66\nLayer 20\nbounds:947,936,59,70\nLayer 22\nbounds:532,116,322,222\nrotate:90\nLayer 23\nbounds:2,440,648,56'
+ TextAsset name='Hand_tap' len=3673 head='{\n"skeleton": {\n\t"hash": "4hWBQ6cmluA",\n\t"spine": "4.2.35",\n\t"x": -121.48,\n\t"y": -95.72,\n\t"width": 213.54,\n\t"height": 265.03,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Tangle Frenzy/Tutorial_4/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "all2", "parent": "root", "x": 33.44, "y": -'
+ TextAsset name='Hand_tap.atlas' len=111 head='Hand_tap.png\nsize:512,512\nfilter:Linear,Linear\npma:true\nHAnd\nbounds:2,132,177,230\nimage_217\nbounds:2,2,128,128\n'
+ TextAsset name='Rem' len=33598 head='{\n"skeleton": {\n\t"hash": "jYZ6DEvlLw4",\n\t"spine": "4.2.35",\n\t"x": -324.67,\n\t"y": -290.65,\n\t"width": 648,\n\t"height": 619.01,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Sand Loop/Rem/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "all", "parent": "root" },\n\t{ "name": "Ellipse 1", "paren'
+ TextAsset name='Daily_Reward.atlas' len=228 head='Daily_Reward.png\nsize:1024,512\nfilter:Linear,Linear\npma:true\nFolder 10 Copy\nbounds:598,2,362,226\nFolder 11 Copy\nbounds:330,98,411,266\nrotate:90\nFolder 7 Copy 2\nbounds:598,230,350,279\nFolder 8 Copy\nbounds:2,119,390,326\nrotate:90\n'
+ TextAsset name='Icon_Home.atlas' len=616 head='Icon_Home.png\nsize:2048,2048\nfilter:Linear,Linear\npma:true\nEllipse 1 copy\nbounds:2,1183,435,402\nrotate:90\nEllipse 13\nbounds:2,812,401,369\nGroup 1 copy\nbounds:432,1638,413,402\nGroup 121\nbounds:2,74,380,366\nGroup 2 copy\nbounds:2,1620,428,420\nGroup 21 copy\nbounds:847,1659,389,381\nLayer 13 copy\nbounds:1'
+ TextAsset name='Icon_Home' len=35144 head='{\n"skeleton": {\n\t"hash": "JEjxuWra+9k",\n\t"spine": "4.2.35",\n\t"x": -220.43,\n\t"y": -60.1,\n\t"width": 481.72,\n\t"height": 599.24,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Sand Loop/Icon_Home/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "shop", "parent": "root", "y": -54.11, "color": "e'
+ TextAsset name='Home' len=43324 head='{\n"skeleton": {\n\t"hash": "04hNAxwA9nc",\n\t"spine": "4.2.35",\n\t"x": -270.32,\n\t"y": -144.23,\n\t"width": 546,\n\t"height": 471.64,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Sand Loop/Home/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "no", "parent": "root" },\n\t{ "name": "Group 6", "parent"'
+ TextAsset name='Home.atlas' len=421 head='Home.png\nsize:1024,1024\nfilter:Linear,Linear\npma:true\nEllipse_389\nbounds:173,410,211,135\nrotate:90\nGroup 5\nbounds:2,75,546,169\nrotate:90\nGroup 6\nbounds:855,740,141,108\nGroup 7\nbounds:855,850,171,146\nrotate:90\nGroup8\nbounds:173,237,171,146\nrotate:90\nGroup9\nbounds:173,127,141,108\nLayer 2\nbounds:2,623,'
+ TextAsset name='icon_goi_ban' len=51939 head='{\n"skeleton": {\n\t"hash": "mblQCa7wVvk",\n\t"spine": "4.2.35",\n\t"x": -124,\n\t"y": -168,\n\t"width": 333.74,\n\t"height": 336,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Sand Loop/Goi_ban/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "ads", "parent": "root", "color": "ffffffff", "icon": "arro'
+ TextAsset name='Wave' len=172865 head='{\n"skeleton": {\n\t"hash": "luNIrEJcT8s",\n\t"spine": "4.2.35",\n\t"x": -439,\n\t"y": -276.61,\n\t"width": 878,\n\t"height": 278.29,\n\t"images": "./Images/",\n\t"audio": ""\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "wave", "parent": "root", "y": 200.87 },\n\t{ "name": "wave2", "parent": "wave", "rotation": -90, '
+ TextAsset name='Icon_Chiakhoa.atlas' len=128 head='Icon_Chiakhoa.png\nsize:512,512\nfilter:Linear,Linear\npma:true\nDaily_reward_3\nbounds:236,240,208,204\nvfx_saoY\nbounds:2,58,232,386\n'
+ TextAsset name='Wave.atlas' len=100 head='Wave.png\nsize:1024,1024\nfilter:Linear,Linear\npma:true\n1N\nbounds:2,28,878,424\n2\nbounds:2,454,878,426\n'
+ TextAsset name='Cua.atlas' len=605 head='Cua.png\nsize:512,512\nfilter:Linear,Linear\npma:true\nGroup 22\nbounds:317,406,94,103\nGroup 22_2\nbounds:2,74,94,103\nGroup 23\nbounds:2,26,57,46\nGroup 23_2\nbounds:98,131,57,46\nGroup 24\nbounds:317,354,50,64\nrotate:90\nGroup 24_2\nbounds:413,445,50,64\nLayer 1\nbounds:2,342,313,167\nLayer 17\nbounds:98,102,20,27\n'
+ TextAsset name='Icon_SandyQuest' len=73323 head='{\n"skeleton": {\n\t"hash": "do5U66vPKIY",\n\t"spine": "4.2.35",\n\t"x": -213.3,\n\t"y": -51.94,\n\t"width": 428,\n\t"height": 433,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Sand Loop/Icon_SandyQuest/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "all", "parent": "root", "y": -100.3 },\n\t{ "name":'
+ TextAsset name='Cua' len=33655 head='{\n"skeleton": {\n\t"hash": "W4eqeTSIDkE",\n\t"spine": "4.2.35",\n\t"x": -154.51,\n\t"y": -89.88,\n\t"width": 313,\n\t"height": 281,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Sand Loop/Cua/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "all", "parent": "root", "y": -85.76, "icon": "arrowLeftRight'
+ TextAsset name='Daily_Reward' len=32981 head='{\n"skeleton": {\n\t"hash": "YWfPc7vLgfw",\n\t"spine": "4.2.35",\n\t"x": -218.36,\n\t"y": -216.06,\n\t"width": 461,\n\t"height": 426,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Sand Loop/Daily_Reward/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "all", "parent": "root" },\n\t{ "name": "Folder 10 Co'
+ TextAsset name='icon_goi_ban.atlas' len=828 head='icon_goi_ban.png\nsize:1024,1024\nfilter:Linear,Linear\npma:true\nGroup 1232 1\nbounds:516,576,112,80\nGroup 1232 copy 1\nbounds:672,730,128,104\nGroup 1235 1\nbounds:2,2,192,164\nrotate:90\nGroup 1239 1\nbounds:2,196,236,144\nrotate:90\nGroup 1243 1\nbounds:672,836,248,172\nLayer 1 1\nbounds:204,602,176,156\nMask gr'
+ TextAsset name='Icon_Chiakhoa' len=8474 head='{\n"skeleton": {\n\t"hash": "GKGRDsFWHcg",\n\t"spine": "4.2.35",\n\t"x": -357.45,\n\t"y": -102,\n\t"width": 461.45,\n\t"height": 286.86,\n\t"images": "./Images/",\n\t"audio": ""\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "all", "parent": "root", "y": -146.8 },\n\t{ "name": "Daily_reward_3", "parent": "all", "length'
+ TextAsset name='Icon_SandyQuest.atlas' len=1722 head='Icon_SandyQuest.png\nsize:1024,1024\nfilter:Linear,Linear\npma:true\nFolder 3 Copy\nbounds:2,851,311,171\nFolder 3 Copy 3\nbounds:315,888,134,209\nrotate:90\nFolder 3 Copy 4\nbounds:451,804,84,82\nHue/Saturation/Luminosity 1 Copy 10\nbounds:2,129,100,157\nHue/Saturation/Luminosity 1 Copy 11\nbounds:438,731,71,71\n'
+ TextAsset name='Mascot.atlas' len=745 head='Mascot.png\nsize:2048,2048\nfilter:Linear,Linear\npma:true\nFolder 1\nbounds:497,1027,469,242\nFolder 1 Copy\nbounds:1086,1561,444,204\nFolder 1 Copy 2\nbounds:1532,1601,164,113\nrotate:90\nFolder 2 Copy 2\nbounds:497,762,283,263\nFolder 2 Copy 3\nbounds:1633,1767,52,65\nrotate:90\nFolder 4\nbounds:2,1271,1082,745\nG'
+ TextAsset name='Mascot' len=39550 head='{\n"skeleton": {\n\t"hash": "xBpK1fOHsj4",\n\t"spine": "4.2.35",\n\t"x": -540.89,\n\t"y": -349.42,\n\t"width": 1082,\n\t"height": 951,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Sand Loop/Mascot/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "all", "parent": "root" },\n\t{ "name": "all3", "parent": '
+ TextAsset name='Voodoo.Sauce.GoogleChromePromotion.GoogleChromePromotionLocalisation' len=1541 head='[\n  {\n    "language": "English",\n    "title1": "Get <b>ad-free gaming</b> with Google Chrome browser",\n    "title2": "1. Download Chrome\\n2. Set it as your default browser",\n    "install": "DOWNLOAD",\n    "title3": "Remove ads by downloading Google Chrome and setting it as your default browser",\n   '
+ TextAsset name='Icon_BuyAll.atlas' len=1420 head='Icon_BuyAll.png\nsize:2048,2048\nfilter:Linear,Linear\npma:true\nFolder 2 Copy\nbounds:2,862,261,276\nFolder 2 Copy copy\nbounds:604,1467,244,259\nGroup 1231 copy 56\nbounds:126,438,180,96\nrotate:90\nGroup 1231 copy 59\nbounds:126,438,180,96\nrotate:90\nGroup 1231 copy 65\nbounds:126,438,180,96\nrotate:90\nGroup 12'
+ TextAsset name='google-services' len=733 head='{\n  "project_info": {\n    "project_number": "851444065092",\n    "firebase_url": "https://sand-loop-default-rtdb.firebaseio.com",\n    "project_id": "sand-loop",\n    "storage_bucket": "sand-loop.firebasestorage.app"\n  },\n  "client": [\n    {\n      "client_info": {\n        "mobilesdk_app_id": "1:8514440'
+ TextAsset name='nv-constant-template' len=786 head='{\n    "version": {\n        "major": 1,\n        "minor": 0,\n        "patch": 0\n    },\n    "signals": {\n        "continuous": {\n            "envelopes": {\n                "amplitude": [\n                    {\n                        "time": 0.0,\n                        "amplitude": 1.0\n                '
+ TextAsset name='Voodoo.Sauce.Internal.Ads.BannerPopupLocalisation' len=1080 head='[\n  {\n    "language": "English",\n    "body": "Purchase the no ads version to remove the banner.",\n    "purchaseButtonText": "Purchase",\n    "cancelButtonText": "Cancel"\n  },\n  {\n    "language": "French",\n    "body": "Acheter la version sans pub pour retirer la banniΦre.",\n    "purchaseButtonText": "'
+ TextAsset name='Voodoo.Sauce.Internal.Ads.AudioAdsPopupLocalisation' len=1123 head='[\n  {\n    "language": "English",\n    "body": "Purchase the no ads version to remove audio ads.",\n    "purchaseButtonText": "Purchase",\n    "cancelButtonText": "Cancel"\n  },\n  {\n    "language": "French",\n    "body": "Acheter la version sans pub pour retirer les publicitΘs audio.",\n    "purchaseButton'
+ TextAsset name='BillingMode' len=29 head='{"androidStore":"GooglePlay"}'
+ TextAsset name='Icon_BuyAll' len=23146 head='{\n"skeleton": {\n\t"hash": "WZ72iBIOlZA",\n\t"spine": "4.2.35",\n\t"x": -257.46,\n\t"y": -175.34,\n\t"width": 686,\n\t"height": 578,\n\t"images": "./Images/",\n\t"audio": "D:/Work/PROJECT/Sand Loop/Icon_BuyAll/Images"\n},\n"bones": [\n\t{ "name": "root" },\n\t{ "name": "all", "parent": "root", "y": -255.78 },\n\t{ "name": '
+ TextAsset name='nv-emphasis-template' len=958 head='{\n    "version": {\n        "major": 1,\n        "minor": 0,\n        "patch": 0\n    },\n    "signals": {\n        "continuous": {\n            "envelopes": {\n                "amplitude": [\n                    {\n                        "time": 0.0,\n                        "amplitude": 0.0,\n               '
+ TextAsset name='config_meta' len=64 head='\ufeff{"FetchedAtUtc":"2026-11-27T11:22:17.0343570Z","Server":"tech"}'
+ TextAsset name='PerformanceTestRunInfo' len=5127 head='{"TestSuite":"","Date":0,"Player":{"Development":false,"ScreenWidth":0,"ScreenHeight":0,"ScreenRefreshRate":0,"Fullscreen":false,"Vsync":0,"AntiAliasing":0,"Batchmode":false,"RenderThreadingMode":"Native","MtRendering":false,"GraphicsJobs":false,"GpuSkinning":true,"Platform":"","ColorSpace":"","Anis'
+ TextAsset name='Voodoo.Sauce.Privacy.IdfaAuthorizationPopupLocalisation' len=3674 head='[\n  {\n    "language": "English",\n    "title": "½{0}╗ would like permission to track you across apps and websites owned by other companies.",\n    "body": "Your data may be used by Voodoo and its partners for personalized advertising and analytics purposes.",\n    "allowButtonText": "Allow",\n    "denyB'
+ TextAsset name='am-resources' len=99 head='This is a pointer file used to find the Audiomob directory if the plugin directory has been moved.\n'
+ TextAsset name='config' len=55715 head='\ufeff{"SandLoop.RemoteConfig.AddBoosterConfig":[{"clearJson":"[{\\"payment\\":\\"coin\\",\\"amount\\":3,\\"coinCost\\":1800,\\"badge\\":\\"\\"},{\\"payment\\":\\"ad\\",\\"amount\\":1,\\"coinCost\\":0,\\"badge\\":\\"\\"}]","magnetJson":"[{\\"payment\\":\\"coin\\",\\"amount\\":3,\\"coinCost\\":1800,\\"badge\\":\\"\\"},{\\"payment\\":\\"ad\\",\\"'
+  fail 'charmap' codec can't encode characters in position 71-80: character maps to <undefined>
+ TextAsset name='nv-pattern-template' len=238 head='{\n    "version": {\n        "major": 1,\n        "minor": 0,\n        "patch": 0\n    },\n    "signals": {\n        "continuous": {\n            "envelopes": {\n                "amplitude": [ {amplitude-envelope} ]\n            }\n        }\n    }\n}'
+ TextAsset name='PerformanceTestRunSettings' len=23 head='{"MeasurementCount":-1}'
+  fail 'charmap' codec can't encode characters in position 73-82: character maps to <undefined>
+ TextAsset name='GoogleService-Info' len=955 head='<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n\t<key>API_KEY</key>\n\t<string>AIzaSyD-u8VS5iH1ZXgPqG-FgpOYAz1SI9AvcLs</string>\n\t<key>GCM_SENDER_ID</key>\n\t<string>851444065092</st'

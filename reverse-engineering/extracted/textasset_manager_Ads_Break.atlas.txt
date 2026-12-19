@@ -1,0 +1,44 @@
+Ads_Break.png
+size:2048,2048
+filter:Linear,Linear
+pma:true
+Folder 10
+bounds:460,488,545,776
+Folder 2
+bounds:460,286,350,200
+Folder 2 Copy 2
+bounds:1320,526,201,123
+Folder 4
+bounds:2,1266,869,751
+Folder 5
+bounds:1007,797,634,620
+Folder 5 Copy 2
+bounds:1643,1054,158,130
+Folder 6 Copy
+bounds:1007,543,311,252
+Folder 6 Copy 2
+bounds:2,20,363,283
+Folder 7
+bounds:367,151,86,152
+Folder 7 Copy
+bounds:1667,1342,132,200
+rotate:90
+Layer 13 Copy 2
+bounds:1667,1728,299,289
+Layer 14
+bounds:873,1312,80,105
+Layer 14 Copy
+bounds:1320,651,272,144
+Layer 14 Copy 2
+bounds:812,277,158,209
+Layer 15 Copy 2
+bounds:1643,1186,191,154
+Layer 24
+bounds:873,1419,792,598
+Layer 28 Copy 2
+bounds:1968,1907,49,110
+Layer 4 Copy 2
+bounds:1667,1476,298,250
+bong
+bounds:2,305,959,456
+rotate:90

@@ -1,4 +1,5 @@
 import { Assets, Application, Container, FillGradient, Graphics, Sprite, Text, TextStyle, Texture } from 'pixi.js';
+import { DS_COLORS, DS_FONTS } from './game/designSystem.js';
 import { COLORS } from './game/colors.js';
 import { createBevelButton, LevelFailedScreen, LoadingScreen, VictoryScreen } from './game/flowScreens.js';
 import {
@@ -44,7 +45,7 @@ async function boot() {
   }
   const app = new Application();
   await app.init({
-    background: '#dde6f5',
+    background: '#8ec5fc',
     resizeTo: window,
     antialias: true,
     resolution: Math.min(window.devicePixelRatio || 1, 2),
@@ -58,18 +59,42 @@ async function boot() {
     start: { x: 0, y: 0 },
     end: { x: 0, y: 1 },
     colorStops: [
-      { offset: 0, color: 0xb8bfce },
-      { offset: 0.5, color: 0x9ea5b6 },
-      { offset: 1, color: 0x848b9d },
+      { offset: 0, color: DS_COLORS.skyTop },
+      { offset: 0.45, color: DS_COLORS.skyBottom },
+      { offset: 0.46, color: DS_COLORS.lowerTable },
+      { offset: 1, color: DS_COLORS.lowerTable },
     ],
   });
   const screenBg = new Graphics();
   const root = new Container();
   app.stage.addChild(screenBg, root);
 
-  // Soft ambient studio glow behind the staging floor (gradient is owned by full-viewport screenBg)
+  function fitStage() {
+    const sw = app.screen.width;
+    const sh = app.screen.height;
+    screenBg.clear().rect(0, 0, sw, sh).fill(screenBgGrad);
+    const scale = Math.min(sw / LOGICAL_W, sh / LOGICAL_H);
+    root.scale.set(scale);
+    root.position.set((sw - LOGICAL_W * scale) / 2, (sh - LOGICAL_H * scale) / 2);
+  }
+  app.renderer.on('resize', fitStage);
+  window.addEventListener('resize', () => requestAnimationFrame(fitStage));
+  fitStage();
+
+  // Split gameplay backdrop: sky-blue upper zone + slate-periwinkle lower bucket table
   const bg = new Graphics();
-  bg.circle(LOGICAL_W / 2, 660, 260).fill({ color: 0xcbd5e1, alpha: 0.16 });
+  bg.rect(0, 0, LOGICAL_W, 446).fill(
+    new FillGradient({
+      type: 'linear',
+      start: { x: 0, y: 0 },
+      end: { x: 0, y: 1 },
+      colorStops: [
+        { offset: 0, color: DS_COLORS.skyTop },
+        { offset: 1, color: DS_COLORS.skyBottom },
+      ],
+    }),
+  );
+  bg.rect(0, 446, LOGICAL_W, LOGICAL_H - 446).fill(DS_COLORS.lowerTable);
   root.addChild(bg);
 
   const upperArena = new Container();
@@ -118,25 +143,26 @@ async function boot() {
     particles.push({ gfx, vx, vy, life, maxLife: life });
   }
 
-  // Top HUD with vector icons
+  // Top HUD with Stitch-styled circular white/blue 2.5D icons and crisp white pills
   const hud = new Container();
-  const pillTextStyle = new TextStyle({ fontFamily: 'system-ui, sans-serif', fontSize: 15, fontWeight: '800', fill: '#1e293b' });
+  const pillTextStyle = new TextStyle({ fontFamily: DS_FONTS.mono, fontSize: 13, fontWeight: '700', fill: '#1e293b' });
 
   const drawVectorIcon = (kind) => {
     const icon = new Graphics();
+    const ink = DS_COLORS.primary;
     if (kind === 'settings') {
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
-        icon.circle(Math.cos(a) * 6.5, Math.sin(a) * 6.5, 2.3).fill(0xffffff);
+        icon.circle(Math.cos(a) * 6.5, Math.sin(a) * 6.5, 2.3).fill(ink);
       }
-      icon.circle(0, 0, 5.5).fill(0xffffff).circle(0, 0, 2.6).fill(0x38bdf8);
+      icon.circle(0, 0, 5.5).fill(ink).circle(0, 0, 2.6).fill(0xffffff);
     } else if (kind === 'replay') {
-      icon.arc(0, 0, 6.5, -Math.PI * 0.75, Math.PI * 0.75).stroke({ width: 2.4, color: 0xffffff });
-      icon.poly([-6, -6, -1, -7, -5, -2]).fill(0xffffff);
+      icon.arc(0, 0, 6.5, -Math.PI * 0.75, Math.PI * 0.75).stroke({ width: 2.4, color: ink });
+      icon.poly([-6, -6, -1, -7, -5, -2]).fill(ink);
     } else if (kind === 'home') {
-      icon.poly([0, -8, -8, -1, 8, -1]).fill(0xffffff);
-      icon.rect(-6, -1, 12, 8).fill(0xffffff);
-      icon.rect(-2, 2, 4, 5).fill(0x38bdf8);
+      icon.poly([0, -8, -8, -1, 8, -1]).fill(ink);
+      icon.rect(-6, -1, 12, 8).fill(ink);
+      icon.rect(-2, 2, 4, 5).fill(0xffffff);
     }
     return icon;
   };
@@ -146,13 +172,21 @@ async function boot() {
     c.position.set(x, y);
     c.eventMode = 'static';
     c.cursor = 'pointer';
+    const bevel = new Graphics().circle(18, 20, 18).fill(DS_COLORS.tileBorder);
+    const g = new Graphics().circle(18, 18, 18).fill(DS_COLORS.surfaceLowest).stroke({ width: 2, color: DS_COLORS.tileBorder });
+    const icon = drawVectorIcon(iconKind);
+    icon.position.set(18, 18);
+    c.addChild(bevel, g, icon);
+
     let pressed = false;
     c.on('pointerdown', () => {
       pressed = true;
-      c.scale.set(0.94);
+      g.y = 2;
+      icon.y = 20;
     });
     c.on('pointerup', () => {
-      c.scale.set(1);
+      g.y = 0;
+      icon.y = 18;
       if (pressed) {
         pressed = false;
         onTap();
@@ -160,50 +194,51 @@ async function boot() {
     });
     c.on('pointerupoutside', () => {
       pressed = false;
-      c.scale.set(1);
+      g.y = 0;
+      icon.y = 18;
     });
-    const g = new Graphics().circle(20, 20, 20).fill(0x38bdf8).stroke({ width: 2.5, color: 0xffffff });
-    const icon = drawVectorIcon(iconKind);
-    icon.position.set(20, 20);
-    c.addChild(g, icon);
     return c;
   };
 
-  const heartsPill = new Graphics().roundRect(330, 22, 86, 32, 16).fill(0xffffff).stroke({ width: 2, color: 0x94a3b8 });
+  const heartsPill = new Graphics()
+    .roundRect(334, 20, 88, 32, 16).fill(DS_COLORS.tileBorder)
+    .roundRect(334, 18, 88, 32, 16).fill(DS_COLORS.surfaceLowest).stroke({ width: 2, color: DS_COLORS.tileBorder });
   const heartVector = new Graphics()
-    .circle(345, 36, 4.2).fill(0xef4444)
-    .circle(352, 36, 4.2).fill(0xef4444)
-    .poly([341, 38, 356, 38, 348.5, 46]).fill(0xef4444);
-  const heartsText = new Text({ text: 'FULL', style: new TextStyle({ ...pillTextStyle, fill: '#ef4444', fontSize: 13 }) });
+    .circle(349, 32, 4.2).fill(DS_COLORS.heartRed)
+    .circle(356, 32, 4.2).fill(DS_COLORS.heartRed)
+    .poly([345, 34, 360, 34, 352.5, 42]).fill(DS_COLORS.heartRed);
+  const heartsText = new Text({ text: 'FULL', style: new TextStyle({ ...pillTextStyle, fill: '#1e293b', fontSize: 13 }) });
   heartsText.anchor.set(0.5);
-  heartsText.position.set(383, 38);
+  heartsText.position.set(388, 34);
 
-  const coinsPill = new Graphics().roundRect(426, 22, 92, 32, 16).fill(0xffffff).stroke({ width: 2, color: 0x94a3b8 });
+  const coinsPill = new Graphics()
+    .roundRect(428, 20, 96, 32, 16).fill(DS_COLORS.tileBorder)
+    .roundRect(428, 18, 96, 32, 16).fill(DS_COLORS.surfaceLowest).stroke({ width: 2, color: DS_COLORS.tileBorder });
   const coinVector = new Graphics()
-    .circle(443, 38, 6.5).fill(0xfbbf24).stroke({ width: 1.5, color: 0xb45309 })
-    .circle(441.5, 36.5, 2).fill(0xfef08a);
-  const coinsText = new Text({ text: '1000', style: new TextStyle({ ...pillTextStyle, fill: '#b45309', fontSize: 13 }) });
+    .circle(445, 34, 7.5).fill(DS_COLORS.goldCoin).stroke({ width: 1.5, color: DS_COLORS.goldCoinDeep })
+    .circle(443.5, 32, 2.2).fill(0xfef08a);
+  const coinsText = new Text({ text: '1000', style: new TextStyle({ ...pillTextStyle, fill: '#1e293b', fontSize: 13 }) });
   coinsText.anchor.set(0.5);
-  coinsText.position.set(481, 38);
+  coinsText.position.set(486, 34);
   hud.addChild(heartsPill, heartVector, heartsText, coinsPill, coinVector, coinsText);
 
-  // Sand Board Frame (380 x 280) + Cached Offscreen Sand Canvas
-  const boardX = (LOGICAL_W - 380) / 2;
-  const boardY = 96;
-  const boardW = 380;
-  const boardH = 280;
-  const pad = 12;
+  // Sand Board Frame (348 x 264) + Cached Offscreen Sand Canvas (Stitch sand-frame & conveyor-rim)
+  const boardW = 348;
+  const boardH = 264;
+  const boardX = (LOGICAL_W - boardW) / 2;
+  const boardY = 78;
+  const pad = 10;
   const innerW = boardW - pad * 2;
   const innerH = boardH - pad * 2;
 
   const boardFrame = new Graphics();
   boardFrame
-    .roundRect(boardX, boardY, boardW, boardH, 22)
-    .fill(0xc7b293)
-    .stroke({ width: 14, color: 0xd4c3a8 });
+    .roundRect(boardX, boardY, boardW, boardH, 20)
+    .fill(DS_COLORS.sandFrame)
+    .stroke({ width: 4, color: DS_COLORS.conveyorRim });
   boardFrame
-    .roundRect(boardX + 7, boardY + 7, boardW - 14, boardH - 14, 16)
-    .stroke({ width: 2.5, color: 0xf3ead8 });
+    .roundRect(boardX + 6, boardY + 6, boardW - 12, boardH - 12, 14)
+    .stroke({ width: 2, color: DS_COLORS.tileBorder });
 
   const sandCanvas = document.createElement('canvas');
   sandCanvas.width = innerW;
@@ -216,34 +251,59 @@ async function boot() {
   sandSprite.mask = sandMask;
 
   const levelBadge = new Container();
-  const levelBg = new Graphics().roundRect(-64, -16, 128, 32, 12).fill(0xffffff).stroke({ width: 2.5, color: 0x8b9bb4 });
-  const levelText = new Text({ text: 'Level 1', style: pillTextStyle });
+  const levelText = new Text({
+    text: 'Level 1',
+    style: new TextStyle({
+      fontFamily: DS_FONTS.display,
+      fontSize: 25,
+      fontWeight: '400',
+      fill: DS_COLORS.onSurface,
+      stroke: { color: 0xffffff, width: 2.5 },
+    }),
+  });
   levelText.anchor.set(0.5);
-  levelBadge.addChild(levelBg, levelText);
-  levelBadge.position.set(LOGICAL_W / 2, boardY);
+  levelBadge.addChild(levelText);
+  levelBadge.position.set(LOGICAL_W / 2, 34);
 
-  // Railway Track (full-bleed 540px wide) + Tunnel Mask
+  // Continuous 3D Conveyor Belt (full-bleed 540px wide) + Belt Mask
   const railway = new RailwayTrackView(LOGICAL_W);
-  railway.position.set(0, 386);
+  railway.position.set(0, 354);
 
-  const trackMask = new Graphics().rect(24, 360, LOGICAL_W - 48, 120).fill(0xffffff);
+  const trackMask = new Graphics().rect(28, 336, LOGICAL_W - 56, 120).fill(0xffffff);
   const trackCartsLayer = new Container();
-  trackCartsLayer.position.set(0, 394);
+  trackCartsLayer.position.set(0, 366);
   trackCartsLayer.mask = trackMask;
 
-  // Interactive Slot Counter & Booster Pill ("0/5  +1 (75●)") with 2-tap confirm
+  // Stitch Slot Counter ("0/5") + Green "+" Button
   const SLOT_BOOST_COST = 75;
   const slotCounterPill = new Container();
   slotCounterPill.eventMode = 'static';
   slotCounterPill.cursor = 'pointer';
-  const slotPillBg = new Graphics().roundRect(-72, -15, 144, 30, 15).fill(0x1e293b).stroke({ width: 2, color: 0x8b9bb4 });
+  const slotOuterBg = new Graphics()
+    .roundRect(-62, -20, 124, 40, 14)
+    .fill(DS_COLORS.surfaceLowest)
+    .stroke({ width: 2, color: DS_COLORS.conveyorRim });
+  const slotPillBg = new Graphics()
+    .roundRect(-54, -14, 72, 28, 8)
+    .fill(DS_COLORS.secondary);
   const slotPillText = new Text({
-    text: `0/5  +1 (${SLOT_BOOST_COST}●)`,
-    style: new TextStyle({ fontFamily: '"Source Code Pro", monospace', fontSize: 12.5, fontWeight: '800', fill: '#f8fafc' }),
+    text: '0/5',
+    style: new TextStyle({ fontFamily: DS_FONTS.mono, fontSize: 16, fontWeight: '700', fill: 0xffffff }),
   });
   slotPillText.anchor.set(0.5);
-  slotCounterPill.addChild(slotPillBg, slotPillText);
-  slotCounterPill.position.set(LOGICAL_W / 2, 474);
+  slotPillText.position.set(-18, 0);
+
+  const slotAddBevel = new Graphics().roundRect(24, -13, 30, 28, 8).fill(DS_COLORS.actionGreenDeep);
+  const slotAddFace = new Graphics().roundRect(24, -15, 30, 28, 8).fill(DS_COLORS.actionGreen);
+  const slotAddText = new Text({
+    text: '+',
+    style: new TextStyle({ fontFamily: DS_FONTS.display, fontSize: 22, fontWeight: '400', fill: 0xffffff }),
+  });
+  slotAddText.anchor.set(0.5);
+  slotAddText.position.set(39, -1);
+
+  slotCounterPill.addChild(slotOuterBg, slotPillBg, slotPillText, slotAddBevel, slotAddFace, slotAddText);
+  slotCounterPill.position.set(LOGICAL_W / 2, 444);
 
   // Floating non-blocking status toast (e.g. "Need 25 more coins!")
   const toastPill = new Container();
@@ -265,12 +325,9 @@ async function boot() {
   }
 
   function updateSlotPillLabel() {
+    slotPillText.text = `${sim.belt.length}/${sim.beltCapacity}`;
     if (slotConfirmTimer > 0) {
-      slotPillText.text = `Tap +1 (-${SLOT_BOOST_COST}●)?`;
-    } else if (sim.beltCapacity >= 8) {
-      slotPillText.text = `${sim.belt.length}/${sim.beltCapacity} MAX`;
-    } else {
-      slotPillText.text = `${sim.belt.length}/${sim.beltCapacity}  +1 (${SLOT_BOOST_COST}●)`;
+      showToast(`Tap + again for +1 slot (-${SLOT_BOOST_COST} coins)`);
     }
   }
 
@@ -278,7 +335,7 @@ async function boot() {
     if (sim.state !== 'playing' || activeFlowScreen || activeModal) return;
     if (sim.beltCapacity >= 8) {
       slotShakeTime = 0.25;
-      showToast('Max 8 railway slots reached!');
+      showToast('Max 8 conveyor slots reached!');
       return;
     }
     if (saveData.coins < SLOT_BOOST_COST) {
@@ -300,6 +357,7 @@ async function boot() {
     sfx.playClear();
     syncHud();
     updateSlotPillLabel();
+    showToast('+1 conveyor slot added!');
   });
 
   upperArena.addChild(
@@ -315,49 +373,105 @@ async function boot() {
     toastPill,
   );
 
-  // Lower Staging Floor: 4 lanes x 2 rows
+  // Lower Bucket Tray: 5 column lanes matching Stitch Gameplay design
   const stagingGrid = new Container();
-  stagingGrid.position.set(76, 520);
+  stagingGrid.position.set(52, 494);
   lowerFloor.addChild(stagingGrid);
 
-  function renderStagingFloor() {
+  const trayBucketViews = [];
+  let prevEligibleIds = new Set();
+
+  function renderStagingFloor(animateFlips = false) {
     const old = stagingGrid.removeChildren();
     for (const c of old) c.destroy({ children: true });
+    trayBucketViews.length = 0;
 
-    const colW = 104;
-    const rowH = 132;
-    const maxVisible = Math.min(sim.tray.length, 8);
-    for (let i = 0; i < maxVisible; i++) {
-      const col = i % 4;
-      const row = Math.floor(i / 4);
-      const b = sim.tray[i];
-      const trolley = new HollowFloorTrolleyView(b.colorId);
-      trolley.position.set(col * colW, row * rowH);
-      trolley.on('pointerdown', () => {
-        if (trolley._departing) return;
-        if (sim.belt.length + departingTrolleys.length >= sim.beltCapacity) return;
-        dismissOnboarding();
-        trolley._departing = true;
-        trolley.eventMode = 'none';
-        sfx.playTap();
+    const cols = sim.trayCols || 5;
+    const colW = 78;
+    const colGap = 10;
+    const maxRows = 4;
+    const rowH = 74;
 
-        const globalPos = trolley.getGlobalPosition();
-        const localPos = effects.toLocal(globalPos);
-        stagingGrid.removeChild(trolley);
-        trolley.pivot.set(44, 52);
-        trolley.position.set(localPos.x + 44, localPos.y + 52);
-        effects.addChild(trolley);
+    // Draw 5 column lane cards
+    for (let c = 0; c < cols; c++) {
+      const colBuckets = sim.tray.filter((b) => b.col === c && b.row < maxRows);
+      const laneRows = Math.max(1, Math.min(maxRows, colBuckets.length));
+      const laneH = laneRows * rowH + 14;
+      const lane = new Graphics()
+        .roundRect(c * (colW + colGap), 0, colW, laneH, 10)
+        .fill({ color: DS_COLORS.tileCell, alpha: 0.94 })
+        .stroke({ width: 2, color: DS_COLORS.surfaceLowest });
+      stagingGrid.addChild(lane);
 
-        departingTrolleys.push({
-          view: trolley,
-          bucketId: b.id,
-          phase: 'anticipation',
-          anticipationTime: 0,
-          straightDist: 0,
-        });
-      });
-      stagingGrid.addChild(trolley);
+      if (colBuckets.length === 0) {
+        const emptySlot = new Graphics()
+          .roundRect(c * (colW + colGap) + 8, 8, colW - 16, rowH - 12, 8)
+          .fill({ color: DS_COLORS.lowerTable, alpha: 0.55 })
+          .stroke({ width: 1.5, color: DS_COLORS.tileBorder });
+        stagingGrid.addChild(emptySlot);
+      }
     }
+
+    const nextEligibleIds = new Set();
+    for (let i = 0; i < sim.tray.length; i++) {
+      const b = sim.tray[i];
+      if (b.row >= maxRows) continue;
+
+      const isEligible = sim.isBucketEligible(i);
+      if (isEligible) nextEligibleIds.add(b.id);
+
+      const justBecameEligible = animateFlips && isEligible && !prevEligibleIds.has(b.id);
+      const initialOrientation = justBecameEligible ? 'inverted' : (b.orientation || (isEligible ? 'upright' : 'inverted'));
+
+      const bucketView = new HollowFloorTrolleyView(b.colorId, initialOrientation);
+      bucketView.position.set(b.col * (colW + colGap) + 3, 6 + b.row * rowH);
+
+      if (justBecameEligible) {
+        bucketView.setOrientation('upright', true);
+      }
+
+      if (isEligible) {
+        bucketView.eventMode = 'static';
+        bucketView.cursor = 'pointer';
+        bucketView.on('pointerdown', () => {
+          if (bucketView._departing) return;
+          if (sim.state !== 'playing' || activeModal || activeFlowScreen) return;
+          const currentIdx = sim.tray.findIndex((item) => item.id === b.id);
+          if (!sim.isBucketEligible(currentIdx)) return;
+          if (sim.belt.length + departingTrolleys.length >= sim.beltCapacity) return;
+
+          dismissOnboarding();
+          bucketView._departing = true;
+          bucketView.eventMode = 'none';
+          sfx.playTap();
+
+          const globalPos = bucketView.getGlobalPosition();
+          const localPos = effects.toLocal(globalPos);
+          stagingGrid.removeChild(bucketView);
+          bucketView.pivot.set(36, 36);
+          bucketView.position.set(localPos.x + 36, localPos.y + 36);
+          effects.addChild(bucketView);
+
+          departingTrolleys.push({
+            view: bucketView,
+            bucketId: b.id,
+            phase: 'anticipation',
+            anticipationTime: 0,
+            startX: localPos.x + 36,
+            startY: localPos.y + 36,
+            flyProgress: 0,
+          });
+        });
+      } else {
+        bucketView.eventMode = 'none';
+        bucketView.cursor = 'default';
+      }
+
+      trayBucketViews.push(bucketView);
+      stagingGrid.addChild(bucketView);
+    }
+
+    prevEligibleIds = nextEligibleIds;
   }
 
   function syncHud() {
@@ -534,8 +648,15 @@ async function boot() {
     title.position.set(16, 10);
 
     const tips = new Text({
-      text: '• Tap a trolley below to send it onto the railway.\n• Trolleys vacuum matching sand. Full track loses!\n• Tap +1 (75●) to buy an extra slot when tight.',
-      style: new TextStyle({ fontFamily: 'system-ui, sans-serif', fontSize: 12, fontWeight: '600', fill: 0x334155, lineHeight: 18 }),
+      text: '• Tap an upright open bucket below to send it onto the belt.\n• Closed buckets flip open once the one above leaves.\n• Tap + on the belt counter (75 coins) for an extra slot.',
+      style: new TextStyle({
+        fontFamily: DS_FONTS.body,
+        fontSize: 11,
+        fill: 0x334155,
+        lineHeight: 17,
+        wordWrap: true,
+        wordWrapWidth: 342,
+      }),
     });
     tips.position.set(16, 36);
 
@@ -632,7 +753,8 @@ async function boot() {
       view.destroy({ children: true });
     }
     cartViews.clear();
-    renderStagingFloor();
+    prevEligibleIds = new Set();
+    renderStagingFloor(false);
     renderSand();
   }
 
@@ -749,15 +871,15 @@ async function boot() {
   }
 
   hud.addChild(
-    makeCircleBtn(24, 18, 'settings', () => openSettingsModal()),
-    makeCircleBtn(74, 18, 'replay', () => {
+    makeCircleBtn(16, 16, 'settings', () => openSettingsModal()),
+    makeCircleBtn(58, 16, 'replay', () => {
       if (sim.state === 'playing' && (sim.drainedTotal > 0 || sim.belt.length > 0 || departingTrolleys.length > 0)) {
         openRestartConfirmation();
       } else {
         tryStartLevel(currentLevelIndex, true);
       }
     }),
-    makeCircleBtn(124, 18, 'home', () => openProgressionMap())
+    makeCircleBtn(100, 16, 'home', () => openProgressionMap())
   );
 
   if (typeof window !== 'undefined') {
@@ -772,16 +894,13 @@ async function boot() {
     });
   }
 
-  // Show LoadingScreen on boot before loading the level so gameplay never flashes underneath
-  const loadingScreen = new LoadingScreen('v2.4.0');
-  await showFlowScreen(loadingScreen, false);
-
+  // Load initial level first, then show LoadingScreen on top until assets & min duration complete
   syncHud();
   loadLevel(currentLevelIndex);
+  const loadingScreen = new LoadingScreen('v2.4.0');
+  await showFlowScreen(loadingScreen, false);
   const preloadUrls = [
-    '/images/loading_trolley_bg.jpg',
-    '/images/victory_trolley_bg.jpg',
-    '/images/failed_trolley_bg.jpg',
+    '/images/loading_sand_loop_bg.png',
   ];
   let loadedAssets = 0;
   let assetsReady = false;
@@ -798,33 +917,24 @@ async function boot() {
     assetsReady = true;
   });
 
+  let loadElapsed = 0;
   const loadTicker = (ticker) => {
     const dt = Math.min(ticker.deltaMS / 1000, 0.05);
-    const targetProgress = assetsReady ? 1 : 0.15 + 0.75 * (loadedAssets / preloadUrls.length);
+    loadElapsed += dt;
+    const minDurationReady = loadElapsed >= 0.75;
+    const targetProgress = assetsReady && minDurationReady ? 1 : Math.min(0.9, 0.15 + 0.75 * (loadElapsed / 0.75));
     visualProgress += (targetProgress - visualProgress) * Math.min(1, dt * 8);
-    if (assetsReady && visualProgress > 0.985) {
+    if (assetsReady && minDurationReady && visualProgress > 0.985) {
       visualProgress = 1;
     }
     loadingScreen.setProgress(visualProgress);
-    if (assetsReady && visualProgress >= 1) {
+    if (assetsReady && minDurationReady && visualProgress >= 1) {
       app.ticker.remove(loadTicker);
       clearFlowScreen();
       showOnboardingIfFirstRun();
     }
   };
   app.ticker.add(loadTicker);
-
-  function fitStage() {
-    const sw = app.screen.width;
-    const sh = app.screen.height;
-    screenBg.clear().rect(0, 0, sw, sh).fill(screenBgGrad);
-    const scale = Math.min(sw / LOGICAL_W, sh / LOGICAL_H);
-    root.scale.set(scale);
-    root.position.set((sw - LOGICAL_W * scale) / 2, (sh - LOGICAL_H * scale) / 2);
-  }
-  app.renderer.on('resize', fitStage);
-  window.addEventListener('resize', () => requestAnimationFrame(fitStage));
-  fitStage();
 
   app.ticker.add((ticker) => {
     const dt = Math.min(ticker.deltaMS / 1000, 0.05);
@@ -876,7 +986,12 @@ async function boot() {
       activeModal.update(dt);
     }
 
+    for (const tv of trayBucketViews) {
+      if (typeof tv.update === 'function') tv.update(dt);
+    }
+
     if (sim.state === 'playing' && !activeModal && !activeFlowScreen) {
+      railway.updateBelt(dt, 0.28);
       const events = sim.step(dt, 2);
       if (events.length > 0 || sim.drainedTotal > 0) {
         sandDirty = true;
@@ -943,9 +1058,8 @@ async function boot() {
         view.alpha += (1 - view.alpha) * Math.min(1, dt * 12);
         const bounce = view._entryTime < 0.35 ? Math.sin((view._entryTime / 0.35) * Math.PI) * 5 : 0;
         view.y = -bounce;
-        view.x = -60 + b.pos * (LOGICAL_W + 40);
-        view.setFill(b.filled / b.capacity);
-        view.updateStride(dt, 162);
+        view.x = -56 + b.pos * (LOGICAL_W + 32);
+        view.updateFill(b.filled / b.capacity);
       }
 
       updateSlotPillLabel();
@@ -1047,32 +1161,30 @@ async function boot() {
 
     for (let i = departingTrolleys.length - 1; i >= 0; i--) {
       const d = departingTrolleys[i];
-      const speed = 520;
       if (d.phase === 'anticipation') {
         d.anticipationTime += dt;
         const p = Math.min(1, d.anticipationTime / 0.06);
         d.view.scale.set(1 + 0.08 * Math.sin(p * Math.PI), 1 - 0.1 * Math.sin(p * Math.PI));
         if (p >= 1) {
           d.view.scale.set(1);
-          d.phase = 'straight';
-        }
-      } else if (d.phase === 'straight') {
-        const step = speed * dt;
-        d.view.y -= step;
-        d.straightDist += step;
-        if (d.straightDist >= 55) {
-          d.phase = 'left';
+          d.phase = 'fly';
         }
       } else {
-        d.view.x -= speed * 1.25 * dt;
-        d.view.rotation += (-Math.PI / 2 - d.view.rotation) * Math.min(1, dt * 14);
-        if (d.view.x < -110) {
+        d.flyProgress = Math.min(1, d.flyProgress + dt * 5.2);
+        const t = d.flyProgress;
+        const ease = 1 - Math.pow(1 - t, 3);
+        const targetX = 56;
+        const targetY = 392;
+        d.view.x = d.startX + (targetX - d.startX) * ease;
+        d.view.y = d.startY + (targetY - d.startY) * ease - Math.sin(t * Math.PI) * 34;
+        d.view.scale.set(1 - 0.15 * ease);
+        if (t >= 1) {
           effects.removeChild(d.view);
           d.view.destroy({ children: true });
           departingTrolleys.splice(i, 1);
           const idx = sim.tray.findIndex((item) => item.id === d.bucketId);
           if (idx !== -1 && sim.sendBucketToBelt(idx)) {
-            renderStagingFloor();
+            renderStagingFloor(true);
           }
         }
       }

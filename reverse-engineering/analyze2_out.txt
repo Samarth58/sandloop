@@ -1,0 +1,176 @@
+﻿chunks len dist [(1024, 1740)]
+chunks values [(0, 58787), (1, 36883), (2, 34262), (3, 33203), (4, 22618), (5, 13603), (6, 5279), (7, 165)]
+1 chunks len 1024 ones 416 grid {'x': 5, 'y': 4} chunkGrid {'x': 32, 'y': 32} chunkSize 4 sandSum 1024
+9 chunks len 1024 ones 1710 grid {'x': 5, 'y': 5} chunkGrid {'x': 32, 'y': 32} chunkSize 4 sandSum 1024
+501 chunks len 1024 ones 2420 grid {'x': 5, 'y': 5} chunkGrid {'x': 32, 'y': 32} chunkSize 4 sandSum 1024
+
+difficulty firsts:
+{0: (1, 'SL_0001'), 1: (17, 'SL_0017_v1'), 2: (30, 'SL_0025_tag')}
+1 {0: 76, 1: 16, 2: 8}
+101 {0: 70, 1: 20, 2: 10}
+201 {0: 70, 1: 20, 2: 10}
+301 {0: 69, 1: 21, 2: 10}
+401 {0: 70, 1: 20, 2: 10}
+501 {0: 69, 1: 21, 2: 10}
+601 {0: 70, 1: 20, 2: 10}
+701 {0: 70, 1: 20, 2: 10}
+801 {0: 70, 1: 20, 2: 10}
+901 {0: 71, 1: 19, 2: 10}
+1001 {0: 69, 1: 21, 2: 10}
+1101 {0: 70, 1: 20, 2: 10}
+1201 {0: 71, 1: 19, 2: 10}
+1301 {0: 70, 1: 20, 2: 10}
+1401 {0: 70, 1: 20, 2: 10}
+1501 {0: 68, 1: 21, 2: 11}
+1601 {0: 69, 1: 21, 2: 10}
+1701 {0: 28, 1: 8, 2: 4}
+
+cell type vs mechanic presence (levels containing type)
+0 824 [1, 2, 3, 4, 5]
+1 1740 [1, 2, 3, 4, 5]
+2 1444 [2, 3, 4, 5, 6]
+30 645 [10, 12, 14, 17, 18]
+40 480 [15, 17, 25, 27, 30]
+50 183 [21, 22, 23, 24, 25]
+60 182 [21, 22, 23, 24, 25]
+70 149 [31, 32, 33, 36, 37]
+80 143 [31, 32, 33, 36, 37]
+110 423 [61, 62, 63, 64, 79]
+120 124 [121, 122, 123, 125, 130]
+130 115 [121, 122, 123, 125, 130]
+220 2 [142, 1542]
+250 46 [101, 102, 103, 104, 108]
+
+tutorialText distinct: [('', 1705), ('tut_treadmill', 2), ('tut_painting_lock', 2), ('tut_locked_chain', 2), ('tut_pufferfish', 2), ('tut_seashell', 2), ('tut_dualbucket', 2), ('tut_brick_wall', 2), ('tut_boxblocker', 2), ('tut_laser', 2), ('tut_windmill', 2), ('tut_pillar', 2), ('tut_jellybucket', 2), ('tut_firstplay', 1), ('tut_hidden', 1), ('tut_stack', 1), ('tut_ice', 1), ('tut_pin', 1), ('tut_key', 1), ('tut_sticky', 1), ('tut_color_switch', 1), ('tut_basket', 1), ('tut_cloth', 1), ('tut_elevator', 1)]
+
+tutorialType dist: [(0, 1713), (20, 26), (10, 1)]
+
+tutorialText firsts:
+tut_firstplay (1, 'SL_0001', 10)
+tut_hidden (5, 'SL_0005', 20)
+tut_stack (10, 'SL_0011', 20)
+tut_ice (15, 'SL_0021', 20)
+tut_pin (21, 'SL_0031', 20)
+tut_key (31, 'SL_0041', 20)
+tut_sticky (41, 'SL_0051', 20)
+tut_color_switch (51, 'SL_0071', 20)
+tut_basket (61, 'SL_0091', 20)
+tut_cloth (71, 'SL_0141', 20)
+tut_treadmill (81, 'SL_0311', 20)
+tut_elevator (91, 'SL_0411', 20)
+tut_painting_lock (101, 'SL_1501', 20)
+tut_locked_chain (121, 'SL_0511', 20)
+tut_pufferfish (141, 'SL_1521', 20)
+tut_seashell (161, 'SL_1541', 20)
+tut_dualbucket (181, 'SL_1561', 0)
+tut_brick_wall (201, 'SL_1581', 0)
+tut_boxblocker (221, 'SL_1601', 0)
+tut_laser (241, 'SL_1621', 20)
+tut_windmill (301, 'SL_1641', 20)
+tut_pillar (351, 'SL_1661', 0)
+tut_jellybucket (401, 'SL_1681', 20)
+
+sand-per-bucket per color (first levels):
+1 sand [608, 416] bucketsPerVal [3, 3] ratio [202.7, 138.7]
+2 sand [807, 111, 106] bucketsPerVal [6, 2, 2] ratio [134.5, 55.5, 53.0]
+3 sand [356, 446, 222] bucketsPerVal [3, 3, 3] ratio [118.7, 148.7, 74.0]
+4 sand [686, 114, 32, 192] bucketsPerVal [6, 1, 1, 2] ratio [114.3, 114.0, 32.0, 96.0]
+5 sand [725, 100, 93, 106] bucketsPerVal [10, 1, 2, 1] ratio [72.5, 100.0, 46.5, 106.0]
+6 sand [626, 130, 244, 24] bucketsPerVal [7, 2, 1, 1] ratio [89.4, 65.0, 244.0, 24.0]
+7 sand [445, 67, 157, 355] bucketsPerVal [7, 1, 2, 3] ratio [63.6, 67.0, 78.5, 118.3]
+8 sand [631, 167, 195, 31] bucketsPerVal [8, 2, 3, 1] ratio [78.9, 83.5, 65.0, 31.0]
+9 sand [290, 266, 115, 198, 155] bucketsPerVal [6, 6, 4, 4, 3] ratio [48.3, 44.3, 28.8, 49.5, 51.7]
+10 sand [521, 188, 253, 62] bucketsPerVal [2, 1, 3, 3] ratio [260.5, 188.0, 84.3, 20.7]
+
+level keys: ['m_GameObject', 'm_Enabled', 'm_Script', 'm_Name', 'guid', 'funnelName', 'levelDifficulty', 'tutorialType', 'tutorialText', 'suctionRowCount', 'checkRowCount', 'isActiveLogicDifficulty', 'active_Difficult_Logic_Ver_2_Only_Stack', 'isCreativeLevel', 'minLoseStreakToActive', 'commonData', 'obstacleDatas', 'clothData', 'treadMillData', 'elevatorData', 'pictureLockData', 'pufferfishData', 'sandShellData', 'shellBucketLockData', 'brickWallData', 'multiBucketData', 'boxBlockerData', 'beltBucketData', 'laserData', 'windmillData', 'pillarData', 'jellyBucketData', 'coralData', 'lidBucketData', 'chunkGrid', 'straightMoveStep', 'diagonallyMoveStep', 'chunks', 'chunkSize', 'gridSize', 'cellData', 'colors']
+Assets/Levels/Catalogs/Control-20261028.asset 1640 Control-20261028
+Assets/Levels/Catalogs/Control-20261110.asset 1700 Control-20261110
+Assets/Levels/Catalogs/Control-20261117.asset 1740 Control-20261117
+Assets/Levels/Catalogs/Loop-20260623.asset 1152 Loop-20260623
+Assets/Levels/Catalogs/v3-500-Funnel-20260824.asset 1620 v3-500-Funnel-20260824
+Assets/_PROJECT/Data/Control-20260623.asset 1560 Control-20260623
+Assets/_PROJECT/Data/Control-20260724.asset 1560 Control-20260724
+Assets/_PROJECT/Data/Control-20260812.asset 1600 Control-20260812
+Assets/_PROJECT/Data/Control-20260818.asset 1620 Control-20260818
+Assets/_PROJECT/Data/Control-20260828.asset 1620 Control-20260828
+Assets/_PROJECT/Data/LevelDataSO - V1.asset 1500 20260227_-_v.1.2.2_-_Base_Funnel
+Assets/_PROJECT/Data/LevelDataSO - V2 - 20260411.asset 1500 20260413_-_v.1.3.1_-_Base_Funnel
+Assets/_PROJECT/Data/LevelDataSO - V3 - 20260423.asset 1500 20260423_-_v1.3.1_-_Base_Funnel
+overlap Control-20261028.asset Control-20261110.asset 1520
+overlap Control-20261028.asset Control-20261117.asset 1484
+overlap Control-20261028.asset Loop-20260623.asset 1031
+overlap Control-20261028.asset v3-500-Funnel-20260824.asset 1509
+overlap Control-20261028.asset Control-20260623.asset 1322
+overlap Control-20261028.asset Control-20260724.asset 1322
+overlap Control-20261028.asset Control-20260812.asset 1362
+overlap Control-20261028.asset Control-20260818.asset 1382
+overlap Control-20261028.asset Control-20260828.asset 1390
+overlap Control-20261028.asset LevelDataSO - V1.asset 1259
+overlap Control-20261028.asset LevelDataSO - V2 - 20260411.asset 1262
+overlap Control-20261028.asset LevelDataSO - V3 - 20260423.asset 1262
+overlap Control-20261110.asset Control-20261117.asset 1505
+overlap Control-20261110.asset Loop-20260623.asset 1014
+overlap Control-20261110.asset v3-500-Funnel-20260824.asset 1491
+overlap Control-20261110.asset Control-20260623.asset 1305
+overlap Control-20261110.asset Control-20260724.asset 1305
+overlap Control-20261110.asset Control-20260812.asset 1345
+overlap Control-20261110.asset Control-20260818.asset 1365
+overlap Control-20261110.asset Control-20260828.asset 1372
+overlap Control-20261110.asset LevelDataSO - V1.asset 1242
+overlap Control-20261110.asset LevelDataSO - V2 - 20260411.asset 1245
+overlap Control-20261110.asset LevelDataSO - V3 - 20260423.asset 1245
+overlap Control-20261117.asset Loop-20260623.asset 978
+overlap Control-20261117.asset v3-500-Funnel-20260824.asset 1455
+overlap Control-20261117.asset Control-20260623.asset 1269
+overlap Control-20261117.asset Control-20260724.asset 1269
+overlap Control-20261117.asset Control-20260812.asset 1309
+overlap Control-20261117.asset Control-20260818.asset 1329
+overlap Control-20261117.asset Control-20260828.asset 1336
+overlap Control-20261117.asset LevelDataSO - V1.asset 1206
+overlap Control-20261117.asset LevelDataSO - V2 - 20260411.asset 1209
+overlap Control-20261117.asset LevelDataSO - V3 - 20260423.asset 1209
+overlap Loop-20260623.asset v3-500-Funnel-20260824.asset 1032
+overlap Loop-20260623.asset Control-20260623.asset 1151
+overlap Loop-20260623.asset Control-20260724.asset 1151
+overlap Loop-20260623.asset Control-20260812.asset 1151
+overlap Loop-20260623.asset Control-20260818.asset 1151
+overlap Loop-20260623.asset Control-20260828.asset 1130
+overlap Loop-20260623.asset LevelDataSO - V1.asset 1144
+overlap Loop-20260623.asset LevelDataSO - V2 - 20260411.asset 1151
+overlap Loop-20260623.asset LevelDataSO - V3 - 20260423.asset 1151
+overlap v3-500-Funnel-20260824.asset Control-20260623.asset 1324
+overlap v3-500-Funnel-20260824.asset Control-20260724.asset 1324
+overlap v3-500-Funnel-20260824.asset Control-20260812.asset 1364
+overlap v3-500-Funnel-20260824.asset Control-20260818.asset 1384
+overlap v3-500-Funnel-20260824.asset Control-20260828.asset 1392
+overlap v3-500-Funnel-20260824.asset LevelDataSO - V1.asset 1261
+overlap v3-500-Funnel-20260824.asset LevelDataSO - V2 - 20260411.asset 1264
+overlap v3-500-Funnel-20260824.asset LevelDataSO - V3 - 20260423.asset 1264
+overlap Control-20260623.asset Control-20260724.asset 1560
+overlap Control-20260623.asset Control-20260812.asset 1558
+overlap Control-20260623.asset Control-20260818.asset 1558
+overlap Control-20260623.asset Control-20260828.asset 1532
+overlap Control-20260623.asset LevelDataSO - V1.asset 1487
+overlap Control-20260623.asset LevelDataSO - V2 - 20260411.asset 1498
+overlap Control-20260623.asset LevelDataSO - V3 - 20260423.asset 1498
+overlap Control-20260724.asset Control-20260812.asset 1558
+overlap Control-20260724.asset Control-20260818.asset 1558
+overlap Control-20260724.asset Control-20260828.asset 1532
+overlap Control-20260724.asset LevelDataSO - V1.asset 1487
+overlap Control-20260724.asset LevelDataSO - V2 - 20260411.asset 1498
+overlap Control-20260724.asset LevelDataSO - V3 - 20260423.asset 1498
+overlap Control-20260812.asset Control-20260818.asset 1600
+overlap Control-20260812.asset Control-20260828.asset 1574
+overlap Control-20260812.asset LevelDataSO - V1.asset 1487
+overlap Control-20260812.asset LevelDataSO - V2 - 20260411.asset 1498
+overlap Control-20260812.asset LevelDataSO - V3 - 20260423.asset 1498
+overlap Control-20260818.asset Control-20260828.asset 1594
+overlap Control-20260818.asset LevelDataSO - V1.asset 1487
+overlap Control-20260818.asset LevelDataSO - V2 - 20260411.asset 1498
+overlap Control-20260818.asset LevelDataSO - V3 - 20260423.asset 1498
+overlap Control-20260828.asset LevelDataSO - V1.asset 1468
+overlap Control-20260828.asset LevelDataSO - V2 - 20260411.asset 1472
+overlap Control-20260828.asset LevelDataSO - V3 - 20260423.asset 1472
+overlap LevelDataSO - V1.asset LevelDataSO - V2 - 20260411.asset 1489
+overlap LevelDataSO - V1.asset LevelDataSO - V3 - 20260423.asset 1487
+overlap LevelDataSO - V2 - 20260411.asset LevelDataSO - V3 - 20260423.asset 1498

@@ -1,0 +1,8 @@
+Wave.png
+size:1024,1024
+filter:Linear,Linear
+pma:true
+1N
+bounds:2,28,878,424
+2
+bounds:2,454,878,426

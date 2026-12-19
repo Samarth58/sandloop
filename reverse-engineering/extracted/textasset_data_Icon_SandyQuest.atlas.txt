@@ -1,0 +1,89 @@
+Icon_SandyQuest.png
+size:1024,1024
+filter:Linear,Linear
+pma:true
+Folder 3 Copy
+bounds:2,851,311,171
+Folder 3 Copy 3
+bounds:315,888,134,209
+rotate:90
+Folder 3 Copy 4
+bounds:451,804,84,82
+Hue/Saturation/Luminosity 1 Copy 10
+bounds:2,129,100,157
+Hue/Saturation/Luminosity 1 Copy 11
+bounds:438,731,71,71
+Hue/Saturation/Luminosity 1 Copy 12
+bounds:620,825,73,73
+Hue/Saturation/Luminosity 1 Copy 13
+bounds:526,900,122,197
+rotate:90
+Hue/Saturation/Luminosity 1 Copy 14
+bounds:2,690,299,159
+Hue/Saturation/Luminosity 1 Copy 15
+bounds:537,817,81,81
+Hue/Saturation/Luminosity 1 Copy 18
+bounds:537,817,81,81
+Hue/Saturation/Luminosity 1 Copy 16
+bounds:340,65,68,68
+Hue/Saturation/Luminosity 1 Copy 17
+bounds:725,912,110,167
+rotate:90
+Hue/Saturation/Luminosity 1 Copy 8
+bounds:340,135,71,71
+Hue/Saturation/Luminosity 1 Copy 9
+bounds:695,839,59,58
+rotate:90
+Layer 10 Copy
+bounds:382,378,71,108
+Layer 10 Copy 4
+bounds:293,341,87,133
+Layer 10 Copy 5
+bounds:361,488,81,118
+Layer 10 Copy 6
+bounds:194,323,97,143
+Layer 19 Copy 2
+bounds:2,591,226,97
+Layer 6 Copy
+bounds:230,597,109,91
+Layer 6 Copy 4
+bounds:226,42,134,112
+rotate:90
+Layer 6 Copy 5
+bounds:258,476,119,101
+rotate:90
+Layer 6 Copy 6
+bounds:894,878,144,122
+rotate:90
+Layer 7 Copy
+bounds:163,468,121,93
+rotate:90
+Layer 7 Copy 4
+bounds:104,147,149,114
+rotate:90
+Layer 7 Copy 5
+bounds:305,208,131,103
+rotate:90
+Layer 7 Copy 6
+bounds:2,465,159,124
+Layer 8 Copy
+bounds:315,813,134,73
+Layer 8 Copy 4
+bounds:103,298,165,89
+rotate:90
+Layer 8 Copy 5
+bounds:220,178,143,83
+rotate:90
+Layer 8 Copy 6
+bounds:2,288,175,99
+rotate:90
+Layer 9 Copy
+bounds:341,608,115,91
+Layer 9 Copy 4
+bounds:303,701,133,110
+Layer 9 Copy 5
+bounds:2,4,123,100
+rotate:90
+Layer 9 Copy 6
+bounds:104,2,143,120
+rotate:90

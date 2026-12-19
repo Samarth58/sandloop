@@ -1,0 +1,39 @@
+Mascot_SandyPass.png
+size:1024,1024
+filter:Linear,Linear
+pma:true
+Layer 12 Copy
+bounds:770,355,102,151
+Layer 14 Copy
+bounds:2,122,287,140
+Layer 3
+bounds:312,273,131,202
+Layer 4
+bounds:970,868,153,51
+rotate:90
+Layer 6 Copy
+bounds:2,477,535,544
+Layer 7
+bounds:770,508,234,127
+rotate:90
+Layer 8
+bounds:445,296,179,71
+rotate:90
+bong1
+bounds:899,542,102,200
+bong2
+bounds:2,264,308,211
+bonglon
+bounds:539,372,649,229
+rotate:90
+momthui
+bounds:717,298,72,33
+rotate:90
+nuocmatcasau
+bounds:2,26,260,94
+tay1
+bounds:518,271,99,197
+rotate:90
+tay2
+bounds:770,744,277,198
+rotate:90

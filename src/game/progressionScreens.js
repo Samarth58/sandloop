@@ -2,7 +2,7 @@ import { Container, FillGradient, Graphics, Text, TextStyle } from 'pixi.js';
 import { createBevelButton, drawVectorGlyph, TOKENS } from './flowScreens.js';
 import { getAllLevels } from './levelRegistry.js';
 import { clampLevelIndex, getLevelStatus } from './progression.js';
-import { TrackTrolleyCartView } from './railwayView.js';
+import { HollowFloorTrolleyView } from './railwayView.js';
 
 function createTopStatsBar({ coins, hearts, onBack }) {
   const bar = new Container();
@@ -185,7 +185,7 @@ export class LevelProgressionMapScreen extends Container {
     this.addChild(topBar);
 
     const heading = new Text({
-      text: 'Sand Mine Map',
+      text: 'World Map',
       style: new TextStyle({
         fontFamily: 'Boogaloo, system-ui, sans-serif',
         fontSize: 32,
@@ -256,28 +256,30 @@ export class LevelProgressionMapScreen extends Container {
       mapContent.addChild(dune, rock);
     }
 
-    // Winding railway path: sleepers + steel rails
+    // Winding sandy beach stepping-stone path
     for (let i = 0; i < points.length - 1; i++) {
       const p1 = points[i];
       const p2 = points[i + 1];
-      const steps = 10;
-      for (let s = 0; s <= steps; s++) {
+      const pathLine = new Graphics()
+        .moveTo(p1.x, p1.y)
+        .lineTo(p2.x, p2.y)
+        .stroke({ width: 16, color: 0xfde68a, cap: 'round' });
+      mapContent.addChild(pathLine);
+      const steps = 8;
+      for (let s = 1; s < steps; s++) {
         const t = s / steps;
         const sx = p1.x + (p2.x - p1.x) * t;
         const sy = p1.y + (p2.y - p1.y) * t;
-        const sleeper = new Graphics().roundRect(sx - 18, sy - 4, 36, 8, 2).fill(0x92400e);
-        mapContent.addChild(sleeper);
+        const stone = new Graphics().ellipse(sx, sy, 7, 5).fill(0xe6c98a);
+        mapContent.addChild(stone);
       }
-      const railL = new Graphics().moveTo(p1.x - 10, p1.y).lineTo(p2.x - 10, p2.y).stroke({ width: 3, color: 0x64748b });
-      const railR = new Graphics().moveTo(p1.x + 10, p1.y).lineTo(p2.x + 10, p2.y).stroke({ width: 3, color: 0x64748b });
-      mapContent.addChild(railL, railR);
     }
 
-    // Small trolley decoration near current level
+    // Small upright beach bucket decoration near current level
     const currentIdx = clampLevelIndex(saveData.currentLevelIndex);
     const curPt = points[currentIdx] || points[0];
-    const decoTrolley = new TrackTrolleyCartView('gold');
-    decoTrolley.scale.set(0.55);
+    const decoTrolley = new HollowFloorTrolleyView('gold', 'upright');
+    decoTrolley.scale.set(0.62);
     decoTrolley.position.set(curPt.x + 36, curPt.y - 26);
     this.decoTrolley = decoTrolley;
     this.decoTrolleyBaseY = curPt.y - 26;

@@ -1,0 +1,14 @@
+Daily_Reward.png
+size:1024,512
+filter:Linear,Linear
+pma:true
+Folder 10 Copy
+bounds:598,2,362,226
+Folder 11 Copy
+bounds:330,98,411,266
+rotate:90
+Folder 7 Copy 2
+bounds:598,230,350,279
+Folder 8 Copy
+bounds:2,119,390,326
+rotate:90

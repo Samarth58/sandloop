@@ -1,0 +1,10 @@
+Heart_Refill.png
+size:1024,1024
+filter:Linear,Linear
+pma:true
+Ellipse 1
+bounds:2,346,375,375
+Folder_1 1
+bounds:379,493,254,228
+image 18
+bounds:2,2,350,342
