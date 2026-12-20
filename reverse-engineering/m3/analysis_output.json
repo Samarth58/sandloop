@@ -1,0 +1,1918 @@
+{
+  "capacity": {
+    "type1": {
+      "K": 40,
+      "match": 0.29217663761872126,
+      "total": 10213
+    },
+    "value>=0": {
+      "K": 35,
+      "match": 0.2661314011553902,
+      "total": 10213
+    },
+    "type1+type2value": {
+      "K": 40,
+      "match": 0.26760011749730733,
+      "total": 10213
+    },
+    "type1_ratio": {
+      "min": 1,
+      "p10": 20.8,
+      "p25": 27,
+      "median": 34.25,
+      "p75": 43.75,
+      "p90": 58.5,
+      "max": 326.5,
+      "zeroBucketColors": 85,
+      "totalColorSlots": 10213
+    }
+  },
+  "eligibility": {
+    "dirCounts": {
+      "0": 8177,
+      "1": 51145,
+      "2": 4613,
+      "3": 5413
+    },
+    "typeCounts": {
+      "0": 4687,
+      "1": 48135,
+      "2": 11777,
+      "30": 1286,
+      "40": 1129,
+      "50": 231,
+      "60": 480,
+      "70": 205,
+      "80": 190,
+      "110": 533,
+      "120": 446,
+      "130": 146,
+      "220": 4,
+      "250": 99
+    },
+    "dirByRowFromTop": {
+      "0": {
+        "0": 632,
+        "1": 6199,
+        "2": 573,
+        "3": 627
+      },
+      "1": {
+        "0": 671,
+        "1": 5835,
+        "2": 542,
+        "3": 598
+      },
+      "2": {
+        "0": 725,
+        "1": 5608,
+        "2": 615,
+        "3": 642
+      },
+      "3": {
+        "0": 714,
+        "1": 5485,
+        "2": 559,
+        "3": 591
+      },
+      "4": {
+        "0": 673,
+        "1": 5541,
+        "2": 579,
+        "3": 574
+      },
+      "5": {
+        "0": 663,
+        "1": 4826,
+        "2": 522,
+        "3": 583
+      },
+      "6": {
+        "0": 239,
+        "1": 2491,
+        "2": 275,
+        "3": 265
+      },
+      "7": {
+        "0": 21,
+        "1": 242,
+        "2": 8,
+        "3": 17
+      }
+    },
+    "dirByRowFromBottom": {
+      "0": {
+        "0": 736,
+        "1": 6315,
+        "2": 615,
+        "3": 667
+      },
+      "1": {
+        "0": 644,
+        "1": 5500,
+        "2": 561,
+        "3": 589
+      },
+      "2": {
+        "0": 706,
+        "1": 5572,
+        "2": 579,
+        "3": 589
+      },
+      "3": {
+        "0": 704,
+        "1": 5486,
+        "2": 551,
+        "3": 572
+      },
+      "4": {
+        "0": 681,
+        "1": 5658,
+        "2": 591,
+        "3": 644
+      },
+      "5": {
+        "0": 641,
+        "1": 4951,
+        "2": 515,
+        "3": 580
+      },
+      "6": {
+        "0": 220,
+        "1": 2500,
+        "2": 252,
+        "3": 253
+      },
+      "7": {
+        "0": 6,
+        "1": 245,
+        "2": 9,
+        "3": 3
+      }
+    },
+    "typeByRow": {
+      "0": {
+        "0": 559,
+        "1": 8031,
+        "2": 1815,
+        "30": 118,
+        "40": 238,
+        "50": 8,
+        "60": 17,
+        "70": 61,
+        "120": 89
+      },
+      "1": {
+        "0": 831,
+        "1": 7646,
+        "2": 1886,
+        "30": 210,
+        "40": 151,
+        "50": 40,
+        "60": 40,
+        "70": 26,
+        "80": 8,
+        "110": 29,
+        "120": 57,
+        "130": 7,
+        "250": 5
+      },
+      "2": {
+        "0": 911,
+        "1": 7590,
+        "2": 1709,
+        "30": 195,
+        "40": 191,
+        "50": 42,
+        "60": 78,
+        "70": 43,
+        "80": 21,
+        "110": 72,
+        "120": 61,
+        "130": 11,
+        "250": 12
+      },
+      "3": {
+        "0": 853,
+        "1": 7349,
+        "2": 1850,
+        "30": 231,
+        "40": 192,
+        "50": 60,
+        "60": 119,
+        "70": 25,
+        "80": 18,
+        "110": 150,
+        "120": 62,
+        "130": 21,
+        "250": 6
+      },
+      "4": {
+        "0": 716,
+        "1": 7367,
+        "2": 1838,
+        "30": 277,
+        "40": 165,
+        "50": 48,
+        "60": 102,
+        "70": 29,
+        "80": 27,
+        "110": 162,
+        "120": 82,
+        "130": 26,
+        "250": 24
+      },
+      "5": {
+        "0": 533,
+        "1": 6594,
+        "2": 1564,
+        "30": 176,
+        "40": 120,
+        "50": 25,
+        "60": 72,
+        "70": 10,
+        "80": 59,
+        "110": 86,
+        "120": 64,
+        "130": 44,
+        "220": 4,
+        "250": 34
+      },
+      "6": {
+        "0": 251,
+        "1": 3270,
+        "2": 1010,
+        "30": 73,
+        "40": 66,
+        "50": 8,
+        "60": 46,
+        "70": 5,
+        "80": 45,
+        "110": 33,
+        "120": 28,
+        "130": 34,
+        "250": 18
+      },
+      "7": {
+        "0": 33,
+        "1": 288,
+        "2": 105,
+        "30": 6,
+        "40": 6,
+        "60": 6,
+        "70": 6,
+        "80": 12,
+        "110": 1,
+        "120": 3,
+        "130": 3
+      }
+    },
+    "flagFirst": {
+      "isLock": 5,
+      "isSticky": 41,
+      "isDouble": null,
+      "isSwitch": 51,
+      "isMix": null
+    },
+    "typeFirst": {
+      "0": {
+        "pos": 1,
+        "name": "SL_0001"
+      },
+      "1": {
+        "pos": 1,
+        "name": "SL_0001"
+      },
+      "2": {
+        "pos": 2,
+        "name": "SL_0002"
+      },
+      "30": {
+        "pos": 10,
+        "name": "SL_0011"
+      },
+      "40": {
+        "pos": 15,
+        "name": "SL_0021"
+      },
+      "50": {
+        "pos": 21,
+        "name": "SL_0031"
+      },
+      "60": {
+        "pos": 21,
+        "name": "SL_0031"
+      },
+      "70": {
+        "pos": 31,
+        "name": "SL_0041"
+      },
+      "80": {
+        "pos": 31,
+        "name": "SL_0041"
+      },
+      "110": {
+        "pos": 61,
+        "name": "SL_0091"
+      },
+      "120": {
+        "pos": 121,
+        "name": "SL_0511"
+      },
+      "130": {
+        "pos": 121,
+        "name": "SL_0511"
+      },
+      "220": {
+        "pos": 142,
+        "name": "SL_1522"
+      },
+      "250": {
+        "pos": 101,
+        "name": "SL_1501"
+      }
+    },
+    "dirVsAbove": {
+      "above-empty": {
+        "0": 129,
+        "1": 1532,
+        "2": 111,
+        "3": 135
+      },
+      "above-type1": {
+        "0": 2857,
+        "1": 22451,
+        "2": 2241,
+        "3": 2368
+      },
+      "above-other": {
+        "0": 720,
+        "1": 6045,
+        "2": 748,
+        "3": 767
+      },
+      "top-row": {
+        "0": 632,
+        "1": 6199,
+        "2": 573,
+        "3": 627
+      }
+    }
+  },
+  "suction": {
+    "suctionDist": {
+      "0": 1548,
+      "3": 1,
+      "4": 127,
+      "5": 2,
+      "6": 45,
+      "7": 3,
+      "8": 7,
+      "10": 7
+    },
+    "checkDist": {
+      "0": 1550,
+      "1": 18,
+      "2": 9,
+      "3": 1,
+      "4": 109,
+      "5": 2,
+      "6": 44,
+      "7": 1,
+      "8": 6
+    },
+    "jointTop": [
+      [
+        "0/0",
+        1548
+      ],
+      [
+        "4/4",
+        109
+      ],
+      [
+        "6/6",
+        43
+      ],
+      [
+        "4/1",
+        9
+      ],
+      [
+        "4/2",
+        9
+      ],
+      [
+        "10/1",
+        7
+      ],
+      [
+        "8/8",
+        6
+      ],
+      [
+        "5/5",
+        2
+      ],
+      [
+        "6/0",
+        2
+      ],
+      [
+        "8/1",
+        1
+      ],
+      [
+        "7/1",
+        1
+      ],
+      [
+        "7/7",
+        1
+      ]
+    ],
+    "suctionEqualsCheck": 1710,
+    "suctionNonzero": 192,
+    "firstSuction": [
+      {
+        "pos": 1,
+        "name": "SL_0001",
+        "suction": 10,
+        "check": 1,
+        "tutorialType": 10
+      },
+      {
+        "pos": 2,
+        "name": "SL_0002",
+        "suction": 10,
+        "check": 1,
+        "tutorialType": 0
+      },
+      {
+        "pos": 3,
+        "name": "SL_0003",
+        "suction": 10,
+        "check": 1,
+        "tutorialType": 0
+      },
+      {
+        "pos": 4,
+        "name": "SL_0004",
+        "suction": 10,
+        "check": 1,
+        "tutorialType": 0
+      },
+      {
+        "pos": 5,
+        "name": "SL_0005",
+        "suction": 10,
+        "check": 1,
+        "tutorialType": 20
+      },
+      {
+        "pos": 6,
+        "name": "SL_0006",
+        "suction": 8,
+        "check": 1,
+        "tutorialType": 0
+      },
+      {
+        "pos": 7,
+        "name": "SL_0007",
+        "suction": 7,
+        "check": 1,
+        "tutorialType": 0
+      },
+      {
+        "pos": 9,
+        "name": "SL_0009",
+        "suction": 7,
+        "check": 7,
+        "tutorialType": 0
+      }
+    ],
+    "stepDist": {
+      "1": 131,
+      "4": 1504,
+      "5": 105
+    },
+    "diagDist": {
+      "1": 235,
+      "3": 1505
+    }
+  },
+  "representative": {
+    "1": {
+      "name": "SL_0001",
+      "guid": "70f117f413224612ba84570c469c1951",
+      "difficulty": 0,
+      "tutorialType": 10,
+      "tutorialText": "tut_firstplay",
+      "suctionRowCount": 10,
+      "checkRowCount": 1,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x4",
+      "colors": [
+        608,
+        416
+      ],
+      "type1BucketsPerColor": {
+        "0": 3,
+        "1": 3
+      },
+      "typesPresent": {
+        "0": 14,
+        "1": 6
+      },
+      "dirsPresent": {
+        "0": 14,
+        "1": 6
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {}
+    },
+    "2": {
+      "name": "SL_0002",
+      "guid": "0f886c2642c84a159278bf489925cc5f",
+      "difficulty": 0,
+      "tutorialType": 0,
+      "tutorialText": "",
+      "suctionRowCount": 10,
+      "checkRowCount": 1,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x4",
+      "colors": [
+        807,
+        111,
+        106
+      ],
+      "type1BucketsPerColor": {
+        "0": 6,
+        "1": 2,
+        "2": 2
+      },
+      "typesPresent": {
+        "0": 5,
+        "1": 10,
+        "2": 5
+      },
+      "dirsPresent": {
+        "0": 5,
+        "1": 15
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {}
+    },
+    "4": {
+      "name": "SL_0004",
+      "guid": "45b730c6311148dc8d6c462cff6361e8",
+      "difficulty": 0,
+      "tutorialType": 0,
+      "tutorialText": "",
+      "suctionRowCount": 10,
+      "checkRowCount": 1,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x4",
+      "colors": [
+        686,
+        114,
+        32,
+        192
+      ],
+      "type1BucketsPerColor": {
+        "0": 6,
+        "1": 1,
+        "2": 1,
+        "3": 2
+      },
+      "typesPresent": {
+        "0": 5,
+        "1": 10,
+        "2": 5
+      },
+      "dirsPresent": {
+        "0": 5,
+        "1": 15
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {}
+    },
+    "5": {
+      "name": "SL_0005",
+      "guid": "a955acc01a0c4b648e80f3df70856c78",
+      "difficulty": 0,
+      "tutorialType": 20,
+      "tutorialText": "tut_hidden",
+      "suctionRowCount": 10,
+      "checkRowCount": 1,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x4",
+      "colors": [
+        725,
+        100,
+        93,
+        106
+      ],
+      "type1BucketsPerColor": {
+        "0": 10,
+        "1": 1,
+        "2": 2,
+        "3": 1
+      },
+      "typesPresent": {
+        "0": 2,
+        "1": 14,
+        "2": 4
+      },
+      "dirsPresent": {
+        "0": 2,
+        "1": 18
+      },
+      "flagsPresent": {
+        "isLock": 5
+      },
+      "mechanicsPresent": {}
+    },
+    "6": {
+      "name": "SL_0006",
+      "guid": "82797f715b134fab98ac540565fa743a",
+      "difficulty": 0,
+      "tutorialType": 0,
+      "tutorialText": "",
+      "suctionRowCount": 8,
+      "checkRowCount": 1,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x4",
+      "colors": [
+        626,
+        130,
+        244,
+        24
+      ],
+      "type1BucketsPerColor": {
+        "0": 7,
+        "1": 2,
+        "2": 1,
+        "3": 1
+      },
+      "typesPresent": {
+        "1": 11,
+        "2": 9
+      },
+      "dirsPresent": {
+        "1": 20
+      },
+      "flagsPresent": {
+        "isLock": 5
+      },
+      "mechanicsPresent": {}
+    },
+    "8": {
+      "name": "SL_0008",
+      "guid": "19109d8c66a348a48c861777a306ccf7",
+      "difficulty": 0,
+      "tutorialType": 0,
+      "tutorialText": "",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x4",
+      "colors": [
+        631,
+        167,
+        195,
+        31
+      ],
+      "type1BucketsPerColor": {
+        "0": 8,
+        "1": 2,
+        "2": 3,
+        "3": 1
+      },
+      "typesPresent": {
+        "1": 14,
+        "2": 6
+      },
+      "dirsPresent": {
+        "1": 20
+      },
+      "flagsPresent": {
+        "isLock": 6
+      },
+      "mechanicsPresent": {}
+    },
+    "10": {
+      "name": "SL_0011",
+      "guid": "62c61736dc3147a98993a0fcb91f2df9",
+      "difficulty": 0,
+      "tutorialType": 20,
+      "tutorialText": "tut_stack",
+      "suctionRowCount": 6,
+      "checkRowCount": 6,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x4",
+      "colors": [
+        521,
+        188,
+        253,
+        62
+      ],
+      "type1BucketsPerColor": {
+        "0": 2,
+        "1": 1,
+        "2": 3,
+        "3": 3
+      },
+      "typesPresent": {
+        "0": 8,
+        "1": 9,
+        "2": 2,
+        "30": 1
+      },
+      "dirsPresent": {
+        "0": 19,
+        "1": 1
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {}
+    },
+    "11": {
+      "name": "SL_0010",
+      "guid": "5c3d0fc19eb54e5da45e0cac4b8b5afe",
+      "difficulty": 0,
+      "tutorialType": 0,
+      "tutorialText": "",
+      "suctionRowCount": 6,
+      "checkRowCount": 6,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x5",
+      "colors": [
+        222,
+        311,
+        371,
+        120
+      ],
+      "type1BucketsPerColor": {
+        "0": 5,
+        "1": 7,
+        "2": 5,
+        "3": 5
+      },
+      "typesPresent": {
+        "1": 22,
+        "2": 3
+      },
+      "dirsPresent": {
+        "1": 25
+      },
+      "flagsPresent": {
+        "isLock": 6
+      },
+      "mechanicsPresent": {}
+    },
+    "15": {
+      "name": "SL_0021",
+      "guid": "af7c7318f9b3486e928370a0cbef8a6e",
+      "difficulty": 0,
+      "tutorialType": 20,
+      "tutorialText": "tut_ice",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x5",
+      "colors": [
+        788,
+        92,
+        8,
+        136
+      ],
+      "type1BucketsPerColor": {
+        "0": 5,
+        "1": 4,
+        "2": 2,
+        "3": 5
+      },
+      "typesPresent": {
+        "1": 16,
+        "2": 8,
+        "40": 1
+      },
+      "dirsPresent": {
+        "1": 25
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {}
+    },
+    "16": {
+      "name": "SL_0016_plus_one_tutorial",
+      "guid": "67ab0797e58c48eb86dac3ad3bbf691f",
+      "difficulty": 0,
+      "tutorialType": 0,
+      "tutorialText": "",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "6x6",
+      "colors": [
+        204,
+        480,
+        124,
+        216
+      ],
+      "type1BucketsPerColor": {
+        "0": 7,
+        "1": 11,
+        "2": 2,
+        "3": 3
+      },
+      "typesPresent": {
+        "0": 2,
+        "1": 23,
+        "2": 11
+      },
+      "dirsPresent": {
+        "1": 36
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {
+        "beltBucketData": 4
+      }
+    },
+    "17": {
+      "name": "SL_0017_v1",
+      "guid": "8733522449e54ae88a86bcc1fcd60835",
+      "difficulty": 1,
+      "tutorialType": 0,
+      "tutorialText": "",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "6x6",
+      "colors": [
+        600,
+        125,
+        242,
+        57
+      ],
+      "type1BucketsPerColor": {
+        "0": 7,
+        "1": 4,
+        "2": 7,
+        "3": 5
+      },
+      "typesPresent": {
+        "1": 23,
+        "2": 9,
+        "30": 2,
+        "40": 2
+      },
+      "dirsPresent": {
+        "1": 6,
+        "2": 30
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {}
+    },
+    "20": {
+      "name": "SL_0018_tag",
+      "guid": "6fae38fb683b47d98bd036bd2a4370b9",
+      "difficulty": 0,
+      "tutorialType": 0,
+      "tutorialText": "",
+      "suctionRowCount": 4,
+      "checkRowCount": 4,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "6x6",
+      "colors": [
+        259,
+        286,
+        50,
+        240,
+        189
+      ],
+      "type1BucketsPerColor": {
+        "0": 7,
+        "1": 7,
+        "2": 3,
+        "3": 5,
+        "4": 7
+      },
+      "typesPresent": {
+        "1": 29,
+        "2": 4,
+        "30": 3
+      },
+      "dirsPresent": {
+        "1": 19,
+        "3": 17
+      },
+      "flagsPresent": {
+        "isLock": 10
+      },
+      "mechanicsPresent": {}
+    },
+    "21": {
+      "name": "SL_0031",
+      "guid": "3a3f65515542418eafb11540eece8c7f",
+      "difficulty": 0,
+      "tutorialType": 20,
+      "tutorialText": "tut_pin",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x5",
+      "colors": [
+        587,
+        197,
+        228,
+        12
+      ],
+      "type1BucketsPerColor": {
+        "0": 5,
+        "1": 3,
+        "2": 5,
+        "3": 3
+      },
+      "typesPresent": {
+        "1": 16,
+        "2": 6,
+        "50": 1,
+        "60": 2
+      },
+      "dirsPresent": {
+        "3": 25
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {}
+    },
+    "30": {
+      "name": "SL_0025_tag",
+      "guid": "e81d832f7b42460a8e60a92e2cbc9041",
+      "difficulty": 2,
+      "tutorialType": 0,
+      "tutorialText": "",
+      "suctionRowCount": 4,
+      "checkRowCount": 4,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x6",
+      "colors": [
+        454,
+        127,
+        207,
+        181,
+        55
+      ],
+      "type1BucketsPerColor": {
+        "0": 4,
+        "1": 4,
+        "2": 5,
+        "3": 5,
+        "4": 4
+      },
+      "typesPresent": {
+        "1": 22,
+        "2": 3,
+        "30": 1,
+        "40": 4
+      },
+      "dirsPresent": {
+        "0": 2,
+        "1": 28
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {}
+    },
+    "31": {
+      "name": "SL_0041",
+      "guid": "b2e30657facb43e28dce99ee2d75c4f5",
+      "difficulty": 0,
+      "tutorialType": 20,
+      "tutorialText": "tut_key",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x5",
+      "colors": [
+        229,
+        132,
+        367,
+        296
+      ],
+      "type1BucketsPerColor": {
+        "0": 3,
+        "1": 3,
+        "2": 2,
+        "3": 2
+      },
+      "typesPresent": {
+        "1": 10,
+        "2": 13,
+        "70": 1,
+        "80": 1
+      },
+      "dirsPresent": {
+        "1": 25
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {}
+    },
+    "41": {
+      "name": "SL_0051",
+      "guid": "ca15d0335e134a128be64130170bbe20",
+      "difficulty": 0,
+      "tutorialType": 20,
+      "tutorialText": "tut_sticky",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "6x5",
+      "colors": [
+        213,
+        107,
+        380,
+        301,
+        23
+      ],
+      "type1BucketsPerColor": {
+        "0": 5,
+        "1": 3,
+        "2": 7,
+        "3": 8,
+        "4": 1
+      },
+      "typesPresent": {
+        "1": 24,
+        "2": 4,
+        "70": 1,
+        "80": 1
+      },
+      "dirsPresent": {
+        "0": 1,
+        "1": 18,
+        "2": 6,
+        "3": 5
+      },
+      "flagsPresent": {
+        "isSticky": 12
+      },
+      "mechanicsPresent": {}
+    },
+    "51": {
+      "name": "SL_0071",
+      "guid": "b387e877ce554cd9a89b87763bd114c0",
+      "difficulty": 0,
+      "tutorialType": 20,
+      "tutorialText": "tut_color_switch",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x5",
+      "colors": [
+        361,
+        101,
+        229,
+        134,
+        199
+      ],
+      "type1BucketsPerColor": {
+        "0": 6,
+        "1": 2,
+        "2": 5,
+        "3": 2,
+        "4": 3
+      },
+      "typesPresent": {
+        "1": 18,
+        "2": 5,
+        "30": 2
+      },
+      "dirsPresent": {
+        "0": 2,
+        "1": 23
+      },
+      "flagsPresent": {
+        "isSwitch": 4
+      },
+      "mechanicsPresent": {}
+    },
+    "61": {
+      "name": "SL_0091",
+      "guid": "bbd9f18c0b3e43efbe3b670fd36ab792",
+      "difficulty": 0,
+      "tutorialType": 20,
+      "tutorialText": "tut_basket",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x5",
+      "colors": [
+        438,
+        112,
+        250,
+        224
+      ],
+      "type1BucketsPerColor": {
+        "0": 7,
+        "1": 3,
+        "2": 4,
+        "3": 4
+      },
+      "typesPresent": {
+        "0": 2,
+        "1": 18,
+        "2": 4,
+        "110": 1
+      },
+      "dirsPresent": {
+        "0": 2,
+        "1": 23
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {}
+    },
+    "71": {
+      "name": "SL_0141",
+      "guid": "6ad75684ff5d4283927cdf8dc5d0b0d6",
+      "difficulty": 0,
+      "tutorialType": 20,
+      "tutorialText": "tut_cloth",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x5",
+      "colors": [
+        125,
+        388,
+        84,
+        312,
+        115
+      ],
+      "type1BucketsPerColor": {
+        "0": 5,
+        "1": 6,
+        "2": 2,
+        "3": 5,
+        "4": 2
+      },
+      "typesPresent": {
+        "1": 20,
+        "2": 5
+      },
+      "dirsPresent": {
+        "1": 25
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {
+        "obstacleDatas": 1,
+        "clothData": 1
+      }
+    },
+    "81": {
+      "name": "SL_0311",
+      "guid": "ae5f0baaea90414f867a282c123e8806",
+      "difficulty": 0,
+      "tutorialType": 20,
+      "tutorialText": "tut_treadmill",
+      "suctionRowCount": 8,
+      "checkRowCount": 8,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x5",
+      "colors": [
+        305,
+        179,
+        212,
+        328
+      ],
+      "type1BucketsPerColor": {
+        "0": 4,
+        "1": 2,
+        "2": 4,
+        "3": 2
+      },
+      "typesPresent": {
+        "0": 8,
+        "1": 12,
+        "2": 2,
+        "30": 3
+      },
+      "dirsPresent": {
+        "0": 17,
+        "1": 8
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {
+        "treadMillData": 12
+      }
+    },
+    "91": {
+      "name": "SL_0411",
+      "guid": "37c94f5d0b654c67abc9d9328bba2b20",
+      "difficulty": 0,
+      "tutorialType": 20,
+      "tutorialText": "tut_elevator",
+      "suctionRowCount": 8,
+      "checkRowCount": 8,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x5",
+      "colors": [
+        284,
+        408,
+        290,
+        42
+      ],
+      "type1BucketsPerColor": {
+        "0": 2,
+        "1": 3,
+        "2": 3,
+        "3": 2
+      },
+      "typesPresent": {
+        "0": 13,
+        "1": 10,
+        "2": 2
+      },
+      "dirsPresent": {
+        "0": 9,
+        "1": 16
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {
+        "elevatorData": 1
+      }
+    },
+    "101": {
+      "name": "SL_1501",
+      "guid": "a08be4325e57436c9133353d8d3b3153",
+      "difficulty": 0,
+      "tutorialType": 20,
+      "tutorialText": "tut_painting_lock",
+      "suctionRowCount": 10,
+      "checkRowCount": 1,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x5",
+      "colors": [
+        400,
+        231,
+        229,
+        164
+      ],
+      "type1BucketsPerColor": {
+        "0": 3,
+        "1": 4,
+        "2": 4,
+        "3": 3
+      },
+      "typesPresent": {
+        "1": 14,
+        "2": 8,
+        "250": 3
+      },
+      "dirsPresent": {
+        "1": 25
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {}
+    },
+    "111": {
+      "name": "SL_1509",
+      "guid": "87d5bff3a393442e90f2a8b7c3854793",
+      "difficulty": 0,
+      "tutorialType": 0,
+      "tutorialText": "",
+      "suctionRowCount": 4,
+      "checkRowCount": 4,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "7x7",
+      "colors": [
+        38,
+        128,
+        588,
+        102,
+        168
+      ],
+      "type1BucketsPerColor": {
+        "0": 4,
+        "1": 5,
+        "2": 4,
+        "3": 2,
+        "4": 9
+      },
+      "typesPresent": {
+        "1": 24,
+        "2": 11,
+        "30": 4,
+        "40": 2,
+        "50": 2,
+        "60": 5,
+        "250": 1
+      },
+      "dirsPresent": {
+        "1": 34,
+        "2": 1,
+        "3": 14
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {}
+    },
+    "121": {
+      "name": "SL_0511",
+      "guid": "5dee4952f2694ba1b339de4ec9cf8c1f",
+      "difficulty": 0,
+      "tutorialType": 20,
+      "tutorialText": "tut_locked_chain",
+      "suctionRowCount": 8,
+      "checkRowCount": 8,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x5",
+      "colors": [
+        748,
+        100,
+        150,
+        26
+      ],
+      "type1BucketsPerColor": {
+        "0": 8,
+        "1": 3,
+        "2": 4,
+        "3": 1
+      },
+      "typesPresent": {
+        "1": 16,
+        "2": 5,
+        "120": 3,
+        "130": 1
+      },
+      "dirsPresent": {
+        "1": 4,
+        "2": 11,
+        "3": 10
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {}
+    },
+    "141": {
+      "name": "SL_1521",
+      "guid": "063013b0db3c40b680f5d1754dd1c8ba",
+      "difficulty": 0,
+      "tutorialType": 20,
+      "tutorialText": "tut_pufferfish",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x5",
+      "colors": [
+        147,
+        398,
+        111,
+        368
+      ],
+      "type1BucketsPerColor": {
+        "0": 5,
+        "1": 3,
+        "2": 3,
+        "3": 4
+      },
+      "typesPresent": {
+        "0": 10,
+        "1": 15
+      },
+      "dirsPresent": {
+        "0": 10,
+        "1": 15
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {
+        "obstacleDatas": 1
+      }
+    },
+    "151": {
+      "name": "SL_1526",
+      "guid": "9a8a3c615d85456fae35d64daafba773",
+      "difficulty": 0,
+      "tutorialType": 0,
+      "tutorialText": "",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "7x8",
+      "colors": [
+        283,
+        212,
+        103,
+        371,
+        55
+      ],
+      "type1BucketsPerColor": {
+        "0": 11,
+        "1": 9,
+        "2": 5,
+        "3": 12,
+        "4": 1
+      },
+      "typesPresent": {
+        "0": 2,
+        "1": 38,
+        "2": 14,
+        "30": 2
+      },
+      "dirsPresent": {
+        "0": 35,
+        "1": 21
+      },
+      "flagsPresent": {
+        "isLock": 14
+      },
+      "mechanicsPresent": {
+        "obstacleDatas": 1
+      }
+    },
+    "161": {
+      "name": "SL_1541",
+      "guid": "1a82971080d949c68cfe49afa5d9e86a",
+      "difficulty": 0,
+      "tutorialType": 20,
+      "tutorialText": "tut_seashell",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "7x7",
+      "colors": [
+        492,
+        329,
+        203
+      ],
+      "type1BucketsPerColor": {
+        "0": 3,
+        "1": 5,
+        "2": 4
+      },
+      "typesPresent": {
+        "1": 12,
+        "2": 37
+      },
+      "dirsPresent": {
+        "1": 49
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {
+        "sandShellData": 3,
+        "shellBucketLockData": 3
+      }
+    },
+    "181": {
+      "name": "SL_1561",
+      "guid": "7bbf6770eb794d25801d35a5110e784b",
+      "difficulty": 0,
+      "tutorialType": 0,
+      "tutorialText": "tut_dualbucket",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 5,
+      "diagonallyMoveStep": 1,
+      "board": "7x7",
+      "colors": [
+        322,
+        137,
+        188,
+        377
+      ],
+      "type1BucketsPerColor": {
+        "0": 4,
+        "1": 3,
+        "2": 4,
+        "3": 4
+      },
+      "typesPresent": {
+        "1": 15,
+        "2": 34
+      },
+      "dirsPresent": {
+        "1": 49
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {
+        "multiBucketData": 3
+      }
+    },
+    "201": {
+      "name": "SL_1581",
+      "guid": "932d527cc87745a8bbe7dd1325233bb5",
+      "difficulty": 0,
+      "tutorialType": 0,
+      "tutorialText": "tut_brick_wall",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 5,
+      "diagonallyMoveStep": 1,
+      "board": "5x6",
+      "colors": [
+        78,
+        328,
+        68,
+        550
+      ],
+      "type1BucketsPerColor": {
+        "0": 4,
+        "1": 9,
+        "2": 4,
+        "3": 11
+      },
+      "typesPresent": {
+        "1": 28,
+        "2": 2
+      },
+      "dirsPresent": {
+        "1": 30
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {
+        "brickWallData": 3
+      }
+    },
+    "221": {
+      "name": "SL_1601",
+      "guid": "db39d31e5d294a8eb69f9a1202bd1746",
+      "difficulty": 0,
+      "tutorialType": 0,
+      "tutorialText": "tut_boxblocker",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 5,
+      "diagonallyMoveStep": 1,
+      "board": "7x7",
+      "colors": [
+        360,
+        373,
+        75,
+        216
+      ],
+      "type1BucketsPerColor": {
+        "0": 10,
+        "1": 8,
+        "2": 4,
+        "3": 7
+      },
+      "typesPresent": {
+        "0": 5,
+        "1": 29,
+        "2": 15
+      },
+      "dirsPresent": {
+        "1": 49
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {
+        "boxBlockerData": 4
+      }
+    },
+    "241": {
+      "name": "SL_1621",
+      "guid": "2c39845a97a544f69b268da297647d1f",
+      "difficulty": 0,
+      "tutorialType": 20,
+      "tutorialText": "tut_laser",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 1,
+      "diagonallyMoveStep": 1,
+      "board": "7x7",
+      "colors": [
+        784,
+        210,
+        30
+      ],
+      "type1BucketsPerColor": {
+        "0": 15,
+        "1": 8,
+        "2": 4
+      },
+      "typesPresent": {
+        "0": 8,
+        "1": 27,
+        "2": 14
+      },
+      "dirsPresent": {
+        "1": 49
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {
+        "laserData": 2
+      }
+    },
+    "301": {
+      "name": "SL_1641",
+      "guid": "5e18b46bbcbf4ba784a92261b561d85c",
+      "difficulty": 0,
+      "tutorialType": 20,
+      "tutorialText": "tut_windmill",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 1,
+      "diagonallyMoveStep": 1,
+      "board": "5x4",
+      "colors": [
+        372,
+        294,
+        358
+      ],
+      "type1BucketsPerColor": {
+        "0": 5,
+        "1": 3,
+        "2": 5
+      },
+      "typesPresent": {
+        "0": 3,
+        "1": 13,
+        "2": 4
+      },
+      "dirsPresent": {
+        "1": 20
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {
+        "windmillData": 1
+      }
+    },
+    "311": {
+      "name": "SL_1651",
+      "guid": "ceec50c322904827838ea60adb919c8b",
+      "difficulty": 0,
+      "tutorialType": 0,
+      "tutorialText": "",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 1,
+      "diagonallyMoveStep": 1,
+      "board": "7x7",
+      "colors": [
+        423,
+        318,
+        11,
+        136,
+        136
+      ],
+      "type1BucketsPerColor": {
+        "0": 12,
+        "1": 4,
+        "2": 3,
+        "3": 4,
+        "4": 6
+      },
+      "typesPresent": {
+        "0": 2,
+        "1": 29,
+        "2": 12,
+        "50": 2,
+        "60": 4
+      },
+      "dirsPresent": {
+        "1": 45,
+        "3": 4
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {
+        "obstacleDatas": 2
+      }
+    },
+    "351": {
+      "name": "SL_1661",
+      "guid": "37f0728e600b441b942a79c0900dec69",
+      "difficulty": 0,
+      "tutorialType": 0,
+      "tutorialText": "tut_pillar",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 1,
+      "diagonallyMoveStep": 1,
+      "board": "4x4",
+      "colors": [
+        674,
+        51,
+        299
+      ],
+      "type1BucketsPerColor": {
+        "0": 8,
+        "1": 2,
+        "2": 6
+      },
+      "typesPresent": {
+        "1": 16
+      },
+      "dirsPresent": {
+        "1": 16
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {
+        "pillarData": 2
+      }
+    },
+    "401": {
+      "name": "SL_1681",
+      "guid": "f9d4a54593b844c59e412c083e24cc29",
+      "difficulty": 0,
+      "tutorialType": 20,
+      "tutorialText": "tut_jellybucket",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 1,
+      "diagonallyMoveStep": 1,
+      "board": "4x5",
+      "colors": [
+        548,
+        177,
+        299
+      ],
+      "type1BucketsPerColor": {
+        "0": 7,
+        "1": 1,
+        "2": 5
+      },
+      "typesPresent": {
+        "1": 13,
+        "2": 7
+      },
+      "dirsPresent": {
+        "1": 20
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {
+        "jellyBucketData": 2
+      }
+    },
+    "411": {
+      "name": "SL_1691",
+      "guid": "1829ed1a7b82425ca60146f324d6fc68",
+      "difficulty": 0,
+      "tutorialType": 0,
+      "tutorialText": "",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 1,
+      "diagonallyMoveStep": 1,
+      "board": "7x7",
+      "colors": [
+        579,
+        18,
+        169,
+        145,
+        113
+      ],
+      "type1BucketsPerColor": {
+        "0": 17,
+        "1": 2,
+        "2": 7,
+        "3": 8,
+        "4": 5
+      },
+      "typesPresent": {
+        "1": 39,
+        "2": 10
+      },
+      "dirsPresent": {
+        "1": 49
+      },
+      "flagsPresent": {
+        "isSwitch": 6
+      },
+      "mechanicsPresent": {
+        "pillarData": 3
+      }
+    },
+    "511": {
+      "name": "SL_0491",
+      "guid": "6cc8b4fda02845a894da9fc9c8f15c21",
+      "difficulty": 0,
+      "tutorialType": 0,
+      "tutorialText": "",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x5",
+      "colors": [
+        125,
+        85,
+        120,
+        461,
+        233
+      ],
+      "type1BucketsPerColor": {
+        "0": 4,
+        "1": 2,
+        "2": 3,
+        "3": 10,
+        "4": 6
+      },
+      "typesPresent": {
+        "1": 25
+      },
+      "dirsPresent": {
+        "1": 25
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {}
+    },
+    "1501": {
+      "name": "SL_1481",
+      "guid": "10db63d350494ef1904366ad2958a8ce",
+      "difficulty": 0,
+      "tutorialType": 0,
+      "tutorialText": "",
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "6x6",
+      "colors": [
+        370,
+        119,
+        195,
+        269,
+        71
+      ],
+      "type1BucketsPerColor": {
+        "0": 13,
+        "1": 4,
+        "2": 7,
+        "3": 9,
+        "4": 2
+      },
+      "typesPresent": {
+        "1": 35,
+        "2": 1
+      },
+      "dirsPresent": {
+        "1": 32,
+        "2": 2,
+        "3": 2
+      },
+      "flagsPresent": {
+        "isSticky": 4
+      },
+      "mechanicsPresent": {
+        "clothData": 2
+      }
+    },
+    "1521": {
+      "name": "SL_1501",
+      "guid": "a08be4325e57436c9133353d8d3b3153",
+      "difficulty": 0,
+      "tutorialType": 20,
+      "tutorialText": "tut_painting_lock",
+      "suctionRowCount": 10,
+      "checkRowCount": 1,
+      "straightMoveStep": 4,
+      "diagonallyMoveStep": 3,
+      "board": "5x5",
+      "colors": [
+        400,
+        231,
+        229,
+        164
+      ],
+      "type1BucketsPerColor": {
+        "0": 3,
+        "1": 4,
+        "2": 4,
+        "3": 3
+      },
+      "typesPresent": {
+        "1": 14,
+        "2": 8,
+        "250": 3
+      },
+      "dirsPresent": {
+        "1": 25
+      },
+      "flagsPresent": {},
+      "mechanicsPresent": {}
+    }
+  }
+}

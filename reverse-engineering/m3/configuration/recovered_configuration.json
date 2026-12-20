@@ -1,0 +1,128 @@
+{
+  "game_version": "1.20.0",
+  "version_code": 814,
+  "package_name": "com.pc.sand.loop",
+  "sources": {
+    "base_apk": "D:\\sandloop\\reverse-engineering\\m3\\device_apks\\base.apk",
+    "data_unity3d_config_meta": {
+      "FetchedAtUtc": "2026-12-08T10:06:34.3914100Z",
+      "Server": "tech"
+    },
+    "native_report": "D:\\sandloop\\reverse-engineering\\m3\\native\\native_analysis_report.md"
+  },
+  "conveyor": {
+    "slot_init_spawn": {
+      "value": 5,
+      "status": "Native code confirmed & Runtime confirmed",
+      "evidence": "ConveyorManager::.ctor (0x0467397c) sets [x19+0x98]=5; runtime L12/L14/L16 belt has 5 slots"
+    },
+    "m_SpacingBetweenSlots": {
+      "value": {
+        "3": 1.0,
+        "4": 1.0,
+        "5": 0.9,
+        "6": 0.75,
+        "7": 0.64,
+        "8": 0.64
+      },
+      "status": "Configuration confirmed",
+      "evidence": "data.unity3d GameObject 'Belt V1' (MonoBehaviour pid=923 +0x54) and 'Belt V3' (MonoBehaviour pid=922 +0x74), 6 (int32, float32) pairs"
+    },
+    "defaultSpacing": {
+      "value": null,
+      "status": "Unknown",
+      "evidence": "WarpedPathConveyorBelt::SpacingFor (0x04564cf0) reads [_beltConfig+0x40] only as fallback when slotCount is not in m_SpacingBetweenSlots (3..8); _beltConfig asset PathID not uniquely resolved without MonoBehaviour typetree"
+    }
+  },
+  "add_slot_booster": {
+    "addSlotBoosterEnabled": {
+      "value": true,
+      "status": "Configuration confirmed & Native code confirmed",
+      "evidence": "v120 data.unity3d TextAsset 'config' -> SandLoop.Services.AddSlotBooster.AddSlotBoosterConfig; AddSlotBoosterConfig::.ctor (0x0447cf9c)"
+    },
+    "unlockLevelWhenInBoosterRow": {
+      "value": 16,
+      "status": "Configuration confirmed & Native code confirmed & Runtime confirmed",
+      "evidence": "TextAsset 'config' + AddSlotBoosterConfig::.ctor ([x19+0x14]=16) + runtime L16"
+    },
+    "coinBoosterAddSlotCost": {
+      "value": 900,
+      "status": "Configuration confirmed",
+      "evidence": "TextAsset 'config' -> SandLoop.RemoteConfig.GameEconomyConfig"
+    },
+    "_maxAddCount_or_maxSlotCount": {
+      "value": null,
+      "inferred_max_slot_count": 7,
+      "status": "Inferred",
+      "evidence": "AddSlotBoosterService::get_CanAddSlot (0x0447d1e0) checks total < maxCount passed by ConveyorManager::ReportSlotStateToService (0x04671410, [x19+0x8c]). Raw ConveyorManager MonoBehaviour (pid=895 +0x84) contains int32 7, while m_SpacingBetweenSlots defines up to 8."
+    }
+  },
+  "bucket_capacity": {
+    "formula": "baseCapacityPerBucket = floor(totalColorGrains / bucketCount); remainder = totalColorGrains % bucketCount (added to last spawned bucket when remainingBuckets <= 0)",
+    "status": "Native code confirmed",
+    "evidence": "BasketElement::SpawnFromCellData (0x042378d0) reads [entry+0x28] and adds [entry+0x2c] when [entry+0x10]-1 <= 0"
+  },
+  "sand_collection": {
+    "pixelCollectRange": {
+      "value": 6,
+      "status": "Configuration confirmed",
+      "evidence": "TextAsset 'config' -> SandLoop.RemoteConfig.GameCoreConfig & SandLoop.RemoteConfig.LevelDesignConfig"
+    },
+    "pixelSearchRange": {
+      "value": 6,
+      "status": "Configuration confirmed",
+      "evidence": "TextAsset 'config' -> SandLoop.RemoteConfig.GameCoreConfig & SandLoop.RemoteConfig.LevelDesignConfig"
+    },
+    "adjustPixelCollectRange": {
+      "value": 0,
+      "status": "Configuration confirmed",
+      "evidence": "TextAsset 'config' -> SandLoop.RemoteConfig.LevelDesignConfig"
+    },
+    "adjustPixelSearchRange": {
+      "value": 0,
+      "status": "Configuration confirmed",
+      "evidence": "TextAsset 'config' -> SandLoop.RemoteConfig.LevelDesignConfig"
+    },
+    "per_level_override_fields": {
+      "suctionRowCount": 0,
+      "checkRowCount": 0,
+      "status": "Configuration confirmed",
+      "evidence": "pinned_level_snapshot.json & AddSlotBoosterConfig.tutorialLevelJson (0 = use GameCoreConfig/LevelDesignConfig default)"
+    }
+  },
+  "revive_and_fail": {
+    "baseCost_coinReviveCost": {
+      "value": 900,
+      "status": "Configuration confirmed",
+      "evidence": "TextAsset 'config' -> SandLoop.RemoteConfig.GameEconomyConfig.coinReviveCost"
+    },
+    "stepCost_coinLoseStreak": {
+      "value": 1000,
+      "status": "Configuration confirmed",
+      "evidence": "TextAsset 'config' -> SandLoop.RemoteConfig.GameEconomyConfig.coinLoseStreak"
+    },
+    "maxCost_coinLoseStreakMax": {
+      "value": 2900,
+      "status": "Configuration confirmed",
+      "evidence": "TextAsset 'config' -> SandLoop.RemoteConfig.GameEconomyConfig.coinLoseStreakMax"
+    },
+    "reviveBucketCount": {
+      "value": 1,
+      "clamped_range": [1, 4],
+      "status": "Configuration confirmed & Native code confirmed",
+      "evidence": "GameEconomyConfig.reviveBucketCount=1; ReviveCostService::get_ReviveBucketCount (0x043d34f8) clamps to [1, 4]"
+    },
+    "revive_cost_formula": "min(baseCost + stepCost * paidRevivesUsed, maxCost) -> 900, 1900, 2900",
+    "lose_delay_seconds": {
+      "second_chance_enabled": 0.6,
+      "second_chance_disabled": 1.5,
+      "status": "Native code confirmed",
+      "evidence": "SandCollector::GetLoseDelaySeconds (0x04242550)"
+    },
+    "fsLogicV2Enable": {
+      "value": true,
+      "status": "Configuration confirmed",
+      "evidence": "TextAsset 'config' -> SandLoop.RemoteConfig.FsLogicRemoteConfigByGroups (Note: GameCoreConfig has fsLogicV2Enable=false, overridden by FsLogicRemoteConfigByGroups)"
+    }
+  }
+}

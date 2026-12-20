@@ -1,0 +1,2530 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M3",
+  "generatedBy": "scripts/m3-build-db.mjs (curated findings + scripts/m3-analysis.mjs statistics)",
+  "access": {
+    "deviceConnected": true,
+    "device": "V8H6R49LRC7DEA85 (RMX3571, 1080x2408), game com.pc.sand.loop v1.20.0 (versionCode 814)",
+    "emulatorAvailable": false,
+    "apk": "D:\\Sand Loop.apk (base APK only, 228,929,687 bytes, 0 native .so) + device-pulled split_config.arm64_v8a.apk (56,695,355 bytes, sha256 e3c0aa0edac47658950b7720c95f2fce12b85c043c7e23302aeb383f66fa0bd8) containing libil2cpp.so (162,592,056 bytes)",
+    "splitsFound": true,
+    "runtimeExperimentsPossible": true,
+    "reaMcpAvailable": false,
+    "nativeDecompilation": "libil2cpp.so obtained; Il2CppDumper/Ghidra not yet run (installed 1.20.0 metadata differs from 1.19.0 snapshot)"
+  },
+  "evidenceClasses": [
+    "static-asset",
+    "extracted-config",
+    "decompiled-method-name",
+    "runtime-observed",
+    "inferred",
+    "unknown"
+  ],
+  "confidenceScale": [
+    "Confirmed",
+    "Strongly supported",
+    "Inferred",
+    "Unknown"
+  ],
+  "statistics": {
+    "capacityBestGlobalK": {
+      "type1": {
+        "K": 40,
+        "match": 0.29217663761872126,
+        "total": 10213
+      },
+      "value>=0": {
+        "K": 35,
+        "match": 0.2661314011553902,
+        "total": 10213
+      },
+      "type1+type2value": {
+        "K": 40,
+        "match": 0.26760011749730733,
+        "total": 10213
+      },
+      "type1_ratio": {
+        "min": 1,
+        "p10": 20.8,
+        "p25": 27,
+        "median": 34.25,
+        "p75": 43.75,
+        "p90": 58.5,
+        "max": 326.5,
+        "zeroBucketColors": 85,
+        "totalColorSlots": 10213
+      }
+    },
+    "suction": {
+      "suctionDist": {
+        "0": 1548,
+        "3": 1,
+        "4": 127,
+        "5": 2,
+        "6": 45,
+        "7": 3,
+        "8": 7,
+        "10": 7
+      },
+      "checkDist": {
+        "0": 1550,
+        "1": 18,
+        "2": 9,
+        "3": 1,
+        "4": 109,
+        "5": 2,
+        "6": 44,
+        "7": 1,
+        "8": 6
+      },
+      "jointTop": [
+        [
+          "0/0",
+          1548
+        ],
+        [
+          "4/4",
+          109
+        ],
+        [
+          "6/6",
+          43
+        ],
+        [
+          "4/1",
+          9
+        ],
+        [
+          "4/2",
+          9
+        ],
+        [
+          "10/1",
+          7
+        ],
+        [
+          "8/8",
+          6
+        ],
+        [
+          "5/5",
+          2
+        ],
+        [
+          "6/0",
+          2
+        ],
+        [
+          "8/1",
+          1
+        ],
+        [
+          "7/1",
+          1
+        ],
+        [
+          "7/7",
+          1
+        ]
+      ],
+      "suctionEqualsCheck": 1710,
+      "suctionNonzero": 192,
+      "firstSuction": [
+        {
+          "pos": 1,
+          "name": "SL_0001",
+          "suction": 10,
+          "check": 1,
+          "tutorialType": 10
+        },
+        {
+          "pos": 2,
+          "name": "SL_0002",
+          "suction": 10,
+          "check": 1,
+          "tutorialType": 0
+        },
+        {
+          "pos": 3,
+          "name": "SL_0003",
+          "suction": 10,
+          "check": 1,
+          "tutorialType": 0
+        },
+        {
+          "pos": 4,
+          "name": "SL_0004",
+          "suction": 10,
+          "check": 1,
+          "tutorialType": 0
+        },
+        {
+          "pos": 5,
+          "name": "SL_0005",
+          "suction": 10,
+          "check": 1,
+          "tutorialType": 20
+        },
+        {
+          "pos": 6,
+          "name": "SL_0006",
+          "suction": 8,
+          "check": 1,
+          "tutorialType": 0
+        },
+        {
+          "pos": 7,
+          "name": "SL_0007",
+          "suction": 7,
+          "check": 1,
+          "tutorialType": 0
+        },
+        {
+          "pos": 9,
+          "name": "SL_0009",
+          "suction": 7,
+          "check": 7,
+          "tutorialType": 0
+        }
+      ],
+      "stepDist": {
+        "1": 131,
+        "4": 1504,
+        "5": 105
+      },
+      "diagDist": {
+        "1": 235,
+        "3": 1505
+      }
+    },
+    "eligibility": {
+      "dirCounts": {
+        "0": 8177,
+        "1": 51145,
+        "2": 4613,
+        "3": 5413
+      },
+      "typeCounts": {
+        "0": 4687,
+        "1": 48135,
+        "2": 11777,
+        "30": 1286,
+        "40": 1129,
+        "50": 231,
+        "60": 480,
+        "70": 205,
+        "80": 190,
+        "110": 533,
+        "120": 446,
+        "130": 146,
+        "220": 4,
+        "250": 99
+      },
+      "flagFirst": {
+        "isLock": 5,
+        "isSticky": 41,
+        "isDouble": null,
+        "isSwitch": 51,
+        "isMix": null
+      },
+      "typeFirst": {
+        "0": {
+          "pos": 1,
+          "name": "SL_0001"
+        },
+        "1": {
+          "pos": 1,
+          "name": "SL_0001"
+        },
+        "2": {
+          "pos": 2,
+          "name": "SL_0002"
+        },
+        "30": {
+          "pos": 10,
+          "name": "SL_0011"
+        },
+        "40": {
+          "pos": 15,
+          "name": "SL_0021"
+        },
+        "50": {
+          "pos": 21,
+          "name": "SL_0031"
+        },
+        "60": {
+          "pos": 21,
+          "name": "SL_0031"
+        },
+        "70": {
+          "pos": 31,
+          "name": "SL_0041"
+        },
+        "80": {
+          "pos": 31,
+          "name": "SL_0041"
+        },
+        "110": {
+          "pos": 61,
+          "name": "SL_0091"
+        },
+        "120": {
+          "pos": 121,
+          "name": "SL_0511"
+        },
+        "130": {
+          "pos": 121,
+          "name": "SL_0511"
+        },
+        "220": {
+          "pos": 142,
+          "name": "SL_1522"
+        },
+        "250": {
+          "pos": 101,
+          "name": "SL_1501"
+        }
+      }
+    },
+    "representativeLevels": {
+      "1": {
+        "name": "SL_0001",
+        "guid": "70f117f413224612ba84570c469c1951",
+        "difficulty": 0,
+        "tutorialType": 10,
+        "tutorialText": "tut_firstplay",
+        "suctionRowCount": 10,
+        "checkRowCount": 1,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x4",
+        "colors": [
+          608,
+          416
+        ],
+        "type1BucketsPerColor": {
+          "0": 3,
+          "1": 3
+        },
+        "typesPresent": {
+          "0": 14,
+          "1": 6
+        },
+        "dirsPresent": {
+          "0": 14,
+          "1": 6
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {}
+      },
+      "2": {
+        "name": "SL_0002",
+        "guid": "0f886c2642c84a159278bf489925cc5f",
+        "difficulty": 0,
+        "tutorialType": 0,
+        "tutorialText": "",
+        "suctionRowCount": 10,
+        "checkRowCount": 1,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x4",
+        "colors": [
+          807,
+          111,
+          106
+        ],
+        "type1BucketsPerColor": {
+          "0": 6,
+          "1": 2,
+          "2": 2
+        },
+        "typesPresent": {
+          "0": 5,
+          "1": 10,
+          "2": 5
+        },
+        "dirsPresent": {
+          "0": 5,
+          "1": 15
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {}
+      },
+      "4": {
+        "name": "SL_0004",
+        "guid": "45b730c6311148dc8d6c462cff6361e8",
+        "difficulty": 0,
+        "tutorialType": 0,
+        "tutorialText": "",
+        "suctionRowCount": 10,
+        "checkRowCount": 1,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x4",
+        "colors": [
+          686,
+          114,
+          32,
+          192
+        ],
+        "type1BucketsPerColor": {
+          "0": 6,
+          "1": 1,
+          "2": 1,
+          "3": 2
+        },
+        "typesPresent": {
+          "0": 5,
+          "1": 10,
+          "2": 5
+        },
+        "dirsPresent": {
+          "0": 5,
+          "1": 15
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {}
+      },
+      "5": {
+        "name": "SL_0005",
+        "guid": "a955acc01a0c4b648e80f3df70856c78",
+        "difficulty": 0,
+        "tutorialType": 20,
+        "tutorialText": "tut_hidden",
+        "suctionRowCount": 10,
+        "checkRowCount": 1,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x4",
+        "colors": [
+          725,
+          100,
+          93,
+          106
+        ],
+        "type1BucketsPerColor": {
+          "0": 10,
+          "1": 1,
+          "2": 2,
+          "3": 1
+        },
+        "typesPresent": {
+          "0": 2,
+          "1": 14,
+          "2": 4
+        },
+        "dirsPresent": {
+          "0": 2,
+          "1": 18
+        },
+        "flagsPresent": {
+          "isLock": 5
+        },
+        "mechanicsPresent": {}
+      },
+      "6": {
+        "name": "SL_0006",
+        "guid": "82797f715b134fab98ac540565fa743a",
+        "difficulty": 0,
+        "tutorialType": 0,
+        "tutorialText": "",
+        "suctionRowCount": 8,
+        "checkRowCount": 1,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x4",
+        "colors": [
+          626,
+          130,
+          244,
+          24
+        ],
+        "type1BucketsPerColor": {
+          "0": 7,
+          "1": 2,
+          "2": 1,
+          "3": 1
+        },
+        "typesPresent": {
+          "1": 11,
+          "2": 9
+        },
+        "dirsPresent": {
+          "1": 20
+        },
+        "flagsPresent": {
+          "isLock": 5
+        },
+        "mechanicsPresent": {}
+      },
+      "8": {
+        "name": "SL_0008",
+        "guid": "19109d8c66a348a48c861777a306ccf7",
+        "difficulty": 0,
+        "tutorialType": 0,
+        "tutorialText": "",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x4",
+        "colors": [
+          631,
+          167,
+          195,
+          31
+        ],
+        "type1BucketsPerColor": {
+          "0": 8,
+          "1": 2,
+          "2": 3,
+          "3": 1
+        },
+        "typesPresent": {
+          "1": 14,
+          "2": 6
+        },
+        "dirsPresent": {
+          "1": 20
+        },
+        "flagsPresent": {
+          "isLock": 6
+        },
+        "mechanicsPresent": {}
+      },
+      "10": {
+        "name": "SL_0011",
+        "guid": "62c61736dc3147a98993a0fcb91f2df9",
+        "difficulty": 0,
+        "tutorialType": 20,
+        "tutorialText": "tut_stack",
+        "suctionRowCount": 6,
+        "checkRowCount": 6,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x4",
+        "colors": [
+          521,
+          188,
+          253,
+          62
+        ],
+        "type1BucketsPerColor": {
+          "0": 2,
+          "1": 1,
+          "2": 3,
+          "3": 3
+        },
+        "typesPresent": {
+          "0": 8,
+          "1": 9,
+          "2": 2,
+          "30": 1
+        },
+        "dirsPresent": {
+          "0": 19,
+          "1": 1
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {}
+      },
+      "11": {
+        "name": "SL_0010",
+        "guid": "5c3d0fc19eb54e5da45e0cac4b8b5afe",
+        "difficulty": 0,
+        "tutorialType": 0,
+        "tutorialText": "",
+        "suctionRowCount": 6,
+        "checkRowCount": 6,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x5",
+        "colors": [
+          222,
+          311,
+          371,
+          120
+        ],
+        "type1BucketsPerColor": {
+          "0": 5,
+          "1": 7,
+          "2": 5,
+          "3": 5
+        },
+        "typesPresent": {
+          "1": 22,
+          "2": 3
+        },
+        "dirsPresent": {
+          "1": 25
+        },
+        "flagsPresent": {
+          "isLock": 6
+        },
+        "mechanicsPresent": {}
+      },
+      "15": {
+        "name": "SL_0021",
+        "guid": "af7c7318f9b3486e928370a0cbef8a6e",
+        "difficulty": 0,
+        "tutorialType": 20,
+        "tutorialText": "tut_ice",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x5",
+        "colors": [
+          788,
+          92,
+          8,
+          136
+        ],
+        "type1BucketsPerColor": {
+          "0": 5,
+          "1": 4,
+          "2": 2,
+          "3": 5
+        },
+        "typesPresent": {
+          "1": 16,
+          "2": 8,
+          "40": 1
+        },
+        "dirsPresent": {
+          "1": 25
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {}
+      },
+      "16": {
+        "name": "SL_0016_plus_one_tutorial",
+        "guid": "67ab0797e58c48eb86dac3ad3bbf691f",
+        "difficulty": 0,
+        "tutorialType": 0,
+        "tutorialText": "",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "6x6",
+        "colors": [
+          204,
+          480,
+          124,
+          216
+        ],
+        "type1BucketsPerColor": {
+          "0": 7,
+          "1": 11,
+          "2": 2,
+          "3": 3
+        },
+        "typesPresent": {
+          "0": 2,
+          "1": 23,
+          "2": 11
+        },
+        "dirsPresent": {
+          "1": 36
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {
+          "beltBucketData": 4
+        }
+      },
+      "17": {
+        "name": "SL_0017_v1",
+        "guid": "8733522449e54ae88a86bcc1fcd60835",
+        "difficulty": 1,
+        "tutorialType": 0,
+        "tutorialText": "",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "6x6",
+        "colors": [
+          600,
+          125,
+          242,
+          57
+        ],
+        "type1BucketsPerColor": {
+          "0": 7,
+          "1": 4,
+          "2": 7,
+          "3": 5
+        },
+        "typesPresent": {
+          "1": 23,
+          "2": 9,
+          "30": 2,
+          "40": 2
+        },
+        "dirsPresent": {
+          "1": 6,
+          "2": 30
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {}
+      },
+      "20": {
+        "name": "SL_0018_tag",
+        "guid": "6fae38fb683b47d98bd036bd2a4370b9",
+        "difficulty": 0,
+        "tutorialType": 0,
+        "tutorialText": "",
+        "suctionRowCount": 4,
+        "checkRowCount": 4,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "6x6",
+        "colors": [
+          259,
+          286,
+          50,
+          240,
+          189
+        ],
+        "type1BucketsPerColor": {
+          "0": 7,
+          "1": 7,
+          "2": 3,
+          "3": 5,
+          "4": 7
+        },
+        "typesPresent": {
+          "1": 29,
+          "2": 4,
+          "30": 3
+        },
+        "dirsPresent": {
+          "1": 19,
+          "3": 17
+        },
+        "flagsPresent": {
+          "isLock": 10
+        },
+        "mechanicsPresent": {}
+      },
+      "21": {
+        "name": "SL_0031",
+        "guid": "3a3f65515542418eafb11540eece8c7f",
+        "difficulty": 0,
+        "tutorialType": 20,
+        "tutorialText": "tut_pin",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x5",
+        "colors": [
+          587,
+          197,
+          228,
+          12
+        ],
+        "type1BucketsPerColor": {
+          "0": 5,
+          "1": 3,
+          "2": 5,
+          "3": 3
+        },
+        "typesPresent": {
+          "1": 16,
+          "2": 6,
+          "50": 1,
+          "60": 2
+        },
+        "dirsPresent": {
+          "3": 25
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {}
+      },
+      "30": {
+        "name": "SL_0025_tag",
+        "guid": "e81d832f7b42460a8e60a92e2cbc9041",
+        "difficulty": 2,
+        "tutorialType": 0,
+        "tutorialText": "",
+        "suctionRowCount": 4,
+        "checkRowCount": 4,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x6",
+        "colors": [
+          454,
+          127,
+          207,
+          181,
+          55
+        ],
+        "type1BucketsPerColor": {
+          "0": 4,
+          "1": 4,
+          "2": 5,
+          "3": 5,
+          "4": 4
+        },
+        "typesPresent": {
+          "1": 22,
+          "2": 3,
+          "30": 1,
+          "40": 4
+        },
+        "dirsPresent": {
+          "0": 2,
+          "1": 28
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {}
+      },
+      "31": {
+        "name": "SL_0041",
+        "guid": "b2e30657facb43e28dce99ee2d75c4f5",
+        "difficulty": 0,
+        "tutorialType": 20,
+        "tutorialText": "tut_key",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x5",
+        "colors": [
+          229,
+          132,
+          367,
+          296
+        ],
+        "type1BucketsPerColor": {
+          "0": 3,
+          "1": 3,
+          "2": 2,
+          "3": 2
+        },
+        "typesPresent": {
+          "1": 10,
+          "2": 13,
+          "70": 1,
+          "80": 1
+        },
+        "dirsPresent": {
+          "1": 25
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {}
+      },
+      "41": {
+        "name": "SL_0051",
+        "guid": "ca15d0335e134a128be64130170bbe20",
+        "difficulty": 0,
+        "tutorialType": 20,
+        "tutorialText": "tut_sticky",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "6x5",
+        "colors": [
+          213,
+          107,
+          380,
+          301,
+          23
+        ],
+        "type1BucketsPerColor": {
+          "0": 5,
+          "1": 3,
+          "2": 7,
+          "3": 8,
+          "4": 1
+        },
+        "typesPresent": {
+          "1": 24,
+          "2": 4,
+          "70": 1,
+          "80": 1
+        },
+        "dirsPresent": {
+          "0": 1,
+          "1": 18,
+          "2": 6,
+          "3": 5
+        },
+        "flagsPresent": {
+          "isSticky": 12
+        },
+        "mechanicsPresent": {}
+      },
+      "51": {
+        "name": "SL_0071",
+        "guid": "b387e877ce554cd9a89b87763bd114c0",
+        "difficulty": 0,
+        "tutorialType": 20,
+        "tutorialText": "tut_color_switch",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x5",
+        "colors": [
+          361,
+          101,
+          229,
+          134,
+          199
+        ],
+        "type1BucketsPerColor": {
+          "0": 6,
+          "1": 2,
+          "2": 5,
+          "3": 2,
+          "4": 3
+        },
+        "typesPresent": {
+          "1": 18,
+          "2": 5,
+          "30": 2
+        },
+        "dirsPresent": {
+          "0": 2,
+          "1": 23
+        },
+        "flagsPresent": {
+          "isSwitch": 4
+        },
+        "mechanicsPresent": {}
+      },
+      "61": {
+        "name": "SL_0091",
+        "guid": "bbd9f18c0b3e43efbe3b670fd36ab792",
+        "difficulty": 0,
+        "tutorialType": 20,
+        "tutorialText": "tut_basket",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x5",
+        "colors": [
+          438,
+          112,
+          250,
+          224
+        ],
+        "type1BucketsPerColor": {
+          "0": 7,
+          "1": 3,
+          "2": 4,
+          "3": 4
+        },
+        "typesPresent": {
+          "0": 2,
+          "1": 18,
+          "2": 4,
+          "110": 1
+        },
+        "dirsPresent": {
+          "0": 2,
+          "1": 23
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {}
+      },
+      "71": {
+        "name": "SL_0141",
+        "guid": "6ad75684ff5d4283927cdf8dc5d0b0d6",
+        "difficulty": 0,
+        "tutorialType": 20,
+        "tutorialText": "tut_cloth",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x5",
+        "colors": [
+          125,
+          388,
+          84,
+          312,
+          115
+        ],
+        "type1BucketsPerColor": {
+          "0": 5,
+          "1": 6,
+          "2": 2,
+          "3": 5,
+          "4": 2
+        },
+        "typesPresent": {
+          "1": 20,
+          "2": 5
+        },
+        "dirsPresent": {
+          "1": 25
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {
+          "obstacleDatas": 1,
+          "clothData": 1
+        }
+      },
+      "81": {
+        "name": "SL_0311",
+        "guid": "ae5f0baaea90414f867a282c123e8806",
+        "difficulty": 0,
+        "tutorialType": 20,
+        "tutorialText": "tut_treadmill",
+        "suctionRowCount": 8,
+        "checkRowCount": 8,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x5",
+        "colors": [
+          305,
+          179,
+          212,
+          328
+        ],
+        "type1BucketsPerColor": {
+          "0": 4,
+          "1": 2,
+          "2": 4,
+          "3": 2
+        },
+        "typesPresent": {
+          "0": 8,
+          "1": 12,
+          "2": 2,
+          "30": 3
+        },
+        "dirsPresent": {
+          "0": 17,
+          "1": 8
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {
+          "treadMillData": 12
+        }
+      },
+      "91": {
+        "name": "SL_0411",
+        "guid": "37c94f5d0b654c67abc9d9328bba2b20",
+        "difficulty": 0,
+        "tutorialType": 20,
+        "tutorialText": "tut_elevator",
+        "suctionRowCount": 8,
+        "checkRowCount": 8,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x5",
+        "colors": [
+          284,
+          408,
+          290,
+          42
+        ],
+        "type1BucketsPerColor": {
+          "0": 2,
+          "1": 3,
+          "2": 3,
+          "3": 2
+        },
+        "typesPresent": {
+          "0": 13,
+          "1": 10,
+          "2": 2
+        },
+        "dirsPresent": {
+          "0": 9,
+          "1": 16
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {
+          "elevatorData": 1
+        }
+      },
+      "101": {
+        "name": "SL_1501",
+        "guid": "a08be4325e57436c9133353d8d3b3153",
+        "difficulty": 0,
+        "tutorialType": 20,
+        "tutorialText": "tut_painting_lock",
+        "suctionRowCount": 10,
+        "checkRowCount": 1,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x5",
+        "colors": [
+          400,
+          231,
+          229,
+          164
+        ],
+        "type1BucketsPerColor": {
+          "0": 3,
+          "1": 4,
+          "2": 4,
+          "3": 3
+        },
+        "typesPresent": {
+          "1": 14,
+          "2": 8,
+          "250": 3
+        },
+        "dirsPresent": {
+          "1": 25
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {}
+      },
+      "111": {
+        "name": "SL_1509",
+        "guid": "87d5bff3a393442e90f2a8b7c3854793",
+        "difficulty": 0,
+        "tutorialType": 0,
+        "tutorialText": "",
+        "suctionRowCount": 4,
+        "checkRowCount": 4,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "7x7",
+        "colors": [
+          38,
+          128,
+          588,
+          102,
+          168
+        ],
+        "type1BucketsPerColor": {
+          "0": 4,
+          "1": 5,
+          "2": 4,
+          "3": 2,
+          "4": 9
+        },
+        "typesPresent": {
+          "1": 24,
+          "2": 11,
+          "30": 4,
+          "40": 2,
+          "50": 2,
+          "60": 5,
+          "250": 1
+        },
+        "dirsPresent": {
+          "1": 34,
+          "2": 1,
+          "3": 14
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {}
+      },
+      "121": {
+        "name": "SL_0511",
+        "guid": "5dee4952f2694ba1b339de4ec9cf8c1f",
+        "difficulty": 0,
+        "tutorialType": 20,
+        "tutorialText": "tut_locked_chain",
+        "suctionRowCount": 8,
+        "checkRowCount": 8,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x5",
+        "colors": [
+          748,
+          100,
+          150,
+          26
+        ],
+        "type1BucketsPerColor": {
+          "0": 8,
+          "1": 3,
+          "2": 4,
+          "3": 1
+        },
+        "typesPresent": {
+          "1": 16,
+          "2": 5,
+          "120": 3,
+          "130": 1
+        },
+        "dirsPresent": {
+          "1": 4,
+          "2": 11,
+          "3": 10
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {}
+      },
+      "141": {
+        "name": "SL_1521",
+        "guid": "063013b0db3c40b680f5d1754dd1c8ba",
+        "difficulty": 0,
+        "tutorialType": 20,
+        "tutorialText": "tut_pufferfish",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x5",
+        "colors": [
+          147,
+          398,
+          111,
+          368
+        ],
+        "type1BucketsPerColor": {
+          "0": 5,
+          "1": 3,
+          "2": 3,
+          "3": 4
+        },
+        "typesPresent": {
+          "0": 10,
+          "1": 15
+        },
+        "dirsPresent": {
+          "0": 10,
+          "1": 15
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {
+          "obstacleDatas": 1
+        }
+      },
+      "151": {
+        "name": "SL_1526",
+        "guid": "9a8a3c615d85456fae35d64daafba773",
+        "difficulty": 0,
+        "tutorialType": 0,
+        "tutorialText": "",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "7x8",
+        "colors": [
+          283,
+          212,
+          103,
+          371,
+          55
+        ],
+        "type1BucketsPerColor": {
+          "0": 11,
+          "1": 9,
+          "2": 5,
+          "3": 12,
+          "4": 1
+        },
+        "typesPresent": {
+          "0": 2,
+          "1": 38,
+          "2": 14,
+          "30": 2
+        },
+        "dirsPresent": {
+          "0": 35,
+          "1": 21
+        },
+        "flagsPresent": {
+          "isLock": 14
+        },
+        "mechanicsPresent": {
+          "obstacleDatas": 1
+        }
+      },
+      "161": {
+        "name": "SL_1541",
+        "guid": "1a82971080d949c68cfe49afa5d9e86a",
+        "difficulty": 0,
+        "tutorialType": 20,
+        "tutorialText": "tut_seashell",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "7x7",
+        "colors": [
+          492,
+          329,
+          203
+        ],
+        "type1BucketsPerColor": {
+          "0": 3,
+          "1": 5,
+          "2": 4
+        },
+        "typesPresent": {
+          "1": 12,
+          "2": 37
+        },
+        "dirsPresent": {
+          "1": 49
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {
+          "sandShellData": 3,
+          "shellBucketLockData": 3
+        }
+      },
+      "181": {
+        "name": "SL_1561",
+        "guid": "7bbf6770eb794d25801d35a5110e784b",
+        "difficulty": 0,
+        "tutorialType": 0,
+        "tutorialText": "tut_dualbucket",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 5,
+        "diagonallyMoveStep": 1,
+        "board": "7x7",
+        "colors": [
+          322,
+          137,
+          188,
+          377
+        ],
+        "type1BucketsPerColor": {
+          "0": 4,
+          "1": 3,
+          "2": 4,
+          "3": 4
+        },
+        "typesPresent": {
+          "1": 15,
+          "2": 34
+        },
+        "dirsPresent": {
+          "1": 49
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {
+          "multiBucketData": 3
+        }
+      },
+      "201": {
+        "name": "SL_1581",
+        "guid": "932d527cc87745a8bbe7dd1325233bb5",
+        "difficulty": 0,
+        "tutorialType": 0,
+        "tutorialText": "tut_brick_wall",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 5,
+        "diagonallyMoveStep": 1,
+        "board": "5x6",
+        "colors": [
+          78,
+          328,
+          68,
+          550
+        ],
+        "type1BucketsPerColor": {
+          "0": 4,
+          "1": 9,
+          "2": 4,
+          "3": 11
+        },
+        "typesPresent": {
+          "1": 28,
+          "2": 2
+        },
+        "dirsPresent": {
+          "1": 30
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {
+          "brickWallData": 3
+        }
+      },
+      "221": {
+        "name": "SL_1601",
+        "guid": "db39d31e5d294a8eb69f9a1202bd1746",
+        "difficulty": 0,
+        "tutorialType": 0,
+        "tutorialText": "tut_boxblocker",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 5,
+        "diagonallyMoveStep": 1,
+        "board": "7x7",
+        "colors": [
+          360,
+          373,
+          75,
+          216
+        ],
+        "type1BucketsPerColor": {
+          "0": 10,
+          "1": 8,
+          "2": 4,
+          "3": 7
+        },
+        "typesPresent": {
+          "0": 5,
+          "1": 29,
+          "2": 15
+        },
+        "dirsPresent": {
+          "1": 49
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {
+          "boxBlockerData": 4
+        }
+      },
+      "241": {
+        "name": "SL_1621",
+        "guid": "2c39845a97a544f69b268da297647d1f",
+        "difficulty": 0,
+        "tutorialType": 20,
+        "tutorialText": "tut_laser",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 1,
+        "diagonallyMoveStep": 1,
+        "board": "7x7",
+        "colors": [
+          784,
+          210,
+          30
+        ],
+        "type1BucketsPerColor": {
+          "0": 15,
+          "1": 8,
+          "2": 4
+        },
+        "typesPresent": {
+          "0": 8,
+          "1": 27,
+          "2": 14
+        },
+        "dirsPresent": {
+          "1": 49
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {
+          "laserData": 2
+        }
+      },
+      "301": {
+        "name": "SL_1641",
+        "guid": "5e18b46bbcbf4ba784a92261b561d85c",
+        "difficulty": 0,
+        "tutorialType": 20,
+        "tutorialText": "tut_windmill",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 1,
+        "diagonallyMoveStep": 1,
+        "board": "5x4",
+        "colors": [
+          372,
+          294,
+          358
+        ],
+        "type1BucketsPerColor": {
+          "0": 5,
+          "1": 3,
+          "2": 5
+        },
+        "typesPresent": {
+          "0": 3,
+          "1": 13,
+          "2": 4
+        },
+        "dirsPresent": {
+          "1": 20
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {
+          "windmillData": 1
+        }
+      },
+      "311": {
+        "name": "SL_1651",
+        "guid": "ceec50c322904827838ea60adb919c8b",
+        "difficulty": 0,
+        "tutorialType": 0,
+        "tutorialText": "",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 1,
+        "diagonallyMoveStep": 1,
+        "board": "7x7",
+        "colors": [
+          423,
+          318,
+          11,
+          136,
+          136
+        ],
+        "type1BucketsPerColor": {
+          "0": 12,
+          "1": 4,
+          "2": 3,
+          "3": 4,
+          "4": 6
+        },
+        "typesPresent": {
+          "0": 2,
+          "1": 29,
+          "2": 12,
+          "50": 2,
+          "60": 4
+        },
+        "dirsPresent": {
+          "1": 45,
+          "3": 4
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {
+          "obstacleDatas": 2
+        }
+      },
+      "351": {
+        "name": "SL_1661",
+        "guid": "37f0728e600b441b942a79c0900dec69",
+        "difficulty": 0,
+        "tutorialType": 0,
+        "tutorialText": "tut_pillar",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 1,
+        "diagonallyMoveStep": 1,
+        "board": "4x4",
+        "colors": [
+          674,
+          51,
+          299
+        ],
+        "type1BucketsPerColor": {
+          "0": 8,
+          "1": 2,
+          "2": 6
+        },
+        "typesPresent": {
+          "1": 16
+        },
+        "dirsPresent": {
+          "1": 16
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {
+          "pillarData": 2
+        }
+      },
+      "401": {
+        "name": "SL_1681",
+        "guid": "f9d4a54593b844c59e412c083e24cc29",
+        "difficulty": 0,
+        "tutorialType": 20,
+        "tutorialText": "tut_jellybucket",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 1,
+        "diagonallyMoveStep": 1,
+        "board": "4x5",
+        "colors": [
+          548,
+          177,
+          299
+        ],
+        "type1BucketsPerColor": {
+          "0": 7,
+          "1": 1,
+          "2": 5
+        },
+        "typesPresent": {
+          "1": 13,
+          "2": 7
+        },
+        "dirsPresent": {
+          "1": 20
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {
+          "jellyBucketData": 2
+        }
+      },
+      "411": {
+        "name": "SL_1691",
+        "guid": "1829ed1a7b82425ca60146f324d6fc68",
+        "difficulty": 0,
+        "tutorialType": 0,
+        "tutorialText": "",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 1,
+        "diagonallyMoveStep": 1,
+        "board": "7x7",
+        "colors": [
+          579,
+          18,
+          169,
+          145,
+          113
+        ],
+        "type1BucketsPerColor": {
+          "0": 17,
+          "1": 2,
+          "2": 7,
+          "3": 8,
+          "4": 5
+        },
+        "typesPresent": {
+          "1": 39,
+          "2": 10
+        },
+        "dirsPresent": {
+          "1": 49
+        },
+        "flagsPresent": {
+          "isSwitch": 6
+        },
+        "mechanicsPresent": {
+          "pillarData": 3
+        }
+      },
+      "511": {
+        "name": "SL_0491",
+        "guid": "6cc8b4fda02845a894da9fc9c8f15c21",
+        "difficulty": 0,
+        "tutorialType": 0,
+        "tutorialText": "",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x5",
+        "colors": [
+          125,
+          85,
+          120,
+          461,
+          233
+        ],
+        "type1BucketsPerColor": {
+          "0": 4,
+          "1": 2,
+          "2": 3,
+          "3": 10,
+          "4": 6
+        },
+        "typesPresent": {
+          "1": 25
+        },
+        "dirsPresent": {
+          "1": 25
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {}
+      },
+      "1501": {
+        "name": "SL_1481",
+        "guid": "10db63d350494ef1904366ad2958a8ce",
+        "difficulty": 0,
+        "tutorialType": 0,
+        "tutorialText": "",
+        "suctionRowCount": 0,
+        "checkRowCount": 0,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "6x6",
+        "colors": [
+          370,
+          119,
+          195,
+          269,
+          71
+        ],
+        "type1BucketsPerColor": {
+          "0": 13,
+          "1": 4,
+          "2": 7,
+          "3": 9,
+          "4": 2
+        },
+        "typesPresent": {
+          "1": 35,
+          "2": 1
+        },
+        "dirsPresent": {
+          "1": 32,
+          "2": 2,
+          "3": 2
+        },
+        "flagsPresent": {
+          "isSticky": 4
+        },
+        "mechanicsPresent": {
+          "clothData": 2
+        }
+      },
+      "1521": {
+        "name": "SL_1501",
+        "guid": "a08be4325e57436c9133353d8d3b3153",
+        "difficulty": 0,
+        "tutorialType": 20,
+        "tutorialText": "tut_painting_lock",
+        "suctionRowCount": 10,
+        "checkRowCount": 1,
+        "straightMoveStep": 4,
+        "diagonallyMoveStep": 3,
+        "board": "5x5",
+        "colors": [
+          400,
+          231,
+          229,
+          164
+        ],
+        "type1BucketsPerColor": {
+          "0": 3,
+          "1": 4,
+          "2": 4,
+          "3": 3
+        },
+        "typesPresent": {
+          "1": 14,
+          "2": 8,
+          "250": 3
+        },
+        "dirsPresent": {
+          "1": 25
+        },
+        "flagsPresent": {},
+        "mechanicsPresent": {}
+      }
+    }
+  },
+  "findings": [
+    {
+      "name": "runtime_access",
+      "behaviour": "No Android device/emulator attached (adb devices empty; no emulator binary); supplied base APK contains zero native .so libraries, so the original game could not be launched anywhere in this environment. All \u00a75 runtime experiments were therefore impossible; findings are static-analysis only.",
+      "evidence": "adb devices (empty); zipfile inventory of D:\\Sand Loop.apk: 2,468 entries, 0 .so, global-metadata.dat present",
+      "evidenceClass": "static-asset",
+      "level": null,
+      "confidence": "Confirmed",
+      "outstanding": "Provide device/emulator + complete split APK set (incl. arm64 libil2cpp.so) to run experiments."
+    },
+    {
+      "name": "apk_identity",
+      "behaviour": "Package com.pc.sand.loop, versionName 1.19.0, Unity 6000.3.14f1, IL2CPP metadata v39. Base APK only; no split APKs (.apks/split_*) found on disk.",
+      "evidence": "AndroidManifest.xml in APK; data.unity3d UnityFS header; extracted/metadata_strings_all.txt",
+      "evidenceClass": "static-asset",
+      "level": null,
+      "confidence": "Confirmed",
+      "outstanding": "Version code and split completeness unverified."
+    },
+    {
+      "name": "native_code_absent",
+      "behaviour": "No libil2cpp.so in APK \u2192 no decompiled method bodies (Il2CppDumper/Ghidra impossible). Method evidence below is names/strings from global-metadata.dat only.",
+      "evidence": "zipfile inventory (0 .so)",
+      "evidenceClass": "static-asset",
+      "level": null,
+      "confidence": "Confirmed",
+      "outstanding": "Need config/arm64 split with libil2cpp.so matching metadata v39."
+    },
+    {
+      "name": "rea_tooling",
+      "behaviour": "REA MCP tools were not registered in this session; no rea CLI on PATH. Used local UnityPy/python/node mining per skill CLI-fallback guidance (JS-ASAR fallback not applicable to IL2CPP APK).",
+      "evidence": "environment tool list; Get-Command rea (absent)",
+      "evidenceClass": "static-asset",
+      "level": null,
+      "confidence": "Confirmed",
+      "outstanding": "Register REA MCP or supply Il2CppDumper output for method-body analysis."
+    },
+    {
+      "name": "bucket_board_model",
+      "behaviour": "Level = 32x32 sand (1024 grains) + bucket board gridSize x cellData. Every cell: type, value (colour index or -1), isLock/isSticky/isDouble/isSwitch/isMix, bagState (always 0), direction (0-3), note.",
+      "evidence": "all_unique_levels_raw.json typetrees; scripts/m3-analysis.mjs over control-20261117.json (1,740 levels)",
+      "evidenceClass": "static-asset",
+      "level": "all",
+      "confidence": "Confirmed",
+      "outstanding": "Enum names for cell types >=30 not recovered."
+    },
+    {
+      "name": "eligibility_row_property",
+      "behaviour": "A property EligibleFromRow (with getter) and CanPromote exist on bucket/board types; PlacementTiers/TiersOfRow/TierOf/BuildPlacementTiers also exist \u2014 eligibility/promotion is row/tier structured in code, not per-bucket free choice.",
+      "evidence": "metadata_strings_all.txt: EligibleFromRow, get_EligibleFromRow, CanPromote, HandlePromote, PlacementTiers, TiersOfRow, TierOf, BuildPlacementTiers",
+      "evidenceClass": "decompiled-method-name",
+      "level": null,
+      "confidence": "Strongly supported",
+      "outstanding": "Exact rule (which rows/tiers, direction interaction, neighbour conditions) has no method body \u2014 needs native code or device play."
+    },
+    {
+      "name": "direction_semantics",
+      "behaviour": "direction distribution is row-independent: dir1 ~77% of type-1 cells in every row and regardless of above-neighbour; dirs 0/2/3 near-uniform for type-30 cells and skewed for type-120. Direction therefore does NOT encode row eligibility; it correlates with special bucket types/mechanic placement.",
+      "evidence": "scripts/m3-analysis.mjs: dirByRowFromTop/dirByRowFromBottom/dirVsAbove/dir-by-type cross-tabs over 69,348 cells",
+      "evidenceClass": "static-asset",
+      "level": "all",
+      "confidence": "Strongly supported",
+      "outstanding": "What direction rotates/moves at runtime (facing? launch direction? elevator orientation?) unknown."
+    },
+    {
+      "name": "bucket_detach_promotion",
+      "behaviour": "DetachBucketFromBoard, SpawnStackBucket, BucketsByCell, IsBucket, HopIntoSeatAsync, IsSeated/IsSeatedCollectable, OnBucketSeated, SeatBeltBucket/SeatDroppedBucket exist \u2014 buckets detach from board cells and hop into belt seats; a bucket is collectable once seated.",
+      "evidence": "metadata_strings_all.txt (method/property names)",
+      "evidenceClass": "decompiled-method-name",
+      "level": null,
+      "confidence": "Strongly supported",
+      "outstanding": "Animation vs logic timing, promotion order after removal, and flip/rotate behaviour on promotion not observed."
+    },
+    {
+      "name": "hidden_lock_eligibility",
+      "behaviour": "isLock first appears at campaign position 5 (tut_hidden); lock mechanic blocks eligibility until cleared (ShellBucketLockData, IBucketCollectLock, IBucketMechanicLock types exist).",
+      "evidence": "level data: flagFirst.isLock=5; metadata type names IBucketCollectLock/IBucketMechanicLock",
+      "evidenceClass": "static-asset",
+      "level": 5,
+      "confidence": "Strongly supported",
+      "outstanding": "Unlock condition per lock type (sand amount? matching colour? time?) unknown."
+    },
+    {
+      "name": "sticky_drag_exclusion",
+      "behaviour": "Sticky buckets (first appearance L41 config-wise; isSticky cells from L41) are excluded from dragging: GameplayInputConfig.dragBlacklist=[\"Sticky\"].",
+      "evidence": "remoteconfig_parsed.json GameplayInputConfig; level data flagFirst.isSticky=41",
+      "evidenceClass": "extracted-config",
+      "level": 41,
+      "confidence": "Confirmed",
+      "outstanding": "Whether sticky also blocks tap-to-belt untested (no runtime)."
+    },
+    {
+      "name": "switch_buckets",
+      "behaviour": "isSwitch first appears L51 (basket_sticky_mechanic tutorial at L51 per TutorialLevelMapConfig index 71 is switch? see tutorial map: index 71 basket_switch_mechanic; level-data first isSwitch cell at position 51). Switch buckets presumably change colour/state on use (name only).",
+      "evidence": "level data flagFirst.isSwitch=51; TutorialLevelMapConfig mapJson",
+      "evidenceClass": "static-asset",
+      "level": 51,
+      "confidence": "Inferred",
+      "outstanding": "Switch trigger/target colours unknown."
+    },
+    {
+      "name": "cell_type_introductions",
+      "behaviour": "Cell types debut by campaign position: 2@L2, 30@L10 (SL_0011), 40@L15, 50/60@L21, 70/80@L31, 110@L61, 250@L101 (SL_1501, painting lock), 120/130@L121, 220@L142. Tutorial keys align (tut_stack, tut_ice, tut_pin, tut_key, tut_basket).",
+      "evidence": "scripts/m3-analysis.mjs typeFirst over 1,740 levels; cellData JSON of AddSlot tutorial level",
+      "evidenceClass": "static-asset",
+      "level": "various",
+      "confidence": "Confirmed",
+      "outstanding": "Per-type player-visible behaviour unknown without runtime."
+    },
+    {
+      "name": "empty_and_filler_cells",
+      "behaviour": "Type-0 cells are empty (value -1 in L1: 14 cells). Type-2 cells include decorative/filler cells with value -1 (AddSlot tutorial cellData starts with type2/value-1 cells) \u2014 board cells are not all buckets.",
+      "evidence": "L1 + L16 cellData in control-20261117.json",
+      "evidenceClass": "static-asset",
+      "level": "1, 16",
+      "confidence": "Confirmed",
+      "outstanding": "Type-2 with value>=0 semantics (bucket variant vs filler) unresolved."
+    },
+    {
+      "name": "belt_slot_count_default",
+      "behaviour": "No default slot count recovered. BeltSlotCount/BeltSlotCountForBuild are runtime properties; AddSlot tutorial pre-fills slots 0-3 (beltBucketData) which is consistent with, but does not prove, a base of 4.",
+      "evidence": "metadata: <BeltSlotCount>k__BackingField; [BeltBuckets] Slot {0} is outside the {1}-slot conveyor; L16 beltBucketData slots 0-3",
+      "evidenceClass": "decompiled-method-name",
+      "level": 16,
+      "confidence": "Unknown",
+      "outstanding": "Needs device observation of belt at level start, or native code. Do not ship 4 as confirmed."
+    },
+    {
+      "name": "belt_slot_count_max",
+      "behaviour": "AddSlot is refused with the shipped string \"the conveyor is already at maxCount.\" Max value not recovered; a serialized m_SpacingBetweenSlots table exists in code but its rows were not found in either shipped bundle (targeted UnityPy scan: 0 hits).",
+      "evidence": "metadata_strings_all.txt exact strings; scripts/m3-mine-conveyor.py (bounded negative search over data.unity3d + manager bundle typetrees)",
+      "evidenceClass": "decompiled-method-name",
+      "level": null,
+      "confidence": "Unknown",
+      "outstanding": "Spacing table may live in remote CCD bundles or scene assets not extracted; or read default from native code once available."
+    },
+    {
+      "name": "belt_types",
+      "behaviour": "Three belt implementations by ConveyorArtConfig.conveyorType: 0=release (Belt V1, LegacyConveyorBelt), 1=path (Belt V2, PathConveyorBelt), 2=warped path (Belt V3, WarpedPathConveyorBelt). Shipped snapshot sets conveyorType=0 (release).",
+      "evidence": "meta-data doc string; remoteconfig ConveyorArtConfig {\"conveyorType\":0}; type names ConveyorBelt/PathConveyorBelt/WarpedPathConveyorBelt/LegacyConveyorBelt",
+      "evidenceClass": "extracted-config",
+      "level": null,
+      "confidence": "Confirmed",
+      "outstanding": "Per-type motion/spacing behaviour unobserved."
+    },
+    {
+      "name": "belt_spacing_compression",
+      "behaviour": "Seat-to-seat distance is compressed to fit the bank/conveyor span as slots are added (doc string); ConveyorManager keeps m_SpacingBetweenSlots and logs \"[ConveyorManager] No spacing authored for {0} slots\". Compression animation timing strings exist (\"Seconds for the belt to compress...\" in prior mining; slotEntranceAnimationEnabled=true).",
+      "evidence": "metadata doc strings; AddSlotBoosterConfig.slotEntranceAnimationEnabled=true",
+      "evidenceClass": "decompiled-method-name",
+      "level": 16,
+      "confidence": "Strongly supported",
+      "outstanding": "Exact spacing values per slot count and compression duration unknown."
+    },
+    {
+      "name": "belt_prefilled_buckets",
+      "behaviour": "beltBucketData {slot,colorValue} pre-places buckets in belt slots at level start; only campaign position 16 has it (slots 0-3 = colours 2,1,1,1), GUID matches AddSlotBoosterConfig.tutorialLevelJson exactly.",
+      "evidence": "level data L16; remoteconfig AddSlotBoosterConfig.tutorialLevelJson (byte-identical guid/chunks/cellData)",
+      "evidenceClass": "static-asset",
+      "level": 16,
+      "confidence": "Confirmed",
+      "outstanding": "Whether pre-filled buckets are already counted as filled/partial unknown."
+    },
+    {
+      "name": "bucket_seating_motion",
+      "behaviour": "Tap hop follows a bowed path from finger to seat over hop time (OutCubic default ease; \"Arrival always lands in the seat\"); seats are numbered (SeatIndex/BySeatNumber/PreviewSeatIndices), seat markers spawn per seat.",
+      "evidence": "metadata doc strings: hop-path sentence, seat-marker sentence",
+      "evidenceClass": "decompiled-method-name",
+      "level": null,
+      "confidence": "Strongly supported",
+      "outstanding": "Path geometry, hop duration, landing rules when target seat taken \u2014 unobserved."
+    },
+    {
+      "name": "slot_indicator",
+      "behaviour": "SlotIndicatorConfig.enabled=true, showUnderBasket=true \u2014 slot indicators render under baskets.",
+      "evidence": "remoteconfig SlotIndicatorConfig",
+      "evidenceClass": "extracted-config",
+      "level": null,
+      "confidence": "Confirmed",
+      "outstanding": "Indicator art/states (full/warning) unobserved."
+    },
+    {
+      "name": "full_belt_warning",
+      "behaviour": "Metadata contains full-belt warning pulse references (prior mining: \"full-belt warning pulses\"). Exact grace behaviour before failure unknown (see win/lose findings).",
+      "evidence": "metadata_strings_all.txt (prior pass, bucket_mechanics.md)",
+      "evidenceClass": "decompiled-method-name",
+      "level": null,
+      "confidence": "Inferred",
+      "outstanding": "Warning duration/trigger row count needs runtime."
+    },
+    {
+      "name": "addslot_booster",
+      "behaviour": "AddSlot booster: +1 belt slot mid-level, cost 900 coins, unlocks at L16 (boosterRowPlacementEnabled), refused at maxCount, slot entrance animation enabled. No starting inventory count in GameEconomyConfig.",
+      "evidence": "remoteconfig GameEconomyConfig.coinBoosterAddSlotCost=900; AddSlotBoosterConfig unlockLevelWhenInBoosterRow=16; metadata strings",
+      "evidenceClass": "extracted-config",
+      "level": 16,
+      "confidence": "Confirmed",
+      "outstanding": "Max slots, spacing after add, interaction with moving buckets unobserved."
+    },
+    {
+      "name": "collection_range_config",
+      "behaviour": "LevelDesignConfig: pixelSearchRange=6, pixelCollectRange=6 (adjust* = 0). GameCoreConfig repeats both =6. Units are pixels of the sand grid (32x32 grains, chunkSize 4?) \u2014 grain cells vs texture pixels ambiguous.",
+      "evidence": "remoteconfig LevelDesignConfig + GameCoreConfig",
+      "evidenceClass": "extracted-config",
+      "level": "all",
+      "confidence": "Confirmed",
+      "outstanding": "Exact geometry (radius? square? rows?) unobserved; 6 in which coordinate space unknown."
+    },
+    {
+      "name": "sand_collector_architecture",
+      "behaviour": "Collection is job-based: LoadColorCollectionDataIJob, LoadColorTypeCanCollectIJob, LoadColorCollectionAccumulateIJob, CollectBoosterIJob; runtime types SandCollector (partial: Queries, SandQuery, LevelReset, DetachedBucket), PixelCollectCheck, SlotCollectionInfo, ColorCollectionMap.",
+      "evidence": "metadata type/file names",
+      "evidenceClass": "decompiled-method-name",
+      "level": null,
+      "confidence": "Strongly supported",
+      "outstanding": "Job semantics (per-frame? per-substep at speed?) partly implied by GameSpeedConfig substep* flags; bodies unavailable."
+    },
+    {
+      "name": "color_can_collect_map",
+      "behaviour": "LoadColorTypeCanCollectIJob implies a per-level/per-colour \"can collect\" determination. 58 colour slots (of 10,213) have grains>0 but zero bucket cells of any type; 85 lack type-1 buckets \u2014 those colours must be collectable via special buckets (types>=30, multi-bucket modifierColors) or switch mechanics, or downward sand movement into other colours\u2019 zones.",
+      "evidence": "metadata type name; scripts analysis: zeroBucketColors(type1)=85, zero-any=58",
+      "evidenceClass": "static-asset",
+      "level": "various (e.g. pos29,34,92)",
+      "confidence": "Inferred",
+      "outstanding": "Which mechanic collects each orphan colour is per-case Unknown."
+    },
+    {
+      "name": "suction_rows",
+      "behaviour": "suctionRowCount nonzero in 192/1740 levels (mostly early: avg 4.75 in positions 1-20, 0.32 after 500). Positions 1-5: suction=10, check=1; pos6: 8/1; pos7: 7/1; pos9: 7/7; pos91: 8/8. In 1,710 levels suction==check (usually 0/0 = runtime default).",
+      "evidence": "level data distributions (scripts/m3-analysis.mjs)",
+      "evidenceClass": "static-asset",
+      "level": "1-9, 91",
+      "confidence": "Confirmed",
+      "outstanding": "Whether 0 means \"default rows\" or \"radius-based only\" unknown; tutorial difficulty ramp inferred."
+    },
+    {
+      "name": "check_rows",
+      "behaviour": "checkRowCount equals suctionRowCount in 98% of levels; differs mainly in the first 8 positions (check=1 while suction=7..10) and a few others (4/2 x9, 6/0 x2). Plausibly rows inspected for the fail condition while suction rows are collectable rows.",
+      "evidence": "level data joint distribution",
+      "evidenceClass": "static-asset",
+      "level": "1-8",
+      "confidence": "Inferred",
+      "outstanding": "Fail-check timing/semantics need runtime or native code."
+    },
+    {
+      "name": "sand_move_steps",
+      "behaviour": "straightMoveStep in {4:1504, 1:131, 5:105} levels; diagonallyMoveStep in {3:1505, 1:235}. These likely parametrise sand settling movement per step (values 1 = slow-careful levels, mostly late/special).",
+      "evidence": "level data distributions",
+      "evidenceClass": "static-asset",
+      "level": "all",
+      "confidence": "Inferred",
+      "outstanding": "Step application (per frame? per substep at speed?) unknown."
+    },
+    {
+      "name": "simultaneous_collection",
+      "behaviour": "GameSpeedConfig: substepCollectionWithSpeed=true, substepPullCadence=true, substepSimWithSpeed=true \u2014 collection runs in substeps tied to speed multiplier, implying multiple grains can be pulled per frame and cadence scales with speed. Multi-bucket simultaneous collection not directly evidenced.",
+      "evidence": "remoteconfig GameSpeedConfig; metadata CollectColorInSlot",
+      "evidenceClass": "extracted-config",
+      "level": null,
+      "confidence": "Strongly supported",
+      "outstanding": "Per-substep grain count, radius falloff, order of competing buckets unknown."
+    },
+    {
+      "name": "detached_bucket_collection",
+      "behaviour": "SandCollector.DetachedBucket + DetachBucketFromBoard + SlotsController.DetachedBucket/MazeController.DetachedBucket partials exist \u2014 detached buckets (removed from board by mechanics?) can still collect. ReviveDrain nested in SandCollector suggests collection drives revive draining visual.",
+      "evidence": "metadata type/file names",
+      "evidenceClass": "decompiled-method-name",
+      "level": null,
+      "confidence": "Inferred",
+      "outstanding": "Detach contexts (elevator? jelly? shell?) and collection rules for detached buckets unknown."
+    },
+    {
+      "name": "bucket_collect_locks",
+      "behaviour": "IBucketCollectLock + AddCollectLock + IBucketMechanicLock types: mechanics can lock a bucket\u2019s collection (not just its movement).",
+      "evidence": "metadata type names",
+      "evidenceClass": "decompiled-method-name",
+      "level": null,
+      "confidence": "Strongly supported",
+      "outstanding": "Which mechanics add collect locks (lid/shell/ice?) and unlock conditions unknown."
+    },
+    {
+      "name": "no_global_bucket_capacity",
+      "behaviour": "No global capacity K explains bucket counts: best K over 5..500 matches only 29.2% of (level,colour) slots (type-1 def, K=40); value>=0 def best 26.6% (K=35). Grains-per-bucket ratios: min 1, p25 27, median 34.25, p75 43.75, p90 58.5, max 326.5.",
+      "evidence": "scripts/m3-analysis.mjs exhaustive K search over 10,213 colour slots",
+      "evidenceClass": "static-asset",
+      "level": "all",
+      "confidence": "Confirmed",
+      "outstanding": "Capacity is not a fixed global number; derivation is per-level/per-colour or per-bucket at build time."
+    },
+    {
+      "name": "capacity_exact_fit_hypothesis",
+      "behaviour": "If capacity_c = ceil(grains_c / buckets_c) per colour, buckets exactly suffice by construction \u2014 but this is unfalsifiable from counts alone (ratios vary 1..326). L1: 608/3=203 and 416/3=139; L16 colour1: 480/11\u224844. No capacity field exists in any level typetree.",
+      "evidence": "level data + typetree key inventory (level_construction_analysis.md)",
+      "evidenceClass": "static-asset",
+      "level": "1, 16",
+      "confidence": "Inferred",
+      "outstanding": "Per-bucket variance (same colour, different buckets) and type-based scaling unknown; needs runtime fill observation."
+    },
+    {
+      "name": "filled_bucket_exit",
+      "behaviour": "HasLeftOrFilledUp / AnyBucketLeftOrFilledUp predicates exist \u2014 filled-up is tracked per bucket and (with bucket absence) feeds end-state checks. Exit animation/motion of a filled bucket unobserved; SlotsController partials (Lid/Jelly/Jumbo/Detached) suggest per-mechanic exit handling.",
+      "evidence": "metadata method names",
+      "evidenceClass": "decompiled-method-name",
+      "level": null,
+      "confidence": "Strongly supported",
+      "outstanding": "Whether filled buckets leave belt immediately, hop away, or convert (Jumbo merge) unknown."
+    },
+    {
+      "name": "jumbo_bucket_capacity",
+      "behaviour": "JumboBucket: mergeCount=3, winsToActivate=10, unlock L151 (lock-state from L121) \u2014 merged buckets presumably gain summed/multiplied capacity, but factor unknown. MergeBuckets/SortingBucketNormalizedSize/JumboTierCount strings exist.",
+      "evidence": "remoteconfig JumboBucketConfig; metadata strings",
+      "evidenceClass": "extracted-config",
+      "level": 151,
+      "confidence": "Inferred",
+      "outstanding": "Capacity multiplier and activation/win counting rules unknown."
+    },
+    {
+      "name": "partial_fill",
+      "behaviour": "No evidence for or against partial fills; SlotCollectionInfo/ColorCollectionMap suggest accumulated per-slot colour counts are tracked (LoadColorCollectionAccumulateIJob).",
+      "evidence": "metadata type names",
+      "evidenceClass": "decompiled-method-name",
+      "level": null,
+      "confidence": "Unknown",
+      "outstanding": "Needs runtime: send bucket, observe % fill after partial exposure."
+    },
+    {
+      "name": "win_condition",
+      "behaviour": "No win field exists; data model implies win = all 1,024 grains collected (buckets\u2019 total capacity must cover sand per colour in every level \u2014 see orphan-colour finding for exceptions handled by mechanics).",
+      "evidence": "level data invariants (colors sum=1024 verified)",
+      "evidenceClass": "static-asset",
+      "level": "all",
+      "confidence": "Inferred",
+      "outstanding": "Exact trigger timing (last grain vs bucket exit) unknown."
+    },
+    {
+      "name": "lose_flow_services",
+      "behaviour": "Full lose-flow stack ships: FailScreenService, UILoseManager, UILevelFailed, LoseFlowConfig (LiveOps priority list), SecondChanceService (enabled, sandHighlightEnabled=true), ReviveCostService, ReviveDelivery variants (ClearReviveDelivery, SandBankReviveDelivery), ReviveArms/RevivePacing.",
+      "evidence": "metadata type names; remoteconfig LoseFlowConfig/SecondChanceConfig",
+      "evidenceClass": "extracted-config",
+      "level": null,
+      "confidence": "Confirmed",
+      "outstanding": "Trigger condition itself (full belt? check-row grains stranded?) still Unknown \u2014 see check_rows."
+    },
+    {
+      "name": "revive_effect",
+      "behaviour": "Revive clears (Control arm: 1 bucket; EGP Double Clear arm: 2+ buckets) or banks (SandBank arm: depositCount=2 buckets banked, capacity 10) belt buckets to free the conveyor; doc strings name the conductor clips per arm. reviveBucketCount=1 in economy config.",
+      "evidence": "metadata doc strings (revive arm sentences); GameEconomyConfig.reviveBucketCount=1; SandBankConfig",
+      "evidenceClass": "decompiled-method-name",
+      "level": null,
+      "confidence": "Strongly supported",
+      "outstanding": "Which arm fires per player segment/conditions, and post-revive belt state (buckets gone vs banked-returnable) unknown."
+    },
+    {
+      "name": "revive_cost",
+      "behaviour": "coinReviveCost=900 base; lose-streak escalates coinLoseStreak=1000 \u2192 coinLoseStreakMax=2900 (formula unknown). Alternate ladder [300,600,900,1200] exists in GameDailyRewardConfig (daily rewards disabled in snapshot) \u2014 precedence unknown. Rewarded-ad revive placement exists (segment-gated).",
+      "evidence": "remoteconfig GameEconomyConfig + GameDailyRewardConfig; CampaignSegmentationConfig placements",
+      "evidenceClass": "extracted-config",
+      "level": null,
+      "confidence": "Confirmed",
+      "outstanding": "Escalation formula and which config wins at runtime unknown."
+    },
+    {
+      "name": "stuck_board_detection",
+      "behaviour": "Log strings \"[JellyBucket] stuck board, belt has room\" and \"[LidBucket] stuck board, belt has room\" indicate internal stuck-state detection when belt has room but no bucket can progress \u2014 suggests failure is not only full-belt.",
+      "evidence": "metadata_strings_all.txt exact log strings",
+      "evidenceClass": "decompiled-method-name",
+      "level": null,
+      "confidence": "Inferred",
+      "outstanding": "Stuck definition, timeout, and whether it triggers lose flow directly unknown."
+    },
+    {
+      "name": "second_chance_highlight",
+      "behaviour": "SecondChance enabled with sandHighlightEnabled=true; ReviveSandGlowConfig + ReviveHighlightOverlay exist \u2014 on second chance the remaining sand (or its location) is highlighted.",
+      "evidence": "remoteconfig SecondChanceConfig; metadata type names",
+      "evidenceClass": "extracted-config",
+      "level": null,
+      "confidence": "Confirmed",
+      "outstanding": "Highlight timing/duration unknown."
+    },
+    {
+      "name": "level_end_flags",
+      "behaviour": "AnyBucketLeftOrFilledUp (win-proximity predicate), HasLeftOrFilledUp, IsSeatedCollectable, CleanBucket suggest end checks combine board emptiness and filled state across buckets.",
+      "evidence": "metadata method names",
+      "evidenceClass": "decompiled-method-name",
+      "level": null,
+      "confidence": "Inferred",
+      "outstanding": "Exact boolean composition for win vs lose unknown."
+    },
+    {
+      "name": "lives",
+      "behaviour": "MaxLives/DefaultMaxLives fields and coinRefillLifeCost=900 exist; numeric max lives and refill duration NOT recovered. Infinite-lives timed grants exist in BattlePass (10-90 min tiers).",
+      "evidence": "metadata field names; GameEconomyConfig; BattlePassConfig",
+      "evidenceClass": "extracted-config",
+      "level": null,
+      "confidence": "Unknown",
+      "outstanding": "Recreation values (5 hearts/5 min) are invented, not original."
+    },
+    {
+      "name": "min_lose_streak_gate",
+      "behaviour": "minLoseStreakToActive=1 on sampled levels (incl. AddSlot tutorial JSON) \u2014 a level/mechanic activation gate tied to consecutive losses; exact consumers unknown.",
+      "evidence": "level data field; tutorialLevelJson",
+      "evidenceClass": "static-asset",
+      "level": "16 + sampled",
+      "confidence": "Inferred",
+      "outstanding": "Which systems read it (difficulty activation? offers?) unknown."
+    },
+    {
+      "name": "difficulty_activation",
+      "behaviour": "isActiveLogicDifficulty / active_Difficult_Logic_Ver_2_Only_Stack flags exist; LevelDifficultyConfig.readLevelDifficultyFromLevelData=true but FromLevelEnabled=false \u2014 difficulty (win reward 25/50/75) is read from level data per current config.",
+      "evidence": "remoteconfig LevelDifficultyConfig; level data fields levelDifficulty 0/1/2 (first Hard pos17, first SuperHard pos30)",
+      "evidenceClass": "extracted-config",
+      "level": "17, 30",
+      "confidence": "Confirmed",
+      "outstanding": "Behavioural difference of difficulty beyond reward (sand/bucket counts are data-driven anyway) unknown."
+    },
+    {
+      "name": "looping_after_funnel",
+      "behaviour": "LoopingLevelConfig.enabled=true lists levels from 150 upward as post-funnel replay pool; loopFunnelPath=700-Loop-20260629 in RemoteLevelsFunnelConfig.",
+      "evidence": "remoteconfig LoopingLevelConfig + RemoteLevelsFunnelConfig",
+      "evidenceClass": "extracted-config",
+      "level": null,
+      "confidence": "Strongly supported",
+      "outstanding": "Exact loop order/entry rule unobserved."
+    },
+    {
+      "name": "tap_to_belt",
+      "behaviour": "Tap-to-belt enabled (dragToSlot disabled in snapshot). Buckets animate along a bowed hop path into seats (OutCubic).",
+      "evidence": "remoteconfig GameplayInputConfig.tapToBeltEnabled=true, dragToSlotEnabled=false; metadata hop-path doc string",
+      "evidenceClass": "extracted-config",
+      "level": null,
+      "confidence": "Confirmed",
+      "outstanding": "Tap targets (which buckets respond) tied to eligibility \u2014 see eligibility findings."
+    },
+    {
+      "name": "swipe_drag",
+      "behaviour": "Swipe-to-drag enabled (swipeThresholdPixels=18), drag-from-bank enabled, touchSlopPixels=10, holdThresholdSeconds=0.3; Sticky blacklisted from drags. inZoneSlotsOnly=false.",
+      "evidence": "remoteconfig GameplayInputConfig (unlockLevel=4)",
+      "evidenceClass": "extracted-config",
+      "level": 4,
+      "confidence": "Confirmed",
+      "outstanding": "Drag-to-slot exists as service (DragToSlotService, DragSignals) despite config false \u2014 segment/code path may enable it; runtime priority unknown."
+    },
+    {
+      "name": "drag_signals",
+      "behaviour": "drag_drop_unavailable_slot, drag_drop_board_cell, drag_drop_off_board, drag_interrupted, drag hop faulted strings exist in analytics/strings \u2014 drag has slot/board validity states.",
+      "evidence": "metadata_strings_all.txt",
+      "evidenceClass": "decompiled-method-name",
+      "level": null,
+      "confidence": "Strongly supported",
+      "outstanding": "Exact drop rules (only empty seats? only same-tier?) unknown."
+    },
+    {
+      "name": "speed_toggle",
+      "behaviour": "SpeedToggle: x2 multiplier, unlock L20, tutorial enabled (0.5s delay, 15s timeout). GameSpeedConfig (separate/newer?): holdMultiplier=2, maxMultiplier=5, idleMultiplier=1, holdTimeSeconds=0.75, endgameMultiplier=1.6, basketAnimScaleThreshold=2, substeps* true. suspendSpeedToggleWhileDragging=true.",
+      "evidence": "remoteconfig SpeedToggleConfig + GameSpeedConfig + GameplayInputConfig",
+      "evidenceClass": "extracted-config",
+      "level": 20,
+      "confidence": "Confirmed",
+      "outstanding": "Which system drives live speed (toggle vs hold) and endgame trigger unknown; do not merge values."
+    },
+    {
+      "name": "input_during_animation",
+      "behaviour": "No direct evidence: booster popup strings show conveyor stops on popup show (stopConveyorOnShow per-popup serialized flags vary 0/1) \u2014 input/animation restriction is popup-specific in data.",
+      "evidence": "bundle typetree mining: stopConveyorOnShow fields (scripts/m3-mine-bundles.py output)",
+      "evidenceClass": "static-asset",
+      "level": null,
+      "confidence": "Inferred",
+      "outstanding": "Tap/drag during hop, shuffle, revive animations unobserved."
+    },
+    {
+      "name": "booster_reminder",
+      "behaviour": "boosterReminderEnabled=true, boosterReminderDelayTime=5 (seconds, unit inferred) in GameCoreConfig.",
+      "evidence": "remoteconfig GameCoreConfig",
+      "evidenceClass": "extracted-config",
+      "level": null,
+      "confidence": "Confirmed",
+      "outstanding": "Reminder UI/behaviour unobserved."
+    },
+    {
+      "name": "booster_inventory",
+      "behaviour": "Clear/Magnet/Shuffle starting counts x2 each; unlock levels Clear L6, Magnet L8, Shuffle L11 (GameCoreConfig levelUnlock*). Costs 1800 coins each, or 3-for-1800 packs / 1 ad (AddBoosterConfig). RV placements GetClearBooster/GetCollectBooster/GetShuffleBooster segment-gated.",
+      "evidence": "remoteconfig GameEconomyConfig, GameCoreConfig, AddBoosterConfig, CampaignSegmentationConfig",
+      "evidenceClass": "extracted-config",
+      "level": "6, 8, 11",
+      "confidence": "Confirmed",
+      "outstanding": "Exact in-level activation flow unobserved."
+    },
+    {
+      "name": "clear_booster_effect",
+      "behaviour": "UseClearBooster / UseClearBoosterOnBank / ClearBucketBooster / ApplyClearBoosterHighlights + \"wall-reach reveal (revive / clear booster)\" string. Inferred: instantly clears one chosen bucket (belt or bank scope by variant).",
+      "evidence": "metadata method names + strings",
+      "evidenceClass": "decompiled-method-name",
+      "level": null,
+      "confidence": "Inferred",
+      "outstanding": "Scope (belt only? bank only? both?), sand credited vs discarded, mechanic interaction unknown."
+    },
+    {
+      "name": "magnet_booster_effect",
+      "behaviour": "MagnetElement + EnableUIUseBoosterMagnetCamera + BankPillarHitsForMagnetPick + CollectBoosterIJob/BeginCollectBooster. Inferred: aimed collection pull around a point using pixelCollectRange=6, possibly into matching belt bucket; timed variant exists.",
+      "evidence": "metadata names; LevelDesignConfig",
+      "evidenceClass": "extracted-config",
+      "level": 8,
+      "confidence": "Inferred",
+      "outstanding": "Targeting, radius limit vs config, whether sand goes to belt buckets or vanishes, duration \u2014 all unknown."
+    },
+    {
+      "name": "shuffle_booster_effect",
+      "behaviour": "ShuffleBaskets, CheckHasAnyBasketCanShuffle, IsShuffleBlockedByMechanicLock, \"reshuffles all assignments\" (prior mining). Strongly supported: reshuffles board bucket colours/positions; blocked while mechanic locks active.",
+      "evidence": "metadata method names",
+      "evidenceClass": "decompiled-method-name",
+      "level": 11,
+      "confidence": "Strongly supported",
+      "outstanding": "What exactly is permuted (colours? positions? both), animation, failure feedback unknown."
+    },
+    {
+      "name": "fill_collect_booster_identity",
+      "behaviour": "FillBoosterType/fill_booster/CollectBoosterIJob/BeginCollectBooster exist but no separate cost/stock config found; GetCollectBooster placement maps to Magnet pack. Unresolved whether Fill/Collect is distinct from Magnet or its internal job name.",
+      "evidence": "metadata names; AddBoosterConfig (no fill pack)",
+      "evidenceClass": "decompiled-method-name",
+      "level": null,
+      "confidence": "Unknown",
+      "outstanding": "Needs runtime booster bar observation at L8+."
+    },
+    {
+      "name": "timed_boosters",
+      "behaviour": "Timed variants exist (cleartimebooster/magnettimebooster/shuffletimebooster/addslottimebooster, TimedBoosterEntry/Phase/Reward, TimeLimitedBoostersData, \"timed Extra Slot\" reward label). Durations not in snapshot (LiveOps calendar).",
+      "evidence": "metadata names; remoteconfig LiveOpsCalendarConfig.enabled=true",
+      "evidenceClass": "extracted-config",
+      "level": null,
+      "confidence": "Confirmed",
+      "outstanding": "Windows/durations/triggers unknown."
+    },
+    {
+      "name": "booster_consumption",
+      "behaviour": "BoosterSpend.cs + BoosterUseRecorder + BoosterRunState exist; log \"[Booster] {0} is not spent from stock.\" implies spend-on-use accounting with a not-spent path (cancelled use refunds?).",
+      "evidence": "metadata names/strings",
+      "evidenceClass": "decompiled-method-name",
+      "level": null,
+      "confidence": "Inferred",
+      "outstanding": "Consume-on-activation vs on-success, cancel refund rules unknown."
+    },
+    {
+      "name": "booster_popup_conveyor_stop",
+      "behaviour": "Booster popups carry serialized stopConveyorOnShow/continueConveyorOnHide flags (values 0/1 vary per popup instance in shipped prefabs) \u2014 conveyor pause behaviour is per-popup data, not global.",
+      "evidence": "scripts/m3-mine-bundles.py bundle_hits.json",
+      "evidenceClass": "static-asset",
+      "level": null,
+      "confidence": "Confirmed",
+      "outstanding": "Which popups stop the belt in live play unobserved."
+    },
+    {
+      "name": "default_belt_slots_5",
+      "behaviour": "Fresh levels show counter 0/5 with five seat circles; AddSlot locked until L16 on the test account, so base slots = 5.",
+      "evidence": "runtime/09_L13_after_ad_close.png, runtime/15_after_wake.png (device v1.20.0)",
+      "evidenceClass": "runtime-observed",
+      "level": "12,13,14",
+      "confidence": "Confirmed",
+      "outstanding": "Confirm same default in 1.19.0 snapshot build; max slots still unknown."
+    },
+    {
+      "name": "inverted_tap_noop",
+      "behaviour": "Tapping an inverted (closed) bucket does nothing; tapping an upright bucket sends it to the belt.",
+      "evidence": "runtime/19_EB_tap_inverted_col3.png vs runtime/17,20,21 (single-session taps)",
+      "evidenceClass": "runtime-observed",
+      "level": 14,
+      "confidence": "Confirmed",
+      "outstanding": "Eligibility cascade condition (tier settle) only partially isolated."
+    },
+    {
+      "name": "promotion_flip_in_place",
+      "behaviour": "When a bucket is sent, the bucket below it in the column flips upright in place (does not slide up).",
+      "evidence": "runtime/17 (red col1), runtime/21 (sky col2)",
+      "evidenceClass": "runtime-observed",
+      "level": 14,
+      "confidence": "Confirmed",
+      "outstanding": "Exact settle trigger when blocker cells present."
+    },
+    {
+      "name": "eligibility_topmost_empty_above",
+      "behaviour": "Initial upright buckets = topmost type-1 bucket in column when only type-0 cells above; type-2 cell renders as solid blocker. Aligned cell-by-cell with M1 position-14 data (all direction=1).",
+      "evidence": "runtime/15_after_wake.png + control-20261117.json pos14 cellData",
+      "evidenceClass": "runtime-observed",
+      "level": 14,
+      "confidence": "Strongly supported",
+      "outstanding": "Validate on more levels/types; direction!=1 cases untested."
+    },
+    {
+      "name": "belt_spawn_and_loop",
+      "behaviour": "First sent bucket seats at centre seat at 0%, then travels the belt; buckets wrap through side tunnels (exit right, re-enter left).",
+      "evidence": "runtime/17 (centre), runtime/18 (moved left), runtime/21-22 (right edge -> left)",
+      "evidenceClass": "runtime-observed",
+      "level": 14,
+      "confidence": "Strongly supported",
+      "outstanding": "Exact path/spacing/compression values."
+    },
+    {
+      "name": "collection_bottom_edge",
+      "behaviour": "Buckets collect only matching grains at the sand bottom edge as they pass: red and sky buckets stayed 0% while bottom rows were other colours; orange bucket vacuumed orange grains with particle stream.",
+      "evidence": "runtime/17-28 sequences",
+      "evidenceClass": "runtime-observed",
+      "level": 14,
+      "confidence": "Confirmed",
+      "outstanding": "Suction radius/rows geometry still unmeasured."
+    },
+    {
+      "name": "filled_bucket_exits",
+      "behaviour": "A bucket that reaches full exits the belt (counter 3/5->2/5 within ~5s; 5/5->4/5 within 8s). Fill percentages displayed under buckets (2%-98% observed).",
+      "evidence": "runtime/21->22, 27->28",
+      "evidenceClass": "runtime-observed",
+      "level": 14,
+      "confidence": "Confirmed",
+      "outstanding": "Grain-count capacity per bucket (denominator) hidden by UI %."
+    },
+    {
+      "name": "full_belt_no_instant_fail",
+      "behaviour": "Reaching 5/5 did not fail the level: play continued and a filled bucket exited ~8s later. Instant full-belt failure ruled out for v1.20.0.",
+      "evidence": "runtime/27_E3_fifth_tap2.png, runtime/28_E3_fifth_plus8s.png",
+      "evidenceClass": "runtime-observed",
+      "level": 14,
+      "confidence": "Confirmed",
+      "outstanding": "Actual fail trigger (stuck/check-rows/grace) still unknown."
+    },
+    {
+      "name": "sand_cascade",
+      "behaviour": "After bottom grains are drained, sand above cascades diagonally (picture shears); untouched full picture does not settle.",
+      "evidence": "runtime/22,24,26,28 comparisons",
+      "evidenceClass": "runtime-observed",
+      "level": 14,
+      "confidence": "Confirmed",
+      "outstanding": "Step sizes vs straightMoveStep/diagonallyMoveStep unmeasured."
+    },
+    {
+      "name": "restart_costs_one_heart",
+      "behaviour": "Restart/retry confirmation popup: \"ARE YOU SURE? You will LOSE: -1 heart\".",
+      "evidence": "runtime/03_restart_t0.png",
+      "evidenceClass": "runtime-observed",
+      "level": 12,
+      "confidence": "Confirmed",
+      "outstanding": "-"
+    },
+    {
+      "name": "heart_refill_30min",
+      "behaviour": "Hearts display 4 with countdown ticking 27:40 -> 14:46 in real time across the session: ~30 minutes per heart. Max at least 5 (5 FULL seen).",
+      "evidence": "HUD in runtime/09..32",
+      "evidenceClass": "runtime-observed",
+      "level": "12-14",
+      "confidence": "Strongly supported",
+      "outstanding": "Exact cap/refill at full not waited out."
+    },
+    {
+      "name": "win_reward_and_next",
+      "behaviour": "Completing L12/L13: \"Well Done! Level completed!\" +25 coins (Normal), % gem (60%/80%), NEXT button; interstitial ad may follow NEXT.",
+      "evidence": "runtime/05,11; remoteconfig coinWinReward=25",
+      "evidenceClass": "runtime-observed",
+      "level": "12,13",
+      "confidence": "Confirmed",
+      "outstanding": "% gem semantics (meta progress?) inferred."
+    },
+    {
+      "name": "clear_booster_runtime",
+      "behaviour": "Clear: tap icon -> dimmed targeting + tooltip \"Instantly fill a bucket with the correct color\"; tap belt bucket -> matching sand vacuums from picture, bucket fills ~98%->100% and exits; stock consumed on apply (badge 1 -> +).",
+      "evidence": "runtime/29-32",
+      "evidenceClass": "runtime-observed",
+      "level": 14,
+      "confidence": "Confirmed",
+      "outstanding": "Board-bucket (bank) variant and lock interactions untested."
+    },
+    {
+      "name": "booster_reminder_arrows",
+      "behaviour": "Yellow down-arrows pulse over booster icons periodically during play (booster reminder).",
+      "evidence": "runtime/24,28 vs 27",
+      "evidenceClass": "runtime-observed",
+      "level": 14,
+      "confidence": "Strongly supported",
+      "outstanding": "Reminder interval/trigger config (boosterReminderDelayTime=5 units?) unverified."
+    },
+    {
+      "name": "installed_splits_pulled",
+      "behaviour": "Device splits [base, config.arm64_v8a] pulled via adb; arm64 split contains libil2cpp.so (162,592,056 bytes) and libunity.so. Stored at reverse-engineering/m3/device_apks/.",
+      "evidence": "adb pm path; sha256 of split e3c0aa0e...",
+      "evidenceClass": "static-asset",
+      "level": null,
+      "confidence": "Confirmed",
+      "outstanding": "Native decompilation not yet performed; version mismatch 1.19.0 snapshot vs 1.20.0 installed."
+    },
+    {
+      "name": "fail_screen_out_of_slot",
+      "behaviour": "Failure modal titled \"OUT OF SLOT\" with text \"Clear 1 bucket from the conveyor to save space!\", a \"-1 heart\" bubble, and footer \"HOLD TO SEE THE BOARD\" (press-and-hold peeks the board behind the popup). Outside taps do not dismiss it.",
+      "evidence": "runtime/49_FR_probe_clearbooster.png, 50 hold-peek, 52 outside-tap (device v1.20.0, Level 16, 2026-12-20 10:44 IST)",
+      "evidenceClass": "runtime-observed",
+      "level": 16,
+      "confidence": "Confirmed",
+      "outstanding": "Exact trigger boolean/timing not isolated (state matured during inter-command gaps with external touches)."
+    },
+    {
+      "name": "revive_offer_clear1_1900",
+      "behaviour": "Revive button reads \"Keep Playing\" with cost 1900 coins; popup text states the effect is clearing 1 belt bucket. A Special Offer card (2400 coins + Magnet x1 + Shuffle x1, Rs550.00, \"Continue Level For Free\" bubble) is shown alongside. Double-Clear/Bank arms were not displayed in this capture.",
+      "evidence": "runtime/49-52 fail screenshots (coins 450, hearts 5 FULL at capture)",
+      "evidenceClass": "runtime-observed",
+      "level": 16,
+      "confidence": "Confirmed",
+      "outstanding": "Successful revive never executed (insufficient coins); arm progression and post-revive preservation unknown."
+    },
+    {
+      "name": "revive_insufficient_funds_restart",
+      "behaviour": "Tapping \"Keep Playing\" with 450 coins (< 1900 cost) closed the popup into a fresh Level 16 restart: sand/board reset, belt back to pre-filled 4/5, purchased AddSlot slot lost (6->5), hearts 5->4 with 27:36 refill countdown, coins unchanged.",
+      "evidence": "runtime/53_FR_keepplaying_tap.png (within-call sequence, 2026-12-20 10:49 IST)",
+      "evidenceClass": "runtime-observed",
+      "level": 16,
+      "confidence": "Strongly supported",
+      "outstanding": "Single sequence; an external tap in the same second cannot be fully excluded."
+    },
+    {
+      "name": "addslot_per_attempt",
+      "behaviour": "Purchased/added AddSlot slot does not persist across restart: belt returned to pre-filled 4/5 after restart (runtime/53). CORRECTION (continuation verification): screenshots 38-48 show counter 4/6 at 1350 coins (FTUE slot, apparently free); 450 coins first appears in 49 under the OUT OF SLOT popup which covers the counter, so denominator at failure (6 vs 7 after a further 900 purchase) and what the -900 bought are not directly evidenced.",
+      "evidence": "runtime/38-48 (4/6, 1350->450) vs runtime/53 (4/5 after restart)",
+      "evidenceClass": "runtime-observed",
+      "level": 16,
+      "confidence": "Strongly supported",
+      "outstanding": "Purchase timing attribution relies on balance changes observed across screenshots."
+    },
+    {
+      "name": "full_belt_alone_not_fail",
+      "behaviour": "In Level 14, reaching 5/5 with buckets still collecting did not fail within ~10s (a filled bucket exited, counter back to 4/5). Combined with the OUT OF SLOT capture at L16 (belt full implied, counter covered by popup; denominator 6 or 7 unresolved) with stranded sand/board, full belt alone is not the trigger.",
+      "evidence": "runtime/27-28 (L14 5/5 continuation) vs runtime/49 (L16 OUT OF SLOT)",
+      "evidenceClass": "runtime-observed",
+      "level": "14,16",
+      "confidence": "Strongly supported",
+      "outstanding": "Exact stuck/no-progress condition and any grace timer unknown."
+    },
+    {
+      "name": "ftue_board_input_gate_L16",
+      "behaviour": "In the L16 AddSlot tutorial state, taps (incl. long-press and re-centred taps) on the protruding upright board bucket were no-ops across five probes while belt buckets circulated at 0%; tutorial hand targeted the +1 button in the baseline frame.",
+      "evidence": "runtime/37 baseline, 41-48 probes (device v1.20.0)",
+      "evidenceClass": "runtime-observed",
+      "level": 16,
+      "confidence": "Strongly supported",
+      "outstanding": "Exact FTUE unlocking step not isolated; external +1 purchase during gaps confounds sequence."
+    },
+    {
+      "name": "failrevive_continuation_live_recheck",
+      "behaviour": "Continuation session (screenshot-only, no taps): device still fresh Level 16, 450 coins, 4 hearts with refill countdown 23:09, belt 4/5 pre-filled -- consistent with 27:36 countdown captured minutes earlier at restart, supporting ~30min/heart. A later capture was discarded: device in external use. Successful revive remains untested (450 < 1900 displayed cost); next safest step is earning >=1900 coins by normal play, then one controlled scripted fail+KeepPlaying session.",
+      "evidence": "runtime/54_FR_live_recheck.png (1080x2408, v1.20.0) vs runtime/53_FR_keepplaying_tap.png",
+      "evidenceClass": "runtime-observed",
+      "level": 16,
+      "confidence": "Strongly supported",
+      "outstanding": "Successful revive effect/arm progression/cost ladder; exact fail trigger; slot denominator at failure."
+    },
+    {
+      "name": "spacing_table_recovered",
+      "behaviour": "m_SpacingBetweenSlots = 3:1.0, 4:1.0, 5:0.9, 6:0.75, 7:0.64, 8:0.64 (Belt V1 pid922/923 in data.unity3d). defaultSpacing fallback Unknown (only outside 3..8).",
+      "evidence": "configuration/configuration_recovery_report.md; recovered_configuration.json",
+      "evidenceClass": "extracted-config",
+      "level": null,
+      "confidence": "Confirmed",
+      "outstanding": "Runtime spacing visual confirmation at 7/8 slots pending Experiment A."
+    },
+    {
+      "name": "max_slots_inferred_7",
+      "behaviour": "Max total slots inferred 7: ConveyorManager raw +0x84 = 7; CanAddSlot checks total < maxCount (native). Spacing table defines 8, so 8 cannot be excluded statically. Runtime NOT conclusive: prior session -900 during gap uniquely matches AddSlot cost (Clear/Magnet/Shuffle = 1800 config) suggesting a 6->7 purchase succeeded, but action/counter at failure were not captured (popup covers counter).",
+      "evidence": "configuration/evidence_gap_report.md item 2; runtime/38-49 (1350->450 gap); remoteconfig coinBoosterClearCost=1800",
+      "evidenceClass": "inferred",
+      "level": 16,
+      "confidence": "Strongly supported",
+      "outstanding": "Experiment A: from 5 slots buy to refusal; success at 7->8 proves max>=8, refusal at 7 proves max=7. Blocked: balance 450 < 900."
+    },
+    {
+      "name": "revive_cost_formula_native",
+      "behaviour": "ReviveCostService.PersistCurrentCost = min(900 + 1000*paidRevivesUsed, 2900) (config: coinReviveCost=900, coinLoseStreak=1000, coinLoseStreakMax=2900). Observed 1900 counter = paidRevivesUsed=1 under base config.",
+      "evidence": "configuration/configuration_recovery_report.md sec2; recovered_configuration.json revive_and_fail",
+      "evidenceClass": "extracted-config",
+      "level": null,
+      "confidence": "Strongly supported",
+      "outstanding": "Distinguish paidRevivesUsed=1 vs remote coinReviveCost=1900 override (blackboard opaque): both predict 2900 after one paid revive; distinguish only via reset condition (e.g. after win) or decoding blackboard."
+    },
+    {
+      "name": "revive_1900_two_hypotheses",
+      "behaviour": "Single runtime observation of 1900 (runtime/49) is consistent with BOTH (a) paidRevivesUsed=1 with base 900 ladder 900/1900/2900, and (b) remote VoodooTune override base=1900. No successful revive observed; deduction/post-revive state Unknown.",
+      "evidence": "runtime/49_FR_probe_clearbooster.png; configuration/evidence_gap_report.md item 3",
+      "evidenceClass": "inferred",
+      "level": 16,
+      "confidence": "Inferred",
+      "outstanding": "Experiment B blocked: balance 450 < 1900 and device in external use. Next: fail again -> note displayed cost (900 resets paid hypothesis; 1900 persists either), then if affordable pay and capture deduction + board/sand/belt."
+    },
+    {
+      "name": "finalverify_blockers_2026-12-20",
+      "behaviour": "Final verification session: ADB device present, game v1.20.0, save at fresh L16 (4/5, 450 coins, 5 hearts FULL). Experiments A/B NOT runtime-conclusive: (1) unaffordable (AddSlot 900, revive displayed 1900 > 450); (2) device in active external use (Reels/WhatsApp/Instagram within seconds of launch, screenshots 56-62 discarded as contaminated except 58 state capture). No coins spent, no restart, no save edits in this session.",
+      "evidence": "runtime/58_finalverify_state.png; 56,57,59-62 contaminated external-use captures",
+      "evidenceClass": "runtime-observed",
+      "level": 16,
+      "confidence": "Confirmed",
+      "outstanding": "Owner handover + balance >=1800 (Exp A) / >= displayed revive cost (Exp B), then single-session scripted protocol in runtime_experiment_log.md."
+    }
+  ],
+  "runtimeObservedFindings": [
+    "addslot_per_attempt",
+    "belt_spawn_and_loop",
+    "booster_reminder_arrows",
+    "clear_booster_runtime",
+    "collection_bottom_edge",
+    "default_belt_slots_5",
+    "eligibility_topmost_empty_above",
+    "fail_screen_out_of_slot",
+    "filled_bucket_exits",
+    "ftue_board_input_gate_L16",
+    "full_belt_alone_not_fail",
+    "full_belt_no_instant_fail",
+    "heart_refill_30min",
+    "inverted_tap_noop",
+    "promotion_flip_in_place",
+    "restart_costs_one_heart",
+    "revive_insufficient_funds_restart",
+    "revive_offer_clear1_1900",
+    "sand_cascade",
+    "win_reward_and_next",
+    "failrevive_continuation_live_recheck",
+    "finalverify_blockers_2026-12-20"
+  ],
+  "notes": [
+    "No finding in this database is runtime-observed: no device/emulator and no native library were available.",
+    "Method-name evidence proves a symbol exists in shipped metadata; it does not prove player-visible behaviour or timing.",
+    "Runtime addendum 2026-12-20: device connected mid-milestone (RMX3571, v1.20.0); runtime-observed findings appended. Cross-command latencies make uncontrolled sequences unreliable; only single-session experiments are treated as controlled.",
+    "Fail/revive session 2026-12-20: OUT OF SLOT modal captured (Clear-1 revive, 1900 coins displayed; insufficient funds -> restart -1 heart, moderate confidence). Trigger boolean and successful-revive effects remain inconclusive; state matured during inter-command gaps with external touches.",
+    "Continuation verification 2026-12-20: prior fail/revive capture verified screenshot-by-screenshot; slot-denominator-at-failure corrected to Unknown (popup covers counter, 4/6 shown at 1350 coins pre-gap); live screenshot-only recheck runtime/54 confirms fresh L16, 450 coins, 4 hearts 23:09. No coins spent, no progress reset, no successful revive attempted in continuation.",
+    "Final verification 2026-12-20: native/config recovery integrated (spacing table, max inferred 7, revive formula min(900+1000*paidRevivesUsed,2900)). Runtime Experiments A/B inconclusive due balance 450 and active external device use; no successful revive claimed. Prior -900 gap uniquely matches AddSlot (900) vs Clear/Magnet/Shuffle (1800)."
+  ]
+}

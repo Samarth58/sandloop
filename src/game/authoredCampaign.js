@@ -19,6 +19,206 @@
  * documented 'authored-preview' state.
  */
 import { campaignFromRuntimeData, getLevelAt } from '../data/campaignRegistry.js';
+import { AUTHORED_RUNTIME_CONFIG } from './runtimeConfig.js';
+
+export const LEVEL_CAPABILITY = Object.freeze({
+  PLAYABLE: 'playable',
+  PARTIALLY_SUPPORTED: 'partially_supported',
+  UNSUPPORTED: 'unsupported',
+});
+
+const STANDARD_CELL_TYPES = new Set([0, 1, 2]);
+
+export const UNIMPLEMENTED_MECHANIC_KEYS = Object.freeze([
+  'boxBlockerData',
+  'clothData',
+  'coralData',
+  'elevatorData',
+  'jellyBucketData',
+  'laserData',
+  'lidBucketData',
+  'multiBucketData',
+  'obstacleDatas',
+  'pictureLockData',
+  'pillarData',
+  'pufferfishData',
+  'sandShellData',
+  'shellBucketLockData',
+  'treadMillData',
+  'windmillData',
+]);
+
+function collectUnimplementedMechanics(mechanics) {
+  if (!mechanics || typeof mechanics !== 'object') return [];
+  const hits = [];
+  for (const key of UNIMPLEMENTED_MECHANIC_KEYS) {
+    const val = mechanics[key];
+    if ((Array.isArray(val) && val.length > 0) || (val && !Array.isArray(val))) {
+      hits.push(key);
+    }
+  }
+  if (
+    mechanics.brickWallData &&
+    Array.isArray(mechanics.brickWallData.walls) &&
+    mechanics.brickWallData.walls.length > 0
+  ) {
+    hits.push('brickWallData.walls');
+  }
+  // Future-proof: flag any unknown non-empty mechanic key other than verified beltBucketData/brickWallData.
+  // Non-empty semantics: arrays with entries, or any truthy scalar/object value
+  // (number, string, boolean, object). Empty values (null, undefined, false, 0,
+  // '', []) carry no mechanic data and are not flagged.
+  for (const [key, val] of Object.entries(mechanics)) {
+    if (
+      key === 'beltBucketData' ||
+      key === 'brickWallData' ||
+      UNIMPLEMENTED_MECHANIC_KEYS.includes(key)
+    ) {
+      continue;
+    }
+    if (
+      (Array.isArray(val) && val.length > 0) ||
+      (!Array.isArray(val) &&
+        val !== null &&
+        val !== undefined &&
+        val !== false &&
+        val !== 0 &&
+        val !== '')
+    ) {
+      hits.push(key);
+    }
+  }
+  return hits;
+}
+
+/**
+ * Assess an authored level's M4 capability tier and runtime eligibility gate.
+ * Tiers are exhaustive and mutually exclusive across all 1,740 campaign levels:
+ *  1. 'unsupported' (62): orphan sand colours or malformed/missing level data (preview-gated).
+ *  2. 'partially_supported' (1,592): special cell types (not in {0,1,2}), cell flags, or any
+ *     unimplemented `mechanics` data across all 17 non-belt mechanic keys, with no orphan colours
+ *     (preview-gated).
+ *  3. 'playable' (86): no special/unimplemented mechanics, no orphan colours, valid cells/chunks.
+ *     - Only suctionRowCount > 0 (9 levels) is verified-core eligible by default.
+ *     - suctionRowCount === 0 (77 levels) is gated behind experimentalAllowZeroSuctionDefault (default false).
+ */
+export function assessLevelCapability(
+  level,
+  {
+    allowZeroSuctionDefault = AUTHORED_RUNTIME_CONFIG.sandCollection.experimentalAllowZeroSuctionDefault
+      .value,
+  } = {},
+) {
+  const isMalformed =
+    !level ||
+    typeof level !== 'object' ||
+    !Array.isArray(level.cellData) ||
+    level.cellData.length === 0 ||
+    !Array.isArray(level.chunks) ||
+    level.chunks.length === 0;
+
+  if (isMalformed) {
+    return Object.freeze({
+      tier: LEVEL_CAPABILITY.UNSUPPORTED,
+      gameplayEligible: false,
+      previewOnly: true,
+      isMalformed: true,
+      hasMalformedCells: true,
+      hasExplicitSuctionRows: false,
+      suctionRowCount: 0,
+      requiresExperimentalSuctionDefault: false,
+      hasSpecialCells: false,
+      hasMechanicFlags: false,
+      hasLevelMechanics: false,
+      unimplementedMechanicKeys: Object.freeze([]),
+      hasOrphanColors: false,
+      orphanColors: Object.freeze([]),
+    });
+  }
+
+  const cells = level.cellData;
+  const mechanics = level.mechanics ?? {};
+
+  let hasSpecialCells = false;
+  let hasMechanicFlags = false;
+  let hasMalformedCells = false;
+  const bucketColors = new Set();
+
+  for (const cell of cells) {
+    // A malformed cell (null/undefined/primitive/array, or an object without a
+    // valid non-negative integer `type`) must never silently become an empty
+    // type-0 cell. Valid authored empty cells are objects with type 0.
+    if (
+      !cell ||
+      typeof cell !== 'object' ||
+      Array.isArray(cell) ||
+      typeof cell.type !== 'number' ||
+      !Number.isInteger(cell.type) ||
+      cell.type < 0
+    ) {
+      hasMalformedCells = true;
+      continue;
+    }
+    const t = cell.type;
+    if (!STANDARD_CELL_TYPES.has(t)) hasSpecialCells = true;
+    if (
+      cell?.isLock ||
+      cell?.isSticky ||
+      cell?.isDouble ||
+      cell?.isSwitch ||
+      cell?.isMix ||
+      (cell?.bagState ?? 0) !== 0
+    ) {
+      hasMechanicFlags = true;
+    }
+    if (t === 1 && typeof cell.value === 'number' && cell.value >= 0) {
+      bucketColors.add(cell.value);
+    }
+  }
+
+  const unimplementedMechanicKeys = collectUnimplementedMechanics(mechanics);
+  const hasLevelMechanics = unimplementedMechanicKeys.length > 0;
+  const chunkColors = new Set(level.chunks);
+  const orphanColors = [];
+  for (const c of chunkColors) {
+    if (!bucketColors.has(c)) orphanColors.push(c);
+  }
+  const hasOrphanColors = orphanColors.length > 0;
+  const suctionRowCount = Number(mechanics.suctionRowCount ?? level.suctionRowCount ?? 0);
+  const hasExplicitSuctionRows = suctionRowCount > 0;
+
+  let tier;
+  if (hasMalformedCells || hasOrphanColors) {
+    tier = LEVEL_CAPABILITY.UNSUPPORTED;
+  } else if (hasSpecialCells || hasMechanicFlags || hasLevelMechanics) {
+    tier = LEVEL_CAPABILITY.PARTIALLY_SUPPORTED;
+  } else {
+    tier = LEVEL_CAPABILITY.PLAYABLE;
+  }
+
+  const requiresExperimentalSuctionDefault =
+    tier === LEVEL_CAPABILITY.PLAYABLE && !hasExplicitSuctionRows;
+  const gameplayEligible =
+    tier === LEVEL_CAPABILITY.PLAYABLE &&
+    (hasExplicitSuctionRows || Boolean(allowZeroSuctionDefault));
+
+  return Object.freeze({
+    tier,
+    gameplayEligible,
+    previewOnly: !gameplayEligible,
+    isMalformed: hasMalformedCells,
+    hasMalformedCells,
+    hasExplicitSuctionRows,
+    suctionRowCount,
+    requiresExperimentalSuctionDefault,
+    hasSpecialCells,
+    hasMechanicFlags,
+    hasLevelMechanics,
+    unimplementedMechanicKeys: Object.freeze(unimplementedMechanicKeys),
+    hasOrphanColors,
+    orphanColors: Object.freeze(orphanColors),
+  });
+}
 
 let campaign = null;
 let lightCache = null;
@@ -59,6 +259,7 @@ export function getAuthoredLevelDescriptors() {
     cols: level.chunkGrid.x,
     rows: level.chunkGrid.y,
     gridSize: level.gridSize,
+    capability: assessLevelCapability(level),
     authoredRef: { guid: level.guid, campaignIndex: level.provenance.campaignIndex },
   }));
   return lightCache;
@@ -126,6 +327,7 @@ export function getAuthoredLevelFull(campaignIndex) {
     beltBucketData: level.mechanics && Array.isArray(level.mechanics.beltBucketData)
       ? level.mechanics.beltBucketData
       : [],
+    capability: assessLevelCapability(level),
     authoredRef: {
       guid: level.guid,
       levelDifficulty: level.levelDifficulty,

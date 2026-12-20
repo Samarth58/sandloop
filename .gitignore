@@ -11,3 +11,7 @@ Thumbs.db
 coverage/
 test-results/
 playwright-report/
+reverse-engineering/m3/device_apks/
+reverse-engineering/m3/native/inputs/
+reverse-engineering/m3/native/dump_Assembly-CSharp.cs
+reverse-engineering/m3/runtime/
