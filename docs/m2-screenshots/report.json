@@ -1,0 +1,154 @@
+[
+  {
+    "file": "docs\\m2-screenshots\\authored-L1-540x960.png",
+    "info": {
+      "mode": "authored",
+      "state": "authored-preview",
+      "campaignIndex": 1,
+      "guid": "70f117f413224612ba84570c469c1951",
+      "cols": 32,
+      "rows": 32,
+      "board": "5x4",
+      "trayCount": 6,
+      "grains": 1024,
+      "beltCapacity": null,
+      "saveCampaignIndex": 1,
+      "saveGuid": "70f117f413224612ba84570c469c1951"
+    },
+    "errors": []
+  },
+  {
+    "file": "docs\\m2-screenshots\\authored-repeat53-540x960.png",
+    "info": {
+      "mode": "authored",
+      "state": "authored-preview",
+      "campaignIndex": 53,
+      "guid": "34c0b443cffc45e5875923e5cde69289",
+      "cols": 32,
+      "rows": 32,
+      "board": "7x6",
+      "trayCount": 36,
+      "grains": 1024,
+      "beltCapacity": null,
+      "saveCampaignIndex": 53,
+      "saveGuid": "34c0b443cffc45e5875923e5cde69289"
+    },
+    "errors": []
+  },
+  {
+    "file": "docs\\m2-screenshots\\authored-L16-beltbuckets-540x960.png",
+    "info": {
+      "mode": "authored",
+      "state": "authored-preview",
+      "campaignIndex": 16,
+      "guid": "67ab0797e58c48eb86dac3ad3bbf691f",
+      "cols": 32,
+      "rows": 32,
+      "board": "6x6",
+      "trayCount": 27,
+      "grains": 1024,
+      "beltCapacity": null,
+      "saveCampaignIndex": 16,
+      "saveGuid": "67ab0797e58c48eb86dac3ad3bbf691f"
+    },
+    "errors": []
+  },
+  {
+    "file": "docs\\m2-screenshots\\authored-L1485-repeat-540x960.png",
+    "info": {
+      "mode": "authored",
+      "state": "authored-preview",
+      "campaignIndex": 1485,
+      "guid": "34c0b443cffc45e5875923e5cde69289",
+      "cols": 32,
+      "rows": 32,
+      "board": "7x6",
+      "trayCount": 36,
+      "grains": 1024,
+      "beltCapacity": null,
+      "saveCampaignIndex": 1485,
+      "saveGuid": "34c0b443cffc45e5875923e5cde69289"
+    },
+    "errors": []
+  },
+  {
+    "file": "docs\\m2-screenshots\\authored-L1-desktop1280x800.png",
+    "info": {
+      "mode": "authored",
+      "state": "authored-preview",
+      "campaignIndex": 1,
+      "guid": "70f117f413224612ba84570c469c1951",
+      "cols": 32,
+      "rows": 32,
+      "board": "5x4",
+      "trayCount": 6,
+      "grains": 1024,
+      "beltCapacity": null,
+      "saveCampaignIndex": 1,
+      "saveGuid": "70f117f413224612ba84570c469c1951"
+    },
+    "errors": []
+  },
+  {
+    "file": "docs\\m2-screenshots\\authored-repeat53-desktop1280x800.png",
+    "info": {
+      "mode": "authored",
+      "state": "authored-preview",
+      "campaignIndex": 53,
+      "guid": "34c0b443cffc45e5875923e5cde69289",
+      "cols": 32,
+      "rows": 32,
+      "board": "7x6",
+      "trayCount": 36,
+      "grains": 1024,
+      "beltCapacity": null,
+      "saveCampaignIndex": 53,
+      "saveGuid": "34c0b443cffc45e5875923e5cde69289"
+    },
+    "errors": []
+  },
+  {
+    "file": "docs\\m2-screenshots\\authored-L16-beltbuckets-desktop1280x800.png",
+    "info": {
+      "mode": "authored",
+      "state": "authored-preview",
+      "campaignIndex": 16,
+      "guid": "67ab0797e58c48eb86dac3ad3bbf691f",
+      "cols": 32,
+      "rows": 32,
+      "board": "6x6",
+      "trayCount": 27,
+      "grains": 1024,
+      "beltCapacity": null,
+      "saveCampaignIndex": 16,
+      "saveGuid": "67ab0797e58c48eb86dac3ad3bbf691f"
+    },
+    "errors": []
+  },
+  {
+    "file": "docs\\m2-screenshots\\authored-L1485-repeat-desktop1280x800.png",
+    "info": {
+      "mode": "authored",
+      "state": "authored-preview",
+      "campaignIndex": 1485,
+      "guid": "34c0b443cffc45e5875923e5cde69289",
+      "cols": 32,
+      "rows": 32,
+      "board": "7x6",
+      "trayCount": 36,
+      "grains": 1024,
+      "beltCapacity": null,
+      "saveCampaignIndex": 1485,
+      "saveGuid": "34c0b443cffc45e5875923e5cde69289"
+    },
+    "errors": []
+  },
+  {
+    "interaction": "authored bucket click",
+    "clickPt": {
+      "cx": 184,
+      "cy": 617.7424242424242
+    },
+    "toastText": "FULL | 5000 | Level 1 | ?/? | + | Authored level · belt slots, bucket capacity & collection: Unknown — preview only | Preview only: collection disabled."
+  }
+]

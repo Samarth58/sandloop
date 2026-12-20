@@ -6,12 +6,17 @@ export class SandSimulation {
     this.grid = new Array(this.cols * this.rows).fill(null);
     this.belt = []; // { id, colorId, filled, capacity, slotIndex, pos }
     this.beltOffset = 0;
-    this.beltCapacity = level.beltCapacity || 5;
-    this.trayCols = 5;
+    // Authored levels have no beltCapacity/bucketCapacity in the
+    // original schema (runtime values Unknown — see runtimeConfig.js).
+    // They run in 'authored-preview': sand renders/settles, but belt
+    // collection and win/lose are blocked rather than invented.
+    this.isAuthored = Boolean(level.isAuthored);
+    this.beltCapacity = this.isAuthored ? null : level.beltCapacity || 5;
+    this.trayCols = level.bucketBoard ? level.bucketBoard.width : 5;
     this.tray = []; // array of buckets in waiting grid
     this.drainedTotal = 0;
     this.totalGrains = 0;
-    this.state = 'playing'; // 'playing' | 'won' | 'lost'
+    this.state = this.isAuthored ? 'authored-preview' : 'playing';
     this.init();
   }
 
@@ -193,6 +198,39 @@ export class SandSimulation {
       }
     }
 
+    if (this.isAuthored) {
+      // Tray = the authored bucket board, verbatim: every cell with a
+      // colour value becomes a bucket at its authored board position,
+      // preserving type, direction and mechanic flags. Eligibility is
+      // Unknown in the original game, so no bucket is sendable here.
+      const board = this.level.bucketBoard || { width: 0, height: 0, cells: [] };
+      const flagsOf = (c) => ({
+        isLock: c.isLock, isSticky: c.isSticky, isDouble: c.isDouble,
+        isSwitch: c.isSwitch, isMix: c.isMix, bagState: c.bagState, note: c.note,
+      });
+      this.tray = (board.cells || [])
+        .map((cell, i) => ({ cell, i }))
+        .filter(({ cell }) => cell && cell.value >= 0)
+        .map(({ cell, i }) => ({
+          id: `authored-p${this.level.campaignIndex}-cell${i}`,
+          colorId: `c${cell.value}`,
+          filled: 0,
+          capacity: null,
+          col: board.width ? i % board.width : 0,
+          row: board.width ? Math.floor(i / board.width) : 0,
+          boardX: board.width ? i % board.width : 0,
+          boardY: board.width ? Math.floor(i / board.width) : 0,
+          cellIndex: i,
+          cellType: cell.type,
+          value: cell.value,
+          direction: cell.direction,
+          flags: flagsOf(cell),
+          eligible: false,
+          orientation: 'authored',
+        }));
+      return;
+    }
+
     if (Array.isArray(trolleyPlan) && trolleyPlan.length > 0) {
       const trayBuckets = [];
       trolleyPlan.forEach((t, i) => {
@@ -290,11 +328,18 @@ export class SandSimulation {
       }
     }
 
-    // Light block-local shuffle after the first two rows so early rows stay color-balanced
+    // Light block-local shuffle after the first two rows so early rows stay color-balanced.
+    // Deterministic (seeded by level identity) so a level's tray order — and
+    // therefore its solvability — does not change between plays/loads.
+    let seedState = (((this.level.id || 1) * 2654435761) ^ (cols * 97) ^ (rows * 131)) | 0;
+    const seededRandom = () => {
+      seedState = (Math.imul(seedState, 1664525) + 1013904223) | 0;
+      return ((seedState >>> 0) % 100000) / 100000;
+    };
     for (let start = this.trayCols * 2; start < buckets.length; start += 3) {
       const end = Math.min(buckets.length - 1, start + 2);
       for (let i = end; i > start; i--) {
-        const j = start + Math.floor(Math.random() * (i - start + 1));
+        const j = start + Math.floor(seededRandom() * (i - start + 1));
         [buckets[i], buckets[j]] = [buckets[j], buckets[i]];
       }
     }
@@ -340,6 +385,8 @@ export class SandSimulation {
    * Send an eligible topmost bucket from the waiting tray onto the conveyor belt.
    */
   sendBucketToBelt(trayIndex) {
+    // Authored: conveyor slot count / eligibility are Unknown.
+    if (this.isAuthored) return false;
     if (this.state !== 'playing') return false;
     if (this.belt.length >= this.beltCapacity) return false;
     if (!this.isBucketEligible(trayIndex)) return false;
@@ -373,7 +420,47 @@ export class SandSimulation {
   /**
    * Step sand physics, move buckets along the belt, and drain matching sand.
    */
+  _hash01(x, y) {
+    const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+    return n - Math.floor(n);
+  }
+
+  _stepSandGravity(iterations = 2) {
+    for (let iter = 0; iter < iterations; iter++) {
+      for (let y = this.rows - 2; y >= 0; y--) {
+        const leftToRight = this._hash01(iter + 17, y) < 0.5;
+        for (let i = 0; i < this.cols; i++) {
+          const x = leftToRight ? i : this.cols - 1 - i;
+          const color = this.grid[this.idx(x, y)];
+          if (!color) continue;
+          const below = this.idx(x, y + 1);
+          if (!this.grid[below]) {
+            this.grid[below] = color;
+            this.grid[this.idx(x, y)] = null;
+          } else {
+            const dir = this._hash01(x + iter * 57, y) < 0.5 ? -1 : 1;
+            const nx1 = x + dir;
+            const nx2 = x - dir;
+            if (nx1 >= 0 && nx1 < this.cols && !this.grid[this.idx(nx1, y + 1)]) {
+              this.grid[this.idx(nx1, y + 1)] = color;
+              this.grid[this.idx(x, y)] = null;
+            } else if (nx2 >= 0 && nx2 < this.cols && !this.grid[this.idx(nx2, y + 1)]) {
+              this.grid[this.idx(nx2, y + 1)] = color;
+              this.grid[this.idx(x, y)] = null;
+            }
+          }
+        }
+      }
+    }
+  }
+
   step(dt, iterations = 2) {
+    // Authored preview: sand settles visually, but collection and
+    // win/lose triggers are Unknown — never drain, never end the level.
+    if (this.state === 'authored-preview') {
+      this._stepSandGravity(iterations);
+      return [];
+    }
     if (this.state !== 'playing') return [];
     const drainEvents = [];
 
@@ -396,33 +483,9 @@ export class SandSimulation {
       }
     }
 
-    // 2. Cellular automata sand gravity
+    // 2. Cellular automata sand gravity, interleaved with draining per iteration
     for (let iter = 0; iter < iterations; iter++) {
-      for (let y = this.rows - 2; y >= 0; y--) {
-        const leftToRight = Math.random() < 0.5;
-        for (let i = 0; i < this.cols; i++) {
-          const x = leftToRight ? i : this.cols - 1 - i;
-          const color = this.grid[this.idx(x, y)];
-          if (!color) continue;
-
-          const below = this.idx(x, y + 1);
-          if (!this.grid[below]) {
-            this.grid[below] = color;
-            this.grid[this.idx(x, y)] = null;
-          } else {
-            const dir = Math.random() < 0.5 ? -1 : 1;
-            const nx1 = x + dir;
-            const nx2 = x - dir;
-            if (nx1 >= 0 && nx1 < this.cols && !this.grid[this.idx(nx1, y + 1)]) {
-              this.grid[this.idx(nx1, y + 1)] = color;
-              this.grid[this.idx(x, y)] = null;
-            } else if (nx2 >= 0 && nx2 < this.cols && !this.grid[this.idx(nx2, y + 1)]) {
-              this.grid[this.idx(nx2, y + 1)] = color;
-              this.grid[this.idx(x, y)] = null;
-            }
-          }
-        }
-      }
+      this._stepSandGravity(1);
 
       // 3. Drain sand at each bucket's x-position on the belt
       const bottomY = this.rows - 1;

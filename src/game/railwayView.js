@@ -183,8 +183,11 @@ export function drawColorAccessibilityMark(g, colorKey, cx, cy) {
  * Glossy 3D Bucket seated on the conveyor belt with a 0% dark pill badge.
  */
 export class TrackTrolleyCartView extends Container {
-  constructor(colorKey) {
+  constructor(colorKey, paletteOverride = null) {
     super();
+    // Authored colours are arbitrary RGB: caller may pass an explicit
+    // RGB-derived palette override ({light,mid,dark,stroke,accent}).
+    this.paletteOverride = paletteOverride;
     this.colorKey = TROLLEY_PALETTES[colorKey] ? colorKey : 'ice';
     this.bodyGraphics = new Graphics();
     this.markGraphics = new Graphics();
@@ -206,7 +209,7 @@ export class TrackTrolleyCartView extends Container {
   }
 
   updateFill(ratio) {
-    const p = TROLLEY_PALETTES[this.colorKey];
+    const p = this.paletteOverride || TROLLEY_PALETTES[this.colorKey];
     const pct = Math.min(100, Math.round(ratio * 100));
     if (pct === this._lastPct) return;
     this._lastPct = pct;
@@ -248,8 +251,9 @@ export class TrackTrolleyCartView extends Container {
  * Supports upright (eligible, open) and inverted (ineligible, closed) orientations with smooth flip animation.
  */
 export class HollowFloorTrolleyView extends Container {
-  constructor(colorKey, orientation = 'upright') {
+  constructor(colorKey, orientation = 'upright', paletteOverride = null) {
     super();
+    this.paletteOverride = paletteOverride;
     this.colorKey = TROLLEY_PALETTES[colorKey] ? colorKey : 'ice';
     this.orientation = orientation === 'inverted' ? 'inverted' : 'upright';
     this.visualOrientation = this.orientation;
@@ -268,7 +272,7 @@ export class HollowFloorTrolleyView extends Container {
   }
 
   _redraw() {
-    const p = TROLLEY_PALETTES[this.colorKey];
+    const p = this.paletteOverride || TROLLEY_PALETTES[this.colorKey];
     this.bodyGraphics.clear();
     this.markGraphics.clear();
 

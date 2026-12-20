@@ -188,7 +188,8 @@ async function run() {
         }),
       );
     });
-    await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
+    // Legacy purchase/restart flows live in the explicit legacy-dev mode (M2).
+    await page.goto(BASE_URL + '?mode=legacy-dev', { waitUntil: 'domcontentloaded' });
     await waitForGameReady(page);
 
     // Onboarding must NOT show automatically for returning player
@@ -276,7 +277,7 @@ async function run() {
         }),
       );
     });
-    await heartsPage.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
+    await heartsPage.goto(BASE_URL + '?mode=legacy-dev', { waitUntil: 'domcontentloaded' });
     await waitForGameReady(heartsPage);
 
     // Tap Replay (94, 38) with 0 hearts -> opens OutOfHeartsModal

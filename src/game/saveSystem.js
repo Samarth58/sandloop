@@ -17,8 +17,15 @@ export const DEFAULT_SAVE = {
   onboardingSeen: false,
 };
 
+export function isAuthoredLevels(levels) {
+  return Array.isArray(levels) && levels.length > 0 && Boolean(levels[0]?.isAuthored);
+}
+
 export function validateSave(raw, levels = getAllLevels()) {
   if (!raw || typeof raw !== 'object') {
+    if (isAuthoredLevels(levels)) {
+      return validateSave({ ...DEFAULT_SAVE }, levels);
+    }
     return { ...DEFAULT_SAVE, completedLevels: [], starsByLevel: {} };
   }
 
@@ -64,7 +71,7 @@ export function validateSave(raw, levels = getAllLevels()) {
       ? raw.onboardingSeen
       : completedLevels.length > 0 || currentLevelIndex > 0;
 
-  return {
+  const legacy = {
     version: SAVE_VERSION,
     coins,
     hearts,
@@ -75,6 +82,59 @@ export function validateSave(raw, levels = getAllLevels()) {
     starsByLevel,
     soundEnabled,
     onboardingSeen,
+  };
+
+  // Authored campaign (M2): same key, version 3 shape. Legacy numeric
+  // progression carries over by campaign position (a save that had
+  // completed ids 1..N / currentLevelIndex K resumes at authored
+  // positions 1..N / K+1); coins, hearts and settings are untouched.
+  // Campaign position and GUID are stored separately, and repeated
+  // GUIDs stay distinct positions. Legacy saves validated against
+  // legacy levels keep the exact v2 shape above (back-compat).
+  if (!isAuthoredLevels(levels)) return legacy;
+
+  const maxPos = levels.length;
+  const sanitizePositions = (arr) =>
+    Array.isArray(arr)
+      ? [...new Set(arr.filter((n) => Number.isInteger(n) && n >= 1 && n <= maxPos))]
+      : [];
+  const authoredCompletedCampaignIndices =
+    raw && Array.isArray(raw.authoredCompletedCampaignIndices)
+      ? sanitizePositions(raw.authoredCompletedCampaignIndices)
+      : [...completedLevels];
+
+  const sanitizeStars = (obj, fallback) => {
+    const src = obj && typeof obj === 'object' ? obj : fallback;
+    const out = {};
+    for (const [k, v] of Object.entries(src || {})) {
+      const pos = Number(k);
+      if (Number.isInteger(pos) && pos >= 1 && pos <= maxPos && Number.isFinite(v)) {
+        out[pos] = Math.max(1, Math.min(3, Math.floor(v)));
+      }
+    }
+    return out;
+  };
+  const authoredStarsByCampaignIndex = sanitizeStars(
+    raw ? raw.authoredStarsByCampaignIndex : null,
+    starsByLevel,
+  );
+
+  const campaignIndex = Number.isFinite(raw?.campaignIndex)
+    ? Math.max(1, Math.min(maxPos, Math.floor(raw.campaignIndex)))
+    : currentLevelIndex + 1;
+  const currentLevel = levels[currentLevelIndex];
+  const currentCampaignGuid =
+    currentLevel?.guid ?? (typeof raw?.currentCampaignGuid === 'string' ? raw.currentCampaignGuid : null);
+
+  return {
+    ...legacy,
+    version: 3,
+    campaignFunnel: levels[0].funnelName || 'Control-20261117',
+    campaignIndex,
+    currentCampaignGuid,
+    authoredCompletedCampaignIndices,
+    authoredStarsByCampaignIndex,
+    authoredHighestUnlockedCampaignIndex: highestUnlockedLevelIndex + 1,
   };
 }
 
@@ -106,5 +166,12 @@ export function resetProgressState(currentState, levels = getAllLevels()) {
     soundEnabled: typeof currentState?.soundEnabled === 'boolean' ? currentState.soundEnabled : true,
     onboardingSeen: typeof currentState?.onboardingSeen === 'boolean' ? currentState.onboardingSeen : false,
   };
+  if (isAuthoredLevels(levels)) {
+    next.campaignIndex = 1;
+    next.currentCampaignGuid = levels[0]?.guid ?? null;
+    next.authoredCompletedCampaignIndices = [];
+    next.authoredStarsByCampaignIndex = {};
+    next.authoredHighestUnlockedCampaignIndex = 1;
+  }
   return saveState(next, levels);
 }

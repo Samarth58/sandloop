@@ -11,7 +11,13 @@ import {
   refillHeartsWithCoins,
   syncHeartsRegen,
 } from './game/heartsSystem.js';
-import { getRegisteredLevel } from './game/levelRegistry.js';
+import { GAME_MODES, AUTHORED_BLOCKER_TOAST, resolveGameMode } from './game/runtimeConfig.js';
+import {
+  getAuthoredLevelByIndex0,
+  getAuthoredLevelDescriptors,
+  initAuthoredCampaign,
+} from './game/authoredCampaign.js';
+import { getRegisteredLevel, setActiveLevels } from './game/levelRegistry.js';
 import { HowToPlayModal, OutOfHeartsModal, ResetConfirmationModal, RestartConfirmationModal, SettingsModal } from './game/modals.js';
 import { calculateLevelStars, completeLevel, selectLevel } from './game/progression.js';
 import { LevelProgressionMapScreen } from './game/progressionScreens.js';
@@ -28,6 +34,23 @@ const LOGICAL_W = 540;
 const LOGICAL_H = 960;
 
 async function boot() {
+  // M2 mode selection: normal path = authored Control-20261117 campaign.
+  // Legacy procedural levels only via explicit ?mode=legacy-dev (or the
+  // sandloop_mode storage flag). No silent fallback: if authored data
+  // cannot load, boot fails loudly instead of generating levels.
+  const gameMode = resolveGameMode();
+  const isAuthoredMode = gameMode === GAME_MODES.AUTHORED;
+  if (isAuthoredMode) {
+    try {
+      const campaignModule = await import('./data/original/control-20261117.json');
+      initAuthoredCampaign(campaignModule.default || campaignModule);
+      setActiveLevels(getAuthoredLevelDescriptors());
+    } catch (err) {
+      console.error('[SandLoop] Failed to load authored campaign; refusing procedural fallback.', err);
+      document.body.innerHTML = '<pre style="font-family:monospace;padding:24px;color:#7f1d1d">Authored campaign (Control-20261117) failed to load. See console. No procedural fallback was used.</pre>';
+      throw err;
+    }
+  }
   if (typeof document !== 'undefined' && document.fonts) {
     try {
       const fontLoads = [
@@ -110,7 +133,9 @@ async function boot() {
   let currentLevelIndex = saveData.currentLevelIndex;
   let activeFlowScreen = null;
   let activeModal = null;
-  let sim = new SandSimulation(getRegisteredLevel(currentLevelIndex));
+  let sim = new SandSimulation(
+    isAuthoredMode ? getAuthoredLevelByIndex0(currentLevelIndex) : getRegisteredLevel(currentLevelIndex),
+  );
   let extraSlotsBought = 0;
   let retriesUsed = 0;
   let sandDirty = true;
@@ -317,6 +342,21 @@ async function boot() {
   toastText.anchor.set(0.5);
   toastPill.addChild(toastBg, toastText);
 
+  // Authored-mode banner: explains the isolated Unknown-parameter limits.
+  const authoredBanner = new Container();
+  authoredBanner.visible = isAuthoredMode;
+  const authoredBannerBg = new Graphics()
+    .roundRect(-264, -11, 528, 22, 11)
+    .fill({ color: 0x0f172a, alpha: 0.82 })
+    .stroke({ width: 1, color: 0xf59e0b });
+  const authoredBannerText = new Text({
+    text: 'Authored level · belt slots, bucket capacity & collection: Unknown — preview only',
+    style: new TextStyle({ fontFamily: 'system-ui, sans-serif', fontSize: 11, fontWeight: '700', fill: '#fde68a' }),
+  });
+  authoredBannerText.anchor.set(0.5);
+  authoredBanner.addChild(authoredBannerBg, authoredBannerText);
+  authoredBanner.position.set(LOGICAL_W / 2, 470);
+
   function showToast(msg) {
     toastText.text = msg;
     toastPill.visible = true;
@@ -325,13 +365,18 @@ async function boot() {
   }
 
   function updateSlotPillLabel() {
-    slotPillText.text = `${sim.belt.length}/${sim.beltCapacity}`;
+    // Authored: slot count is Unknown in the original game — never invent one.
+    slotPillText.text = sim.isAuthored ? '?/?' : `${sim.belt.length}/${sim.beltCapacity}`;
     if (slotConfirmTimer > 0) {
       showToast(`Tap + again for +1 slot (-${SLOT_BOOST_COST} coins)`);
     }
   }
 
   slotCounterPill.on('pointerdown', () => {
+    if (sim.isAuthored) {
+      showToast(AUTHORED_BLOCKER_TOAST);
+      return;
+    }
     if (sim.state !== 'playing' || activeFlowScreen || activeModal) return;
     if (sim.beltCapacity >= 8) {
       slotShakeTime = 0.25;
@@ -370,6 +415,7 @@ async function boot() {
     trackMask,
     trackCartsLayer,
     slotCounterPill,
+    authoredBanner,
     toastPill,
   );
 
@@ -381,10 +427,88 @@ async function boot() {
   const trayBucketViews = [];
   let prevEligibleIds = new Set();
 
+  function authoredPaletteOverride(colorId) {
+    const idx = Number(String(colorId).replace(/^c/, ''));
+    const rgb = sim.level.paletteRgb && sim.level.paletteRgb[idx];
+    if (!rgb) return null;
+    return { light: rgb.light, mid: rgb.hex, dark: rgb.dark, stroke: rgb.stroke, accent: rgb.light };
+  }
+
+  // Authored bucket board: render the actual authored grid dimensions
+  // and cells (type/value/direction/flags preserved in sim.tray).
+  function renderAuthoredBucketBoard() {
+    const board = sim.level.bucketBoard;
+    const bw = board.width;
+    const bh = board.height;
+    const availW = 436;
+    const availH = 392;
+    const cellW = Math.min(84, Math.floor(availW / bw));
+    const cellH = Math.min(76, Math.floor(availH / bh));
+    const gap = 6;
+    const totalW = bw * (cellW + gap) - gap;
+    const originX = Math.max(0, (availW - totalW) / 2);
+    const byIndex = new Map(sim.tray.map((b) => [b.cellIndex, b]));
+
+    for (let i = 0; i < board.cells.length; i++) {
+      const cx = originX + (i % bw) * (cellW + gap);
+      const cy = Math.floor(i / bw) * (cellH + gap);
+      const bucket = byIndex.get(i);
+      const cellBg = new Graphics()
+        .roundRect(cx, cy, cellW, cellH, 8)
+        .fill(bucket ? { color: DS_COLORS.tileCell, alpha: 0.96 } : { color: DS_COLORS.lowerTable, alpha: 0.5 })
+        .stroke({ width: 1.5, color: bucket ? DS_COLORS.surfaceLowest : DS_COLORS.tileBorder });
+      stagingGrid.addChild(cellBg);
+      if (!bucket) continue;
+
+      const view = new HollowFloorTrolleyView(bucket.colorId, 'upright', authoredPaletteOverride(bucket.colorId));
+      const s = Math.min(cellW / 72, cellH / 66);
+      view.pivot.set(36, 36);
+      view.scale.set(s);
+      view.position.set(cx + cellW / 2, cy + cellH / 2);
+      view.eventMode = 'static';
+      view.cursor = 'pointer';
+      view.on('pointerdown', () => {
+        if (activeModal || activeFlowScreen) return;
+        showToast(AUTHORED_BLOCKER_TOAST);
+      });
+      stagingGrid.addChild(view);
+
+      // Direction preserved visually (rotation only; semantics Unknown).
+      const arrow = new Graphics();
+      const a = bucket.direction * (Math.PI / 2);
+      arrow.poly([-4, -3, 5, 0, -4, 3]).fill(0xffffff);
+      arrow.position.set(cx + cellW - 10, cy + 10);
+      arrow.rotation = a;
+      stagingGrid.addChild(arrow);
+
+      const flagLetters = [
+        bucket.flags?.isLock ? 'L' : '',
+        bucket.flags?.isSticky ? 'S' : '',
+        bucket.flags?.isDouble ? 'D' : '',
+        bucket.flags?.isSwitch ? 'W' : '',
+        bucket.flags?.isMix ? 'M' : '',
+        bucket.cellType !== 1 ? `t${bucket.cellType}` : '',
+      ].filter(Boolean).join(' ');
+      if (flagLetters) {
+        const flagText = new Text({
+          text: flagLetters,
+          style: new TextStyle({ fontFamily: DS_FONTS.mono, fontSize: 10, fontWeight: '700', fill: 0xffffff, stroke: { color: 0x0f172a, width: 2 } }),
+        });
+        flagText.position.set(cx + 4, cy + 3);
+        stagingGrid.addChild(flagText);
+      }
+    }
+  }
+
   function renderStagingFloor(animateFlips = false) {
     const old = stagingGrid.removeChildren();
     for (const c of old) c.destroy({ children: true });
     trayBucketViews.length = 0;
+
+    if (sim.isAuthored) {
+      renderAuthoredBucketBoard();
+      return;
+    }
 
     const cols = sim.trayCols || 5;
     const colW = 78;
@@ -628,6 +752,7 @@ async function boot() {
   }
 
   function showOnboardingIfFirstRun() {
+    if (isAuthoredMode) return; // authored banner explains the preview limits
     if (saveData.onboardingSeen || currentLevelIndex !== 0 || onboardingCard) return;
     const cardW = 468;
     const cardH = 124;
@@ -728,10 +853,18 @@ async function boot() {
   function loadLevel(index) {
     currentLevelIndex = index;
     extraSlotsBought = 0;
-    sim = new SandSimulation(getRegisteredLevel(currentLevelIndex));
+    if (isAuthoredMode) {
+      const level = getAuthoredLevelByIndex0(currentLevelIndex);
+      if (!level.isAuthored || !Array.isArray(level.customGrid)) {
+        throw new Error(`Authored campaign level ${currentLevelIndex + 1} is invalid; refusing procedural fallback.`);
+      }
+      sim = new SandSimulation(level);
+    } else {
+      sim = new SandSimulation(getRegisteredLevel(currentLevelIndex));
+    }
     rebuildSandHashTable(sim.cols, sim.rows);
     sandDirty = true;
-    levelText.text = `Level ${sim.level.id}`;
+    levelText.text = isAuthoredMode ? `Level ${sim.level.campaignIndex}` : `Level ${sim.level.id}`;
     slotConfirmTimer = 0;
     updateSlotPillLabel();
     clearFlowScreen();
@@ -753,9 +886,34 @@ async function boot() {
       view.destroy({ children: true });
     }
     cartViews.clear();
+    // Authored mechanic data: pre-filled belt buckets are rendered as
+    // authored belt contents (static preview; slot semantics Unknown).
+    if (sim.isAuthored && Array.isArray(sim.level.beltBucketData)) {
+      for (const bb of sim.level.beltBucketData) {
+        const view = new TrackTrolleyCartView(`c${bb.colorValue}`, authoredPaletteOverride(`c${bb.colorValue}`));
+        view.scale.set(0.75);
+        view.alpha = 0.9;
+        const slotCount = Math.max(1, sim.level.beltBucketData.length);
+        view.position.set(30 + ((bb.slot + 0.5) / slotCount) * (LOGICAL_W - 60), 0);
+        trackCartsLayer.addChild(view);
+        cartViews.set(`authored-beltbucket-${bb.slot}`, view);
+      }
+    }
     prevEligibleIds = new Set();
     renderStagingFloor(false);
     renderSand();
+  }
+
+  // Verification handle (used by e2e/screenshot scripts; read-only intent).
+  if (typeof window !== 'undefined') {
+    window.__sandloop = {
+      getMode: () => gameMode,
+      getSim: () => sim,
+      getSave: () => saveData,
+      getCurrentLevelIndex: () => currentLevelIndex,
+      loadLevel: (i) => loadLevel(i),
+      authoredLevelAt: (pos1) => (isAuthoredMode ? getAuthoredLevelByIndex0(pos1 - 1) : null),
+    };
   }
 
   const hexCssCache = new Map();
@@ -783,7 +941,12 @@ async function boot() {
         const i = sim.idx(x, y);
         const colorId = sim.grid[i];
         if (!colorId) continue;
-        const c = COLORS[colorId];
+        const c =
+          COLORS[colorId] ||
+          (sim.isAuthored
+            ? sim.level.paletteRgb[Number(String(colorId).replace(/^c/, ''))]
+            : null);
+        if (!c) continue;
         const h = sandHashTable[i];
         const shade = h < 0.22 ? c.dark : h > 0.78 ? c.light : c.hex;
         const gx = x * cellW;
@@ -990,7 +1153,11 @@ async function boot() {
       if (typeof tv.update === 'function') tv.update(dt);
     }
 
-    if (sim.state === 'playing' && !activeModal && !activeFlowScreen) {
+    if (sim.state === 'authored-preview' && !activeModal && !activeFlowScreen) {
+      // Authored preview: settle sand only. No collection, no win/lose.
+      sim.step(dt, 2);
+      sandDirty = true;
+    } else if (sim.state === 'playing' && !activeModal && !activeFlowScreen) {
       railway.updateBelt(dt, 0.28);
       const events = sim.step(dt, 2);
       if (events.length > 0 || sim.drainedTotal > 0) {
@@ -1076,7 +1243,7 @@ async function boot() {
         slotPillBg.tint = 0xffffff;
         slotCounterPill.scale.set(1);
       }
-    } else if (!activeFlowScreen && !activeModal) {
+    } else if (!activeFlowScreen && !activeModal && (sim.state === 'won' || sim.state === 'lost')) {
       if (sim.state === 'won') {
         const wonLevelIndex = currentLevelIndex;
         const starsEarned = calculateLevelStars({ extraSlotsBought, retriesUsed });

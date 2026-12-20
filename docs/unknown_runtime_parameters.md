@@ -26,6 +26,18 @@ alternate `[300,600,900,1200]` ladder — precedence unknown); daily-reward
 type→resource mapping; per-segment funnel assignment; star-rating existence
 (no evidence found).
 
+## M2 status (authored integration)
+
+The live game now loads the authored campaign by default
+(`src/game/runtimeConfig.js`, `src/game/authoredCampaign.js`), but
+**none of the parameters below has been resolved**. Authored levels run
+in a sand-simulation `authored-preview` state: belt collection,
+eligibility, suction and win/lose are blocked with a named reason
+(banner + toast) instead of invented rules, and authored descriptors
+carry no belt/bucket capacity fields. Legacy procedural parameters in
+`src/game/levels.js` apply only in the explicit `?mode=legacy-dev`
+mode. See `docs/m2_authored_gameplay_integration.md` §4.
+
 ## Policy
 
 - Never add these as level fields; they are global/runtime concerns.

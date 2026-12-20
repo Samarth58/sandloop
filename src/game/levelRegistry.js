@@ -34,7 +34,21 @@ export function saveCustomLevels(levels) {
   return levels;
 }
 
+/**
+ * Active level source for the running game. Main sets this at boot:
+ * authored campaign descriptors (normal path) or null (legacy-dev:
+ * built-in procedural levels + custom levels). In Node tests it stays
+ * null, i.e. legacy behaviour, unless a test sets it explicitly.
+ */
+let activeLevels = null;
+
+export function setActiveLevels(levels) {
+  activeLevels = levels ? [...levels] : null;
+  return activeLevels;
+}
+
 export function getAllLevels() {
+  if (activeLevels) return [...activeLevels];
   return [...LEVELS, ...loadCustomLevels()];
 }
 

@@ -63,13 +63,24 @@ export function selectLevel(saveData, index, levels = getAllLevels()) {
     return { allowed: false, saveData };
   }
   const idx = Math.floor(index);
+  const nextSave = {
+    ...saveData,
+    currentLevelIndex: idx,
+    highestUnlockedLevelIndex: Math.max(getHighestUnlockedIndex(saveData, levels), idx),
+  };
+  // Authored campaign: keep position and GUID stored separately so a
+  // repeated GUID at a different position is a distinct save entry.
+  if (levels[idx]?.isAuthored) {
+    nextSave.campaignFunnel = levels[idx].funnelName || saveData.campaignFunnel || 'Control-20261117';
+    nextSave.campaignIndex = idx + 1;
+    nextSave.currentCampaignGuid = levels[idx].guid ?? null;
+    nextSave.authoredHighestUnlockedCampaignIndex = nextSave.highestUnlockedLevelIndex + 1;
+    nextSave.authoredCompletedCampaignIndices = [...(saveData.authoredCompletedCampaignIndices || saveData.completedLevels || [])];
+    nextSave.authoredStarsByCampaignIndex = { ...(saveData.authoredStarsByCampaignIndex || saveData.starsByLevel || {}) };
+  }
   return {
     allowed: true,
-    saveData: {
-      ...saveData,
-      currentLevelIndex: idx,
-      highestUnlockedLevelIndex: Math.max(getHighestUnlockedIndex(saveData, levels), idx),
-    },
+    saveData: nextSave,
   };
 }
 
@@ -113,6 +124,15 @@ export function completeLevel(saveData, levelIndex, { stars = 3, rewardCoins = 5
     completedLevels: [...completedSet],
     starsByLevel,
   };
+
+  if (levels[nextLevelIndex]?.isAuthored || level?.isAuthored) {
+    nextSave.campaignFunnel = levels[nextLevelIndex]?.funnelName || 'Control-20261117';
+    nextSave.campaignIndex = nextLevelIndex + 1;
+    nextSave.currentCampaignGuid = levels[nextLevelIndex]?.guid ?? null;
+    nextSave.authoredHighestUnlockedCampaignIndex = highestUnlockedLevelIndex + 1;
+    nextSave.authoredCompletedCampaignIndices = [...completedSet];
+    nextSave.authoredStarsByCampaignIndex = { ...starsByLevel };
+  }
 
   return {
     saveData: nextSave,
