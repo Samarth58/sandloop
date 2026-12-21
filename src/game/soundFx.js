@@ -117,6 +117,27 @@ export function createSoundFx() {
     }
   }
 
+  /**
+   * Short damped low-pitched thud (150Hz -> 85Hz, 90ms) when tapping a closed/blocked bucket.
+   */
+  function playBlockedThud() {
+    if (muted) return;
+    const ac = ensureContext();
+    if (!ac) return;
+    const t = ac.currentTime;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(150, t);
+    osc.frequency.exponentialRampToValueAtTime(85, t + 0.09);
+    gain.gain.setValueAtTime(0.08, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(t);
+    osc.stop(t + 0.095);
+  }
+
   return {
     unlock,
     setMuted,
@@ -124,5 +145,6 @@ export function createSoundFx() {
     playPourTick,
     playBucketCompletePop,
     playWinFanfare,
+    playBlockedThud,
   };
 }

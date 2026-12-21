@@ -6,8 +6,8 @@ export const TRAY_ROWS = 4;
 export const BLOCKER_TEMPLATES = Object.freeze({
   open: Object.freeze([]),
   dual_gate: Object.freeze([
-    Object.freeze([2, 0]),
     Object.freeze([2, 1]),
+    Object.freeze([2, 2]),
   ]),
   center_pillar_uturn: Object.freeze([
     Object.freeze([2, 0]),
@@ -15,17 +15,17 @@ export const BLOCKER_TEMPLATES = Object.freeze({
     Object.freeze([2, 2]),
   ]),
   choke_islands_4: Object.freeze([
-    Object.freeze([1, 0]),
-    Object.freeze([3, 0]),
+    Object.freeze([1, 1]),
+    Object.freeze([3, 1]),
     Object.freeze([2, 2]),
     Object.freeze([0, 2]),
   ]),
   choke_islands_5: Object.freeze([
-    Object.freeze([1, 0]),
-    Object.freeze([3, 0]),
-    Object.freeze([2, 1]),
+    Object.freeze([1, 1]),
+    Object.freeze([3, 1]),
+    Object.freeze([2, 2]),
     Object.freeze([0, 2]),
-    Object.freeze([4, 2]),
+    Object.freeze([4, 3]),
   ]),
 });
 

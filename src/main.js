@@ -999,6 +999,8 @@ async function boot() {
       view.scale.set(s);
       view._baseScale = s;
       view.position.set(cx + cellW / 2, cy + cellH / 2);
+      view._baseX = view.x;
+      view._shakeTimer = 0;
       if (justBecameEligible) {
         view.setOrientation('upright', true);
       }
@@ -1093,7 +1095,13 @@ async function boot() {
           renderStagingFloor(true);
           updateSlotPillLabel();
         } else {
-          showToast(getOccupiedBeltCount() >= sim.beltCapacity ? 'Conveyor full!' : 'Bucket blocked!');
+          const isBeltFull = getOccupiedBeltCount() >= sim.beltCapacity;
+          if (!isBeltFull) {
+            view._shakeTimer = 0.25;
+            soundFx.setMuted(!saveData.soundEnabled);
+            soundFx.playBlockedThud();
+          }
+          showToast(isBeltFull ? 'Conveyor full!' : 'Bucket blocked!');
         }
       });
       stagingGrid.addChild(view);
@@ -1922,6 +1930,12 @@ async function boot() {
 
     for (const tv of trayBucketViews) {
       if (typeof tv.update === 'function') tv.update(dt);
+      if (tv._shakeTimer > 0) {
+        tv._shakeTimer = Math.max(0, tv._shakeTimer - dt);
+        tv.x = tv._baseX + Math.sin((0.25 - tv._shakeTimer) * 60) * 5 * (tv._shakeTimer / 0.25);
+      } else if (Number.isFinite(tv._baseX)) {
+        tv.x = tv._baseX;
+      }
     }
 
     if (sim.state === 'authored-preview' && !activeModal && !activeFlowScreen) {

@@ -15,6 +15,7 @@ import {
 } from '../src/game/trayArranger.js';
 import { getAuthoredLevelByIndex0, initAuthoredCampaign } from '../src/game/authoredCampaign.js';
 import { AuthoredSandSimulation } from '../src/game/authoredSandSim.js';
+import { createSoundFx } from '../src/game/soundFx.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const runtimeData = JSON.parse(
@@ -167,4 +168,35 @@ test('M8-TRAY-05: live level loader arranges Levels 1, 3, 6, 12, 16 with tier bl
     });
     assert.equal(solveRes.solvable, true, `Lv ${levelNum} must be manually solvable`);
   }
+});
+
+test('M8-TRAY-06: Levels 3, 5, 8 seal rows 1-3 behind row 0 (only row 0 eligible initially) and playBlockedThud is safe', () => {
+  for (const levelNum of [3, 5, 8]) {
+    const level = getAuthoredLevelByIndex0(levelNum - 1);
+    const sim = createArrangedAuthoredSimulation(level, {
+      allowZeroSuctionDefault: true,
+      maxCollectPerSeatPerStep: 3,
+      proportionalDrain: true,
+      liveCellularMode: true,
+      flipY: true,
+    });
+    const elig = sim.getBucketEligibilityMap();
+    for (const b of sim.tray) {
+      if (!b) continue;
+      if (b.boardY === 0) {
+        assert.equal(elig[b.cellIndex], true, `Lv ${levelNum} row 0 bucket at (${b.boardX},0) must be eligible`);
+      } else {
+        assert.equal(elig[b.cellIndex], false, `Lv ${levelNum} row ${b.boardY} bucket must start sealed/closed`);
+      }
+    }
+    const sandGrid = Array.from(sim.caGrid, (v) => (v === 0 ? null : sim._caPalette[v]));
+    const solveRes = verifyTraySolvable(sandGrid, sim.descriptor.trayArrangement.trayGrid, sim.beltCapacity, {
+      cols: sim.cols,
+      rows: sim.rows,
+    });
+    assert.equal(solveRes.solvable, true, `Lv ${levelNum} sealed tray must remain solvable`);
+  }
+
+  const fx = createSoundFx();
+  fx.playBlockedThud();
 });

@@ -848,8 +848,10 @@ export class AuthoredSandSimulation {
     const visited = new Set();
     const queue = [[startX, startY]];
     visited.add(`${startX},${startY}`);
-    const width = this.cols;
-    const height = this.rows;
+    const trayW = this.descriptor?.bucketBoard?.width || 5;
+    const trayH = this.descriptor?.bucketBoard?.height || 4;
+    const width = Math.max(trayW, ...this.buckets.map((b) => (b?.boardX ?? 0) + 1));
+    const height = Math.max(trayH, ...this.buckets.map((b) => (b?.boardY ?? 0) + 1));
     // Exclude only the target bucket from blocking; all other live buckets block.
     const targetCellIndex = bucket.cellIndex;
 
@@ -1184,51 +1186,12 @@ export class AuthoredSandSimulation {
   }
 
   getBucketEligibilityMap() {
-    const eligibilityMap = new Map();
-    const cellTypesMap = this._getCellTypesMap();
-
+    const eligibilityMap = {};
     for (let i = 0; i < this.tray.length; i += 1) {
       const bucket = this.tray[i];
       if (!bucket) continue;
-
-      const startX = bucket.boardX;
-      const startY = bucket.boardY;
-      const visited = new Set();
-      const queue = [[startX, startY]];
-      visited.add(`${startX},${startY}`);
-      let reachedRow0 = false;
-      const targetCellIndex = bucket.cellIndex;
-
-      while (queue.length > 0) {
-        const [x, y] = queue.shift();
-        if (y === 0) {
-          reachedRow0 = true;
-          break;
-        }
-
-        const directions = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-        for (const [dx, dy] of directions) {
-          const nx = x + dx;
-          const ny = y + dy;
-          if (nx < 0 || nx >= this.cols || ny < 0 || ny >= this.rows) continue;
-          const posKey = `${nx},${ny}`;
-          if (visited.has(posKey)) continue;
-
-          if (cellTypesMap[posKey] === 2) continue;
-
-          const isLiveBucket = this.tray.some(
-            (b) => b !== null && b.cellIndex !== targetCellIndex && b.boardX === nx && b.boardY === ny,
-          );
-          if (isLiveBucket) continue;
-
-          visited.add(posKey);
-          queue.push([nx, ny]);
-        }
-      }
-
-      eligibilityMap.set(bucket.cellIndex, reachedRow0);
+      eligibilityMap[bucket.cellIndex] = this._checkBucketEligibility(bucket);
     }
-
-    return Object.fromEntries(eligibilityMap);
+    return eligibilityMap;
   }
 }
