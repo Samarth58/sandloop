@@ -27,3 +27,12 @@ m5_output.txt
 .vscode/
 .idea/
 tmp/
+/adversarial.mjs
+/analyze.mjs
+/check_diff.mjs
+/check_git.mjs
+/debug_*.mjs
+/extract.js
+/run_tests.bat
+/test_init.mjs
+/verify*.mjs
