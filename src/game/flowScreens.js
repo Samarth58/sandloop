@@ -538,6 +538,7 @@ export class VictoryScreen extends CardlessOverlayScreen {
     coins,
     hearts = 5,
     starsEarned = 3,
+    showStars = true,
     rewardCoins = 50,
     hasNextLevel = true,
     allLevelsCompleted = false,
@@ -551,6 +552,7 @@ export class VictoryScreen extends CardlessOverlayScreen {
     this.coins = coins;
     this.hearts = hearts;
     this.starsEarned = Math.max(1, Math.min(3, Math.floor(starsEarned)));
+    this.showStars = Boolean(showStars);
     this.rewardCoins = rewardCoins;
     this.hasNextLevel = hasNextLevel;
     this.allLevelsCompleted = allLevelsCompleted;
@@ -604,24 +606,26 @@ export class VictoryScreen extends CardlessOverlayScreen {
     this.trophy = trophy;
     this.uiLayer.addChild(trophy);
 
-    // Earned Stars Row
-    this.stars = [-36, 0, 36].map((sx, idx) => {
-      const earned = idx < this.starsEarned;
-      const star = new Text({
-        text: '★',
-        style: new TextStyle({
-          fontFamily: 'system-ui, sans-serif',
-          fontSize: idx === 1 ? 30 : 24,
-          fontWeight: '900',
-          fill: earned ? TOKENS.goldCoin : 0x475569,
-        }),
-      });
-      star.anchor.set(0.5);
-      star.position.set(width / 2 + sx, 444);
-      star.scale.set(0);
-      this.uiLayer.addChild(star);
-      return star;
-    });
+    // Earned Stars Row (legacy mode only; omitted in authored mode)
+    this.stars = this.showStars
+      ? [-36, 0, 36].map((sx, idx) => {
+          const earned = idx < this.starsEarned;
+          const star = new Text({
+            text: '★',
+            style: new TextStyle({
+              fontFamily: 'system-ui, sans-serif',
+              fontSize: idx === 1 ? 30 : 24,
+              fontWeight: '900',
+              fill: earned ? TOKENS.goldCoin : 0x475569,
+            }),
+          });
+          star.anchor.set(0.5);
+          star.position.set(width / 2 + sx, 444);
+          star.scale.set(0);
+          this.uiLayer.addChild(star);
+          return star;
+        })
+      : [];
 
     // Gold Coin Stack + xReward
     const coinStack = createCoinStackIllustration();
@@ -821,6 +825,222 @@ export class LevelFailedScreen extends CardlessOverlayScreen {
 
     stack.addChild(reviveBtn, costPill, costCoin, costText, homeBtn, tryAgainBtn);
     this.uiLayer.addChild(stack);
+  }
+
+  update(dt) {
+    super.update(dt);
+    const t = this.elapsed;
+
+    if (this.banner) {
+      if (t < 0.45) {
+        const decay = 1 - t / 0.45;
+        this.banner.x = 270 + Math.sin(t * 48) * 8 * decay;
+      } else {
+        this.banner.x = 270;
+      }
+    }
+
+    if (this.actionStack) {
+      if (this.dockShakeTime > 0) {
+        this.dockShakeTime = Math.max(0, this.dockShakeTime - dt);
+        const sp = this.dockShakeTime / 0.28;
+        this.actionStack.x = this.stackBaseX + Math.sin(sp * Math.PI * 6) * 8 * sp;
+      } else {
+        this.actionStack.x = this.stackBaseX;
+      }
+    }
+  }
+}
+
+/**
+ * Authored-mode OUT OF SLOT revive modal (VQA-05).
+ * Non-dismissible on outside tap, supports HOLD TO SEE THE BOARD peek,
+ * Keep Playing coin ladder (900/1900/2900), and -1 heart badge on decline/retry.
+ */
+export class OutOfSlotModal extends CardlessOverlayScreen {
+  constructor({ hearts, coins, reviveCost = 900, onKeepPlaying, onRescuePowerUp = null, rescueLabel = 'Use Clear / Shuffle', onRetry, onHome, onSettings }) {
+    super();
+    this.hearts = hearts;
+    this.coins = coins;
+    this.reviveCost = reviveCost;
+    this.onKeepPlaying = onKeepPlaying;
+    this.onRescuePowerUp = onRescuePowerUp;
+    this.rescueLabel = rescueLabel;
+    this.onRetry = onRetry;
+    this.onHome = onHome;
+    this.onSettings = onSettings;
+    this.hud = null;
+    this.cardContainer = null;
+    this.banner = null;
+    this.titleText = null;
+    this.keepPlayingBtn = null;
+    this.retryBtn = null;
+    this.homeBtn = null;
+    this.peekBtn = null;
+    this.actionStack = null;
+    this.dockShakeTime = 0;
+    this.stackBaseX = 0;
+  }
+
+  buildUI(width, height) {
+    this.bgContainer.eventMode = 'static';
+    const heartLabel = this.hearts >= 5 ? 'FULL' : `${this.hearts}`;
+    this.hud = createHudBar(heartLabel, this.coins, this.onSettings);
+    this.uiLayer.addChild(this.hud);
+
+    const card = new Container();
+    this.cardContainer = card;
+    this.uiLayer.addChild(card);
+
+    const banner = createRedRibbonBanner('OUT OF', 'SLOT');
+    banner.position.set(width / 2, 188);
+    this.banner = banner;
+    card.addChild(banner);
+
+    const titleText = new Text({
+      text: 'OUT OF SLOT',
+      style: new TextStyle({
+        fontFamily: DS_FONTS.display,
+        fontSize: 22,
+        fontWeight: '400',
+        fill: 0xffffff,
+      }),
+    });
+    titleText.anchor.set(0.5);
+    titleText.position.set(width / 2, 248);
+    titleText.visible = false;
+    this.titleText = titleText;
+    card.addChild(titleText);
+
+    const brokenHeart = createBrokenHeartIllustration();
+    brokenHeart.position.set(width / 2, 336);
+    card.addChild(brokenHeart);
+
+    const canAfford = this.coins >= this.reviveCost;
+    const helper = new Text({
+      text: 'Clear 1 bucket from the conveyor to save space!',
+      style: new TextStyle({
+        fontFamily: DS_FONTS.body,
+        fontSize: 14,
+        fill: DS_COLORS.inverseOnSurface,
+        align: 'center',
+        wordWrap: true,
+        wordWrapWidth: 300,
+        lineHeight: 20,
+      }),
+    });
+    helper.anchor.set(0.5, 0);
+    helper.position.set(width / 2, 412);
+    card.addChild(helper);
+
+    const stackW = 300;
+    const stack = new Container();
+    this.stackBaseX = (width - stackW) / 2;
+    stack.position.set(this.stackBaseX, 492);
+    this.actionStack = stack;
+
+    const keepPlayingBtn = createBevelButton(
+      'Keep Playing',
+      stackW,
+      56,
+      canAfford ? TOKENS.actionGreen : 0x64748b,
+      canAfford ? TOKENS.actionGreenDeep : 0x475569,
+      () => {
+        if (this.coins < this.reviveCost) {
+          this.dockShakeTime = 0.28;
+          helper.text = `Need ${this.reviveCost - this.coins} more coins!`;
+          helper.style.fill = 0xfca5a5;
+          return;
+        }
+        if (typeof this.onKeepPlaying === 'function') {
+          this.onKeepPlaying();
+        }
+      },
+      0xffffff,
+      24,
+    );
+    keepPlayingBtn._label.position.set(104, 28);
+    this.keepPlayingBtn = keepPlayingBtn;
+
+    const costPill = new Graphics()
+      .roundRect(212, 13, 76, 30, 15)
+      .fill(canAfford ? TOKENS.goldCoin : 0x94a3b8)
+      .stroke({ width: 1.5, color: canAfford ? TOKENS.goldCoinDeep : 0x475569 });
+    const costCoin = drawVectorGlyph('coin');
+    costCoin.scale.set(0.78);
+    costCoin.position.set(228, 28);
+    const costText = new Text({
+      text: `${this.reviveCost}`,
+      style: new TextStyle({
+        fontFamily: DS_FONTS.mono,
+        fontSize: 13,
+        fontWeight: '700',
+        fill: canAfford ? TOKENS.onWarning : 0x1e293b,
+      }),
+    });
+    costText.anchor.set(0.5);
+    costText.position.set(260, 28);
+
+    const rowY = typeof this.onRescuePowerUp === 'function' ? 122 : 72;
+    const homeBtn = createIconCircleButton('home', this.onHome, 48);
+    homeBtn.position.set(0, rowY);
+    this.homeBtn = homeBtn;
+
+    const retryBtn = createBevelButton(
+      '↻  Retry  (-1 ♥)',
+      240,
+      48,
+      TOKENS.surfaceLowest,
+      TOKENS.tileBorder,
+      this.onRetry,
+      DS_COLORS.onSurface,
+      18,
+    );
+    retryBtn.position.set(60, rowY);
+    this.retryBtn = retryBtn;
+
+    stack.addChild(keepPlayingBtn, costPill, costCoin, costText, homeBtn, retryBtn);
+    if (typeof this.onRescuePowerUp === 'function') {
+      const rescueBtn = createBevelButton(
+        this.rescueLabel,
+        stackW,
+        46,
+        0x0284c7,
+        0x0369a1,
+        this.onRescuePowerUp,
+        0xffffff,
+        16,
+      );
+      rescueBtn.position.set(0, 66);
+      this.rescueBtn = rescueBtn;
+      stack.addChild(rescueBtn);
+    }
+    card.addChild(stack);
+
+    const peekBtn = createBevelButton(
+      'HOLD TO SEE THE BOARD',
+      240,
+      38,
+      0x1e293b,
+      0x0f172a,
+      null,
+      0xe2e8f0,
+      14,
+    );
+    peekBtn.position.set((width - 240) / 2, typeof this.onRescuePowerUp === 'function' ? 682 : 650);
+    const showBoard = () => {
+      if (this.cardContainer) this.cardContainer.alpha = 0;
+      if (this.bgContainer) this.bgContainer.alpha = 0.08;
+    };
+    const restoreModal = () => {
+      if (this.cardContainer) this.cardContainer.alpha = 1;
+      if (this.bgContainer) this.bgContainer.alpha = 1;
+    };
+    peekBtn.on('pointerdown', showBoard);
+    peekBtn.on('pointerup', restoreModal);
+    peekBtn.on('pointerupoutside', restoreModal);
+    this.peekBtn = peekBtn;
+    this.uiLayer.addChild(peekBtn);
   }
 
   update(dt) {

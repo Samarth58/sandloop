@@ -30,8 +30,8 @@ export function syncHeartsRegen(saveData, now = Date.now(), intervalMs = HEART_R
   };
 }
 
-export function consumeHeart(saveData, now = Date.now()) {
-  const synced = syncHeartsRegen(saveData, now);
+export function consumeHeart(saveData, now = Date.now(), intervalMs = HEART_REGEN_INTERVAL_MS) {
+  const synced = syncHeartsRegen(saveData, now, intervalMs);
   const nextHearts = Math.max(0, synced.hearts - 1);
   const nextLastHeartAt =
     nextHearts >= MAX_HEARTS ? null : synced.lastHeartAt ?? now;

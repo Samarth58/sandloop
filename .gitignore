@@ -14,4 +14,16 @@ playwright-report/
 reverse-engineering/m3/device_apks/
 reverse-engineering/m3/native/inputs/
 reverse-engineering/m3/native/dump_Assembly-CSharp.cs
+reverse-engineering/m3/native/dump*.cs
 reverse-engineering/m3/runtime/
+*.apk
+*.so
+*.dat
+test_output*.txt
+all_tests.txt
+final_test_output.txt
+m5_output.txt
+.playwright/
+.vscode/
+.idea/
+tmp/

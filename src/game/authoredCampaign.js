@@ -319,6 +319,11 @@ export function getAuthoredLevelFull(campaignIndex) {
     palette,
     paletteRgb: level.colors.map((entry) => authoredColorShades(entry.Key)),
     customGrid: level.chunks.map((colorIndex) => palette[colorIndex]),
+    suctionRowCount: level.suctionRowCount,
+    checkRowCount: level.checkRowCount,
+    straightMoveStep: level.straightMoveStep,
+    diagonallyMoveStep: level.diagonallyMoveStep,
+    levelDifficulty: level.levelDifficulty,
     bucketBoard: {
       width: level.gridSize.x,
       height: level.gridSize.y,

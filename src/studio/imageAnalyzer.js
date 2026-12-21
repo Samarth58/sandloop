@@ -32,7 +32,7 @@ export function validateImageFile({ name = '', type = '', size = 0, width = 0, h
   return { valid: errors.length === 0, errors };
 }
 
-export function computeCropRect(srcW, srcH, { aspect = '1:1', zoom = 1, offsetX = 0, offsetY = 0 } = {}) {
+export function computeCropRect(srcW, srcH, { aspect = '1:1', zoom = 1, offsetX = 0, offsetY = 1 } = {}) {
   const safeW = Math.max(1, Math.floor(srcW));
   const safeH = Math.max(1, Math.floor(srcH));
   const safeZoom = Math.max(1, Math.min(4, Number(zoom) || 1));
@@ -144,11 +144,12 @@ export function analyzeImagePixels(
   rgba,
   srcW,
   srcH,
-  { cols = 56, rows = 56, crop = null, maxColors = 5, allowedColors = Object.keys(COLORS) } = {},
+  { cols = 56, rows = 56, crop = null, maxColors = 5, allowedColors = Object.keys(COLORS), bottomAlign = true } = {},
 ) {
   const rect = crop || { x: 0, y: 0, width: srcW, height: srcH };
   const rawGrid = new Array(cols * rows);
   const rawCounts = {};
+  const rowHasOpaque = new Uint8Array(rows);
 
   for (let gy = 0; gy < rows; gy++) {
     const sy0 = rect.y + Math.floor((gy / rows) * rect.height);
@@ -173,6 +174,7 @@ export function analyzeImagePixels(
             gSum += 232;
             bSum += 245;
           } else {
+            rowHasOpaque[gy] = 1;
             rSum += rgba[offset];
             gSum += rgba[offset + 1];
             bSum += rgba[offset + 2];
@@ -188,6 +190,31 @@ export function analyzeImagePixels(
       const colorId = nearestSandColor(r, g, b, allowedColors);
       rawGrid[gy * cols + gx] = colorId;
       rawCounts[colorId] = (rawCounts[colorId] || 0) + 1;
+    }
+  }
+
+  // Bottom-align imported pixel art so opaque art rests on y = rows - 1
+  if (bottomAlign) {
+    let lastOpaqueRow = -1;
+    for (let gy = rows - 1; gy >= 0; gy--) {
+      if (rowHasOpaque[gy]) {
+        lastOpaqueRow = gy;
+        break;
+      }
+    }
+    if (lastOpaqueRow >= 0 && lastOpaqueRow < rows - 1) {
+      const shift = (rows - 1) - lastOpaqueRow;
+      const bgColor = nearestSandColor(220, 232, 245, allowedColors);
+      for (let gy = rows - 1; gy >= 0; gy--) {
+        const srcRow = gy - shift;
+        for (let gx = 0; gx < cols; gx++) {
+          rawGrid[gy * cols + gx] = srcRow >= 0 ? rawGrid[srcRow * cols + gx] : bgColor;
+        }
+      }
+      for (const k of Object.keys(rawCounts)) delete rawCounts[k];
+      for (let i = 0; i < rawGrid.length; i++) {
+        rawCounts[rawGrid[i]] = (rawCounts[rawGrid[i]] || 0) + 1;
+      }
     }
   }
 

@@ -208,11 +208,13 @@ export class TrackTrolleyCartView extends Container {
     this.updateFill(0);
   }
 
-  updateFill(ratio) {
+  updateFill(ratio, labelRatio = ratio) {
     const p = this.paletteOverride || TROLLEY_PALETTES[this.colorKey];
-    const pct = Math.min(100, Math.round(ratio * 100));
-    if (pct === this._lastPct) return;
+    const pct = Math.min(100, Math.round(labelRatio * 100));
+    const prevRatio = this._lastVisualRatio ?? -1;
+    if (pct === this._lastPct && Math.abs(ratio - prevRatio) < 0.002) return;
     this._lastPct = pct;
+    this._lastVisualRatio = ratio;
     this.fillText.text = `${pct}%`;
 
     this.bodyGraphics.clear();

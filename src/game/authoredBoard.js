@@ -1,0 +1,128 @@
+export function extractAuthoredBoard(fullLevel) {
+  const { cellData, cols, rows } = fullLevel;
+  const width = cols;
+  const height = rows;
+
+  if (cellData.length !== width * height) {
+    throw new Error(
+      `authoredBoard: cellData length ${cellData.length} does not match width*height ${width * height}`,
+    );
+  }
+
+  const buckets = [];
+  const blockers = [];
+  const empties = [];
+  const specialCells = [];
+  const bucketCellsByIndex = [];
+
+  for (let cellIndex = 0; cellIndex < cellData.length; cellIndex += 1) {
+    const cell = cellData[cellIndex];
+    const type = cell?.type;
+    const value = cell?.value;
+
+    if (type === 1) {
+      const boardX = cellIndex % width;
+      const boardY = Math.floor(cellIndex / width);
+      buckets.push({
+        cellIndex,
+        boardX,
+        boardY,
+        value,
+        colorId: cell.colorId,
+        direction: cell.direction,
+      });
+      bucketCellsByIndex.push(cellIndex);
+    } else if (type === 2) {
+      blockers.push({ cellIndex, boardX: cellIndex % width, boardY: Math.floor(cellIndex / width), value });
+    } else if (type === 0) {
+      empties.push({ cellIndex, boardX: cellIndex % width, boardY: Math.floor(cellIndex / width), value });
+    } else if (type !== undefined && type >= 30) {
+      specialCells.push({ cellIndex, boardX: cellIndex % width, boardY: Math.floor(cellIndex / width), type, value });
+    }
+  }
+
+  return {
+    width,
+    height,
+    buckets,
+    blockers,
+    empties,
+    specialCells,
+    bucketCellsByIndex,
+  };
+}
+
+export function computeBoardEligibility(boardState) {
+  const { width, height, cellTypes, buckets } = boardState;
+
+  const eligibilityMap = new Map();
+
+  for (let i = 0; i < buckets.length; i += 1) {
+    const bucket = buckets[i];
+    const startX = bucket.boardX;
+    const startY = bucket.boardY;
+    const visited = new Set();
+    const queue = [[startX, startY]];
+
+    visited.add(`${startX},${startY}`);
+
+    let reachedRow0 = false;
+
+    while (queue.length > 0) {
+      const [x, y] = queue.shift();
+
+      if (y === 0) {
+        reachedRow0 = true;
+        break;
+      }
+
+      const directions = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (const [dx, dy] of directions) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
+        const posKey = `${nx},${ny}`;
+        if (visited.has(posKey)) continue;
+        const cellType = cellTypes?.[posKey];
+        if (cellType === 2) continue; // blocker never walkable
+        // Live bucket cells other than the start bucket block passage
+        const isLiveBucket = buckets.some(
+          (b, idx) => idx !== i && b.boardX === nx && b.boardY === ny,
+        );
+        if (isLiveBucket) continue;
+        // type 0 (empty) or undefined → walkable
+        visited.add(posKey);
+        queue.push([nx, ny]);
+      }
+    }
+
+    eligibilityMap.set(bucket.cellIndex, reachedRow0);
+  }
+
+  return Object.fromEntries(eligibilityMap);
+}
+
+export function planBucketCapacities(grainsByColor, buckets) {
+  const capacities = {};
+  const bucketByColor = {};
+
+  for (const b of buckets) {
+    const colorId = b.colorId;
+    if (!bucketByColor[colorId]) bucketByColor[colorId] = [];
+    bucketByColor[colorId].push(b);
+  }
+
+  for (const colorId of Object.keys(grainsByColor)) {
+    const colorGrains = grainsByColor[colorId];
+    const colorBuckets = bucketByColor[colorId] || [];
+    const bucketCount = colorBuckets.length;
+    const base = Math.floor(colorGrains / bucketCount);
+    const remainder = colorGrains % bucketCount;
+
+    colorBuckets.forEach((b, idx) => {
+      capacities[b.cellIndex] = idx === colorBuckets.length - 1 ? base + remainder : base;
+    });
+  }
+
+  return capacities;
+}

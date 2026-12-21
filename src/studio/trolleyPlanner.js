@@ -1,6 +1,18 @@
 import { COLORS } from '../game/colors.js';
+import { arrangeTrayForLevel } from '../game/trayArranger.js';
 
 export const TROLLEY_MIN_GAP = 0.2;
+
+export function arrangeStudioTray(grid, cols, rows, trolleyPlan, { levelNumber = 1, beltCapacity = 5 } = {}) {
+  return arrangeTrayForLevel({
+    sandGrid: grid,
+    cols,
+    rows,
+    buckets: trolleyPlan,
+    levelNumber,
+    beltCapacity,
+  });
+}
 
 export function generateTrolleyPlan(
   grid,

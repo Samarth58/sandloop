@@ -1,29 +1,48 @@
 import { Assets, Application, Container, FillGradient, Graphics, Sprite, Text, TextStyle, Texture } from 'pixi.js';
 import { DS_COLORS, DS_FONTS } from './game/designSystem.js';
 import { COLORS } from './game/colors.js';
-import { createBevelButton, LevelFailedScreen, LoadingScreen, VictoryScreen } from './game/flowScreens.js';
+import { createBevelButton, LevelFailedScreen, LoadingScreen, OutOfSlotModal, VictoryScreen } from './game/flowScreens.js';
 import {
   canPlayWithHearts,
-  consumeHeart,
   getNextHeartRemainingMs,
-  HEART_FULL_COST,
   HEART_SINGLE_COST,
-  refillHeartsWithCoins,
   syncHeartsRegen,
 } from './game/heartsSystem.js';
-import { GAME_MODES, AUTHORED_BLOCKER_TOAST, resolveGameMode } from './game/runtimeConfig.js';
+import {
+  AUTHORED_BLOCKER_TOAST,
+  AUTHORED_RUNTIME_CONFIG,
+  GAME_MODES,
+  getReviveCost,
+  resolveGameMode,
+} from './game/runtimeConfig.js';
 import {
   getAuthoredLevelByIndex0,
   getAuthoredLevelDescriptors,
   initAuthoredCampaign,
 } from './game/authoredCampaign.js';
+import { AuthoredSandSimulation } from './game/authoredSandSim.js';
+import { createArrangedAuthoredSimulation } from './game/trayArranger.js';
+import {
+  applyAuthoredAddSlotBooster,
+  applyAuthoredClearBooster,
+  applyAuthoredHeartRefill,
+  applyAuthoredLossDecline,
+  applyAuthoredRestartConfirm,
+  applyAuthoredRevive,
+  applyAuthoredVictory,
+  checkAuthoredBoosterGate,
+  getAuthoredHeartFullCost,
+  getAuthoredHeartIntervalMs,
+} from './game/authoredEconomy.js';
+import { createTerminalStateController } from './game/terminalState.js';
 import { getRegisteredLevel, setActiveLevels } from './game/levelRegistry.js';
 import { HowToPlayModal, OutOfHeartsModal, ResetConfirmationModal, RestartConfirmationModal, SettingsModal } from './game/modals.js';
-import { calculateLevelStars, completeLevel, selectLevel } from './game/progression.js';
+import { selectLevel } from './game/progression.js';
 import { LevelProgressionMapScreen } from './game/progressionScreens.js';
 import { SandSimulation } from './game/sandSim.js';
 import { loadSave, resetProgressState, saveState } from './game/saveSystem.js';
 import { sfx } from './game/sfx.js';
+import { createSoundFx } from './game/soundFx.js';
 import {
   HollowFloorTrolleyView,
   RailwayTrackView,
@@ -127,15 +146,57 @@ async function boot() {
   const modalLayer = new Container();
   root.addChild(upperArena, lowerFloor, effects, flowLayer, modalLayer);
 
-  let saveData = syncHeartsRegen(loadSave());
+  const heartIntervalMs = getAuthoredHeartIntervalMs(isAuthoredMode);
+  const heartFullCost = getAuthoredHeartFullCost(isAuthoredMode);
+  const BOOSTER_FREE_LIMIT = 1;
+  const BOOSTER_COIN_COST = 200;
+  let saveData = syncHeartsRegen(loadSave(), Date.now(), heartIntervalMs);
+  if (saveData.boosters) {
+    saveData = {
+      ...saveData,
+      boosters: {
+        clear: Math.min(BOOSTER_FREE_LIMIT, saveData.boosters.clear ?? BOOSTER_FREE_LIMIT),
+        magnet: Math.min(BOOSTER_FREE_LIMIT, saveData.boosters.magnet ?? BOOSTER_FREE_LIMIT),
+        shuffle: Math.min(BOOSTER_FREE_LIMIT, saveData.boosters.shuffle ?? BOOSTER_FREE_LIMIT),
+      },
+    };
+  }
+  const maxUnlockedIdx = (isAuthoredMode ? getAuthoredLevelDescriptors().length : getTotalLevels()) - 1;
+  if ((saveData.highestUnlocked ?? 0) < maxUnlockedIdx) {
+    saveData = { ...saveData, highestUnlocked: maxUnlockedIdx };
+  }
   saveData = saveState(saveData);
   sfx.setEnabled(saveData.soundEnabled);
+  const soundFx = createSoundFx();
+  soundFx.setMuted(!saveData.soundEnabled);
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pointerdown', () => soundFx.unlock(), { once: true });
+  }
   let currentLevelIndex = saveData.currentLevelIndex;
   let activeFlowScreen = null;
   let activeModal = null;
-  let sim = new SandSimulation(
+  const terminalGuard = createTerminalStateController();
+
+  function createSimulation(level) {
+    if (isAuthoredMode) {
+      const instance = createArrangedAuthoredSimulation(level, {
+        allowZeroSuctionDefault: true,
+        maxCollectPerSeatPerStep: 3,
+        proportionalDrain: true,
+        liveCellularMode: true,
+        flipY: true,
+      });
+      instance.clearStock = saveData.boosters?.clear ?? BOOSTER_FREE_LIMIT;
+      return instance;
+    }
+    return new SandSimulation(level);
+  }
+
+  let sim = createSimulation(
     isAuthoredMode ? getAuthoredLevelByIndex0(currentLevelIndex) : getRegisteredLevel(currentLevelIndex),
   );
+  let clearTargetMode = false;
+  let magnetTargetMode = false;
   let extraSlotsBought = 0;
   let retriesUsed = 0;
   let sandDirty = true;
@@ -147,17 +208,19 @@ async function boot() {
   const cartViews = new Map();
   const particles = [];
   const freeParticles = [];
-  const MAX_PARTICLES = 90;
+  const MAX_PARTICLES = 360;
   const departingTrolleys = [];
+  const beltEntryAnims = new Map();
+  const popExitAnims = [];
   let shakeTrauma = 0;
   let flowFadeElapsed = 1;
   let elapsedTime = 0;
 
-  function spawnParticle(x, y, vx, vy, life, color, radius = 3) {
+  function spawnParticle(x, y, vx, vy, life, color, radius = 3, gravity = 0) {
     let gfx = freeParticles.pop();
     if (!gfx) {
       if (particles.length >= MAX_PARTICLES) return;
-      gfx = new Graphics().circle(0, 0, 1).fill(0xffffff);
+      gfx = new Graphics().roundRect(-1, -1, 2, 2, 0.45).fill(0xffffff);
       effects.addChild(gfx);
     }
     gfx.visible = true;
@@ -165,7 +228,7 @@ async function boot() {
     gfx.scale.set(radius);
     gfx.alpha = 1;
     gfx.position.set(x, y);
-    particles.push({ gfx, vx, vy, life, maxLife: life });
+    particles.push({ gfx, vx, vy, life, maxLife: life, gravity });
   }
 
   // Top HUD with Stitch-styled circular white/blue 2.5D icons and crisp white pills
@@ -270,10 +333,20 @@ async function boot() {
   sandCanvas.height = innerH;
   const sandCtx = sandCanvas.getContext('2d');
   const sandTexture = Texture.from(sandCanvas);
+  sandTexture.source.scaleMode = 'nearest';
   const sandSprite = new Sprite(sandTexture);
   sandSprite.position.set(boardX + pad, boardY + pad);
   const sandMask = new Graphics().roundRect(boardX + pad, boardY + pad, innerW, innerH, 12).fill(0xffffff);
   sandSprite.mask = sandMask;
+  const sandOffscreenCanvas = document.createElement('canvas');
+  const sandOffscreenCtx = sandOffscreenCanvas.getContext('2d');
+  const streamGfx = new Graphics();
+  effects.addChild(streamGfx);
+  const streamParticles = [];
+  let sandImageData = null;
+  let sandUint32 = null;
+  let sandImgCols = 0;
+  let sandImgRows = 0;
 
   const levelBadge = new Container();
   const levelText = new Text({
@@ -289,6 +362,11 @@ async function boot() {
   levelText.anchor.set(0.5);
   levelBadge.addChild(levelText);
   levelBadge.position.set(LOGICAL_W / 2, 34);
+  levelBadge.eventMode = 'static';
+  levelBadge.cursor = 'pointer';
+  levelBadge.on('pointertap', () => {
+    if (!activeModal && !activeFlowScreen) openProgressionMap();
+  });
 
   // Continuous 3D Conveyor Belt (full-bleed 540px wide) + Belt Mask
   const railway = new RailwayTrackView(LOGICAL_W);
@@ -364,17 +442,83 @@ async function boot() {
     toastTimer = 2.0;
   }
 
+  function getSimLevel() {
+    return sim.level || sim.descriptor;
+  }
+
+  function getCampaignLevelNumber() {
+    return getSimLevel()?.campaignIndex ?? currentLevelIndex + 1;
+  }
+
+  function getOccupiedBeltCount() {
+    if (sim.isAuthored) {
+      let count = 0;
+      for (const seat of sim.belt) {
+        if (seat && seat.bucket) count += 1;
+      }
+      return count;
+    }
+    return sim.belt.length;
+  }
+
   function updateSlotPillLabel() {
-    // Authored: slot count is Unknown in the original game — never invent one.
-    slotPillText.text = sim.isAuthored ? '?/?' : `${sim.belt.length}/${sim.beltCapacity}`;
+    if (sim.isAuthored && sim.state === 'authored-preview') {
+      slotPillText.text = '?/?';
+      return;
+    }
+    slotPillText.text = `${getOccupiedBeltCount()}/${sim.beltCapacity}`;
     if (slotConfirmTimer > 0) {
-      showToast(`Tap + again for +1 slot (-${SLOT_BOOST_COST} coins)`);
+      const cost = isAuthoredMode ? AUTHORED_RUNTIME_CONFIG.boosters.addSlot.coinCost.value : SLOT_BOOST_COST;
+      showToast(`Tap + again for +1 slot (-${cost} coins)`);
     }
   }
 
   slotCounterPill.on('pointerdown', () => {
     if (sim.isAuthored) {
-      showToast(AUTHORED_BLOCKER_TOAST);
+      if (sim.state !== 'playing') {
+        showToast(AUTHORED_BLOCKER_TOAST);
+        return;
+      }
+      if (activeFlowScreen || activeModal) return;
+      const campaignLevelNumber = getCampaignLevelNumber();
+      const gate = checkAuthoredBoosterGate({ boosterKey: 'addSlot', campaignLevelNumber });
+      if (!gate.allowed) {
+        slotConfirmTimer = 0;
+        slotShakeTime = 0.25;
+        showToast(`Unlocks at Level ${gate.unlockLevel}`);
+        return;
+      }
+      const maxSlots = AUTHORED_RUNTIME_CONFIG.maxConveyorSlotCount.value;
+      if (sim.beltCapacity >= maxSlots) {
+        slotConfirmTimer = 0;
+        slotShakeTime = 0.25;
+        showToast(`Max ${maxSlots} conveyor slots (inferred)!`);
+        return;
+      }
+      if (saveData.coins < gate.coinCost) {
+        slotConfirmTimer = 0;
+        slotShakeTime = 0.25;
+        showToast(`Need ${gate.coinCost - saveData.coins} more coins!`);
+        return;
+      }
+      if (slotConfirmTimer <= 0) {
+        slotConfirmTimer = 2.5;
+        updateSlotPillLabel();
+        return;
+      }
+      slotConfirmTimer = 0;
+      const res = applyAuthoredAddSlotBooster({ sim, saveData, campaignLevelNumber });
+      if (!res.success) {
+        slotShakeTime = 0.25;
+        showToast('Add Slot failed — no coins charged.');
+        return;
+      }
+      saveData = res.saveData;
+      extraSlotsBought += 1;
+      sfx.playClear();
+      syncHud();
+      updateSlotPillLabel();
+      showToast('+1 conveyor slot added!');
       return;
     }
     if (sim.state !== 'playing' || activeFlowScreen || activeModal) return;
@@ -405,6 +549,11 @@ async function boot() {
     showToast('+1 conveyor slot added!');
   });
 
+  const clearBoardDim = new Graphics()
+    .rect(0, 0, LOGICAL_W, 366)
+    .fill({ color: 0x0f172a, alpha: 0.52 });
+  clearBoardDim.visible = false;
+
   upperArena.addChild(
     hud,
     boardFrame,
@@ -417,6 +566,7 @@ async function boot() {
     slotCounterPill,
     authoredBanner,
     toastPill,
+    clearBoardDim,
   );
 
   // Lower Bucket Tray: 5 column lanes matching Stitch Gameplay design
@@ -429,30 +579,408 @@ async function boot() {
 
   function authoredPaletteOverride(colorId) {
     const idx = Number(String(colorId).replace(/^c/, ''));
-    const rgb = sim.level.paletteRgb && sim.level.paletteRgb[idx];
+    const paletteRgb = getSimLevel()?.paletteRgb;
+    const rgb = paletteRgb && paletteRgb[idx];
     if (!rgb) return null;
     return { light: rgb.light, mid: rgb.hex, dark: rgb.dark, stroke: rgb.stroke, accent: rgb.light };
   }
 
+  // Authored booster bar (Clear, Magnet, Shuffle) positioned below stagingGrid.
+  const boosterBar = new Container();
+  boosterBar.position.set(52, 896);
+  boosterBar.visible = isAuthoredMode;
+  lowerFloor.addChild(boosterBar);
+
+  const clearStagingDim = new Graphics()
+    .rect(0, 446, LOGICAL_W, 436)
+    .fill({ color: 0x0f172a, alpha: 0.52 });
+  clearStagingDim.visible = false;
+  lowerFloor.addChild(clearStagingDim);
+
+  function drawBoosterIcon(kind) {
+    const g = new Graphics();
+    if (kind === 'clear') {
+      // Glossy yellow bucket + curved green arrow
+      g.poly([-12, -6, 12, -6, 9, 13, -9, 13])
+        .fill(0xf5b700)
+        .stroke({ width: 2, color: 0x78350f, join: 'round' });
+      g.ellipse(0, -6, 12, 4)
+        .fill(0xfef08a)
+        .stroke({ width: 1.8, color: 0x78350f });
+      g.moveTo(-14, -14).quadraticCurveTo(-2, -19, 3, -9)
+        .stroke({ width: 3.5, color: 0x22c55e, cap: 'round' });
+      g.poly([3, -5, -2, -10, 7, -12]).fill(0x22c55e);
+    } else if (kind === 'magnet') {
+      // Red & silver U-shaped magnet
+      g.arc(0, -2, 11, 0, Math.PI, false)
+        .stroke({ width: 6, color: 0xef4444, cap: 'butt' });
+      g.rect(-14, -12, 6, 10).fill(0xef4444).stroke({ width: 1.5, color: 0x991b1b });
+      g.rect(8, -12, 6, 10).fill(0xef4444).stroke({ width: 1.5, color: 0x991b1b });
+      g.rect(-14, -15, 6, 4).fill(0xe2e8f0).stroke({ width: 1.2, color: 0x64748b });
+      g.rect(8, -15, 6, 4).fill(0xe2e8f0).stroke({ width: 1.2, color: 0x64748b });
+    } else if (kind === 'shuffle') {
+      // Green & red circular swap arrows
+      g.arc(0, 0, 11, Math.PI * 1.05, Math.PI * 1.9, false)
+        .stroke({ width: 4, color: 0x22c55e, cap: 'round' });
+      g.poly([12, -2, 6, -8, 14, -9]).fill(0x22c55e);
+      g.arc(0, 0, 11, Math.PI * 0.05, Math.PI * 0.9, false)
+        .stroke({ width: 4, color: 0xef4444, cap: 'round' });
+      g.poly([-12, 2, -6, 8, -14, 9]).fill(0xef4444);
+    }
+    return g;
+  }
+
+  const boosterDefs = [
+    { key: 'clear', label: 'Clear' },
+    { key: 'magnet', label: 'Magnet' },
+    { key: 'shuffle', label: 'Shuffle' },
+  ];
+  const boosterButtons = {};
+
+  function createBoosterIconButton(def, onPress) {
+    const btn = new Container();
+    const bg = new Graphics()
+      .circle(0, 2, 29)
+      .fill({ color: 0x64748b, alpha: 0.45 })
+      .circle(0, 0, 28)
+      .fill(0xf8fafc)
+      .stroke({ width: 3, color: 0x38bdf8 });
+    const inner = new Graphics()
+      .circle(0, 0, 23)
+      .fill(0xe0f2fe);
+    const icon = drawBoosterIcon(def.key);
+
+    const badgeBg = new Graphics()
+      .circle(19, 17, 11)
+      .fill(0xef4444)
+      .stroke({ width: 2, color: 0xffffff });
+    const badgeText = new Text({
+      text: '2',
+      style: new TextStyle({ fontFamily: DS_FONTS.mono, fontSize: 11, fontWeight: '800', fill: 0xffffff }),
+    });
+    badgeText.anchor.set(0.5);
+    badgeText.position.set(19, 17);
+
+    const lockPill = new Graphics()
+      .roundRect(-24, 15, 48, 16, 8)
+      .fill(0x64748b)
+      .stroke({ width: 1.5, color: 0xffffff });
+    const lockText = new Text({
+      text: '',
+      style: new TextStyle({ fontFamily: DS_FONTS.mono, fontSize: 9.5, fontWeight: '800', fill: 0xffffff }),
+    });
+    lockText.anchor.set(0.5);
+    lockText.position.set(0, 23);
+
+    // Hidden compatibility label preserved for automated assertions.
+    const compatLabel = new Text({
+      text: def.label,
+      style: new TextStyle({ fontFamily: DS_FONTS.body, fontSize: 12, fontWeight: '700', fill: 0x1e293b }),
+    });
+    compatLabel.visible = false;
+
+    btn.addChild(bg, inner, icon, badgeBg, badgeText, lockPill, lockText, compatLabel);
+    btn._label = compatLabel;
+    btn._badgeBg = badgeBg;
+    btn._badgeText = badgeText;
+    btn._lockPill = lockPill;
+    btn._lockText = lockText;
+    btn._bg = bg;
+    btn.eventMode = 'static';
+    btn.cursor = 'pointer';
+    btn.on('pointerdown', () => {
+      btn.scale.set(0.92);
+      onPress();
+    });
+    btn.on('pointerup', () => btn.scale.set(1));
+    btn.on('pointerupoutside', () => btn.scale.set(1));
+    return btn;
+  }
+
+  // Clear prompt banner matching original v1.20.0 Clear activation overlay
+  const clearPromptBanner = new Container();
+  clearPromptBanner.position.set(54, 882);
+  clearPromptBanner.visible = false;
+  const clearBannerBg = new Graphics()
+    .roundRect(0, 0, 432, 62, 16)
+    .fill(0xf8fafc)
+    .stroke({ width: 3, color: 0x38bdf8 });
+  const clearBannerIcon = drawBoosterIcon('clear');
+  clearBannerIcon.position.set(34, 32);
+  const clearBannerTitle = new Text({
+    text: 'CLEAR',
+    style: new TextStyle({ fontFamily: DS_FONTS.display, fontSize: 16, fontWeight: '900', fill: 0x0f172a }),
+  });
+  clearBannerTitle.anchor.set(0.5, 0);
+  clearBannerTitle.position.set(216, 8);
+  const clearBannerSub = new Text({
+    text: 'Instantly fill a bucket with the correct color',
+    style: new TextStyle({ fontFamily: DS_FONTS.body, fontSize: 13, fontWeight: '700', fill: 0x334155 }),
+  });
+  clearBannerSub.anchor.set(0.5, 0);
+  clearBannerSub.position.set(216, 30);
+  const clearCloseBtn = new Container();
+  clearCloseBtn.position.set(424, 4);
+  const clearCloseBg = new Graphics()
+    .circle(0, 0, 15)
+    .fill(0xef4444)
+    .stroke({ width: 2.5, color: 0xffffff });
+  const clearCloseTxt = new Text({
+    text: '✕',
+    style: new TextStyle({ fontFamily: DS_FONTS.display, fontSize: 14, fontWeight: '900', fill: 0xffffff }),
+  });
+  clearCloseTxt.anchor.set(0.5);
+  clearCloseBtn.addChild(clearCloseBg, clearCloseTxt);
+  clearCloseBtn.eventMode = 'static';
+  clearCloseBtn.cursor = 'pointer';
+  clearCloseBtn.on('pointerdown', () => handleBoosterButtonPress('clear'));
+  clearPromptBanner.addChild(clearBannerBg, clearBannerIcon, clearBannerTitle, clearBannerSub, clearCloseBtn);
+  lowerFloor.addChild(clearPromptBanner);
+
+  const magnetPromptBanner = new Container();
+  magnetPromptBanner.position.set(54, 882);
+  magnetPromptBanner.visible = false;
+  const magnetBannerBg = new Graphics()
+    .roundRect(0, 0, 432, 62, 16)
+    .fill(0xf8fafc)
+    .stroke({ width: 3, color: 0x38bdf8 });
+  const magnetBannerIcon = drawBoosterIcon('magnet');
+  magnetBannerIcon.position.set(34, 32);
+  const magnetBannerTitle = new Text({
+    text: 'MAGNET',
+    style: new TextStyle({ fontFamily: DS_FONTS.display, fontSize: 16, fontWeight: '900', fill: 0x0f172a }),
+  });
+  magnetBannerTitle.anchor.set(0.5, 0);
+  magnetBannerTitle.position.set(216, 8);
+  const magnetBannerSub = new Text({
+    text: 'Tap any bucket to pull it onto the belt',
+    style: new TextStyle({ fontFamily: DS_FONTS.body, fontSize: 13, fontWeight: '700', fill: 0x334155 }),
+  });
+  magnetBannerSub.anchor.set(0.5, 0);
+  magnetBannerSub.position.set(216, 30);
+  const magnetCloseBtn = new Container();
+  magnetCloseBtn.position.set(424, 4);
+  const magnetCloseBg = new Graphics()
+    .circle(0, 0, 15)
+    .fill(0xef4444)
+    .stroke({ width: 2.5, color: 0xffffff });
+  const magnetCloseTxt = new Text({
+    text: '✕',
+    style: new TextStyle({ fontFamily: DS_FONTS.display, fontSize: 14, fontWeight: '900', fill: 0xffffff }),
+  });
+  magnetCloseTxt.anchor.set(0.5);
+  magnetCloseBtn.addChild(magnetCloseBg, magnetCloseTxt);
+  magnetCloseBtn.eventMode = 'static';
+  magnetCloseBtn.cursor = 'pointer';
+  magnetCloseBtn.on('pointerdown', () => handleBoosterButtonPress('magnet'));
+  magnetPromptBanner.addChild(magnetBannerBg, magnetBannerIcon, magnetBannerTitle, magnetBannerSub, magnetCloseBtn);
+  lowerFloor.addChild(magnetPromptBanner);
+
+  const pulseRings = [];
+  let shuffleBounceTime = 0;
+
+  function spawnMagnetPulse(cx, cy, color = 0x38bdf8) {
+    const ring = new Graphics().circle(0, 0, 22).stroke({ width: 3, color });
+    ring.position.set(cx, cy);
+    effects.addChild(ring);
+    pulseRings.push({ gfx: ring, elapsed: 0, duration: 0.35 });
+  }
+
+  function handleBoosterButtonPress(key) {
+    if (!isAuthoredMode || activeModal || activeFlowScreen) return;
+    if (sim.state !== 'playing') {
+      showToast(AUTHORED_BLOCKER_TOAST);
+      return;
+    }
+    const campaignLevelNumber = getCampaignLevelNumber();
+    const gate = checkAuthoredBoosterGate({ boosterKey: key, campaignLevelNumber });
+    if (!gate.allowed) {
+      if (gate.reason === 'locked') {
+        showToast(`${key[0].toUpperCase() + key.slice(1)} unlocks at Level ${gate.unlockLevel}`);
+        return;
+      }
+      if (key === 'magnet' || key === 'shuffle') {
+        const stock = saveData.boosters?.[key] ?? 0;
+        const coinCost = BOOSTER_COIN_COST;
+        if (key === 'magnet') {
+          if (magnetTargetMode) {
+            magnetTargetMode = false;
+            updateBoosterBar();
+            showToast('Magnet cancelled.');
+            return;
+          }
+          if (stock <= 0 && saveData.coins < coinCost) {
+            showToast(`Need ${coinCost - saveData.coins} more coins!`);
+            return;
+          }
+          if (getOccupiedBeltCount() >= sim.beltCapacity) {
+            showToast('Conveyor full!');
+            return;
+          }
+          clearTargetMode = false;
+          magnetTargetMode = true;
+          updateBoosterBar();
+          showToast('Tap any bucket in the tray to pull it to the belt!');
+          return;
+        }
+        if (key === 'shuffle' && typeof sim.applyShufflePowerUp === 'function') {
+          if (stock <= 0 && saveData.coins < coinCost) {
+            showToast(`Need ${coinCost - saveData.coins} more coins!`);
+            return;
+          }
+          const res = sim.applyShufflePowerUp();
+          if (res.success) {
+            saveData = saveState({
+              ...saveData,
+              coins: stock > 0 ? saveData.coins : Math.max(0, saveData.coins - coinCost),
+              boosters: stock > 0
+                ? { ...saveData.boosters, shuffle: Math.max(0, stock - 1) }
+                : saveData.boosters,
+            });
+            shuffleBounceTime = 0.2;
+            syncHud();
+            renderStagingFloor(false);
+            updateBoosterBar();
+            sfx.playTap();
+            showToast(stock > 0 ? 'Shuffled waiting buckets!' : `Shuffled waiting buckets! (-${coinCost} coins)`);
+          } else {
+            showToast('Need at least 2 waiting buckets to shuffle!');
+          }
+          return;
+        }
+      }
+      showToast(`${key[0].toUpperCase() + key.slice(1)} unavailable (semantics unverified)`);
+      return;
+    }
+
+    if (key === 'clear') {
+      if (clearTargetMode) {
+        clearTargetMode = false;
+    magnetTargetMode = false;
+        updateBoosterBar();
+        showToast('Clear cancelled.');
+        return;
+      }
+      const stock = saveData.boosters?.clear ?? 0;
+      if (stock <= 0 && saveData.coins < BOOSTER_COIN_COST) {
+        showToast(`Need ${BOOSTER_COIN_COST - saveData.coins} more coins!`);
+        return;
+      }
+      if (getOccupiedBeltCount() <= 0) {
+        showToast('No bucket on belt to clear!');
+        return;
+      }
+      clearTargetMode = true;
+      updateBoosterBar();
+      showToast('Tap a belt bucket to clear, or tap X to cancel');
+    }
+  }
+
+  boosterDefs.forEach((def, idx) => {
+    const btn = createBoosterIconButton(def, () => handleBoosterButtonPress(def.key));
+    btn.position.set(68 + idx * 150, 22);
+    boosterBar.addChild(btn);
+    boosterButtons[def.key] = btn;
+  });
+
+  function updateBoosterBar() {
+    if (!isAuthoredMode) return;
+    const campaignLevelNumber = getCampaignLevelNumber();
+    const isPlaying = sim.state === 'playing';
+    clearBoardDim.visible = Boolean(clearTargetMode && isPlaying);
+    clearStagingDim.visible = Boolean(clearTargetMode && isPlaying);
+    clearPromptBanner.visible = Boolean(clearTargetMode && isPlaying);
+    magnetPromptBanner.visible = Boolean(magnetTargetMode && isPlaying);
+
+    for (const def of boosterDefs) {
+      const btn = boosterButtons[def.key];
+      const gate = checkAuthoredBoosterGate({ boosterKey: def.key, campaignLevelNumber });
+      const stock = saveData.boosters?.[def.key] ?? 0;
+      if (!gate.allowed && gate.reason === 'locked') {
+        btn._label.text = `${def.label} (Lv ${gate.unlockLevel})`;
+        btn._badgeBg.visible = false;
+        btn._badgeText.visible = false;
+        btn._lockPill.visible = true;
+        btn._lockText.visible = true;
+        btn._lockText.text = `Lv ${gate.unlockLevel}`;
+        btn.alpha = 0.65;
+      } else if (def.key === 'clear' && clearTargetMode) {
+        btn._label.text = '✕ Cancel Clear';
+        btn._badgeBg.visible = true;
+        btn._badgeText.visible = true;
+        btn._badgeText.text = '✕';
+        btn._lockPill.visible = false;
+        btn._lockText.visible = false;
+        btn.alpha = 1;
+      } else if (def.key === 'magnet' && magnetTargetMode) {
+        btn._label.text = '✕ Cancel Magnet';
+        btn._badgeBg.visible = true;
+        btn._badgeText.visible = true;
+        btn._badgeText.text = '✕';
+        btn._lockPill.visible = false;
+        btn._lockText.visible = false;
+        btn.alpha = 1;
+      } else {
+        const coinCost = BOOSTER_COIN_COST;
+        btn._label.text = stock > 0 ? `${def.label} (${stock})` : `${def.label} (${coinCost})`;
+        btn._badgeBg.visible = true;
+        btn._badgeText.visible = true;
+        btn._badgeText.text = stock > 0 ? `${stock}` : '+';
+        btn._lockPill.visible = false;
+        btn._lockText.visible = false;
+        btn.alpha = isPlaying ? 1 : 0.72;
+      }
+    }
+  }
+
   // Authored bucket board: render the actual authored grid dimensions
   // and cells (type/value/direction/flags preserved in sim.tray).
-  function renderAuthoredBucketBoard() {
-    const board = sim.level.bucketBoard;
+  function renderAuthoredBucketBoard(animateFlips = false) {
+    const board = getSimLevel().bucketBoard;
     const bw = board.width;
     const bh = board.height;
     const availW = 436;
-    const availH = 392;
+    const availH = 388;
     const cellW = Math.min(84, Math.floor(availW / bw));
     const cellH = Math.min(76, Math.floor(availH / bh));
     const gap = 6;
     const totalW = bw * (cellW + gap) - gap;
     const originX = Math.max(0, (availW - totalW) / 2);
-    const byIndex = new Map(sim.tray.map((b) => [b.cellIndex, b]));
+    const byIndex = new Map();
+    sim.tray.forEach((b, trayIdx) => {
+      if (b) byIndex.set(b.cellIndex, { bucket: b, trayIdx });
+    });
+    const eligibilityMap = typeof sim.getBucketEligibilityMap === 'function'
+      ? sim.getBucketEligibilityMap()
+      : {};
+    const nextEligibleIds = new Set();
 
     for (let i = 0; i < board.cells.length; i++) {
       const cx = originX + (i % bw) * (cellW + gap);
       const cy = Math.floor(i / bw) * (cellH + gap);
-      const bucket = byIndex.get(i);
+      const entry = byIndex.get(i);
+      const bucket = entry ? entry.bucket : null;
+      const isBlocker = !bucket && board.cells[i]?.type === 2;
+      if (isBlocker) {
+        const stone = new Graphics()
+          .roundRect(cx, cy, cellW, cellH, 8)
+          .fill(0x334155)
+          .roundRect(cx + 2, cy + 2, cellW - 4, cellH - 6, 6)
+          .fill(0x475569)
+          .stroke({ width: 1.5, color: 0x1e293b });
+        // Diagonal stone barrier stripes & center lock cross
+        stone
+          .moveTo(cx + 10, cy + cellH - 12)
+          .lineTo(cx + cellW - 12, cy + 10)
+          .moveTo(cx + 10, cy + 10)
+          .lineTo(cx + cellW - 12, cy + cellH - 12)
+          .stroke({ width: 2.5, color: 0x94a3b8, alpha: 0.75, cap: 'round' })
+          .roundRect(cx + cellW / 2 - 9, cy + cellH / 2 - 8, 18, 16, 4)
+          .fill(0x1e293b)
+          .stroke({ width: 1.5, color: 0xcbd5e1 });
+        stagingGrid.addChild(stone);
+        continue;
+      }
       const cellBg = new Graphics()
         .roundRect(cx, cy, cellW, cellH, 8)
         .fill(bucket ? { color: DS_COLORS.tileCell, alpha: 0.96 } : { color: DS_COLORS.lowerTable, alpha: 0.5 })
@@ -460,16 +988,113 @@ async function boot() {
       stagingGrid.addChild(cellBg);
       if (!bucket) continue;
 
-      const view = new HollowFloorTrolleyView(bucket.colorId, 'upright', authoredPaletteOverride(bucket.colorId));
+      const isEligible = Boolean(eligibilityMap[bucket.cellIndex]);
+      if (isEligible) nextEligibleIds.add(bucket.cellIndex);
+      const justBecameEligible = animateFlips && isEligible && !prevEligibleIds.has(bucket.cellIndex);
+      const initialOrientation = justBecameEligible ? 'inverted' : (isEligible ? 'upright' : 'inverted');
+
+      const view = new HollowFloorTrolleyView(bucket.colorId, initialOrientation, authoredPaletteOverride(bucket.colorId));
       const s = Math.min(cellW / 72, cellH / 66);
       view.pivot.set(36, 36);
       view.scale.set(s);
+      view._baseScale = s;
       view.position.set(cx + cellW / 2, cy + cellH / 2);
+      if (justBecameEligible) {
+        view.setOrientation('upright', true);
+      }
+      trayBucketViews.push(view);
       view.eventMode = 'static';
       view.cursor = 'pointer';
       view.on('pointerdown', () => {
         if (activeModal || activeFlowScreen) return;
-        showToast(AUTHORED_BLOCKER_TOAST);
+        if (sim.state !== 'playing') {
+          showToast(AUTHORED_BLOCKER_TOAST);
+          return;
+        }
+        const liveIdx = sim.tray.findIndex((item) => item && item.cellIndex === bucket.cellIndex);
+        if (liveIdx === -1) return;
+        const animateEntry = (seatIdx) => {
+          const seat = sim.belt[seatIdx];
+          const slotCount = Math.max(1, sim.beltCapacity || 5);
+          const minGap = 0.7 / slotCount;
+          const otherPositions = sim.belt
+            .filter((s, idx) => idx !== seatIdx && s && s.bucket && Number.isFinite(s._beltPos))
+            .map((s) => s._beltPos);
+          let entryPos = 0.06;
+          for (let cand = 0.04; cand <= 0.85; cand += 0.04) {
+            const conflict = otherPositions.some((p) => {
+              const d = Math.abs(p - cand);
+              return Math.min(d, 1 - d) < minGap;
+            });
+            if (!conflict) {
+              entryPos = cand;
+              break;
+            }
+          }
+          seat._beltPos = entryPos;
+          const flyView = new TrackTrolleyCartView(bucket.colorId, authoredPaletteOverride(bucket.colorId));
+          const startX = 52 + cx + cellW / 2 - 59;
+          const startY = 494 + cy + cellH / 2 - 28;
+          flyView.position.set(startX, startY);
+          effects.addChild(flyView);
+          beltEntryAnims.set(`authored-seat-${seatIdx}-${bucket.cellIndex}`, {
+            startX,
+            startY,
+            flyView,
+            elapsed: 0,
+            duration: 0.22,
+          });
+          return entryPos;
+        };
+
+        if (magnetTargetMode) {
+          const magnetStock = saveData.boosters?.magnet ?? 0;
+          const magnetCost = BOOSTER_COIN_COST;
+          if (magnetStock <= 0 && saveData.coins < magnetCost) {
+            magnetTargetMode = false;
+            updateBoosterBar();
+            showToast(`Need ${magnetCost - saveData.coins} more coins!`);
+            return;
+          }
+          if (typeof sim.sendBucketViaMagnet === 'function' && sim.sendBucketViaMagnet(liveIdx)) {
+            magnetTargetMode = false;
+            saveData = saveState({
+              ...saveData,
+              coins: magnetStock > 0 ? saveData.coins : Math.max(0, saveData.coins - magnetCost),
+              boosters: magnetStock > 0
+                ? { ...saveData.boosters, magnet: Math.max(0, magnetStock - 1) }
+                : saveData.boosters,
+            });
+            const seatIdx = sim.belt.findIndex((seat) => seat && seat.bucket && seat.bucket.cellIndex === bucket.cellIndex);
+            if (seatIdx !== -1) {
+              const entryPos = animateEntry(seatIdx);
+              spawnMagnetPulse(-56 + entryPos * (LOGICAL_W + 32) + 59, 392, 0x38bdf8);
+            }
+            dismissOnboarding();
+            syncHud();
+            sfx.playClear();
+            renderStagingFloor(true);
+            updateSlotPillLabel();
+            updateBoosterBar();
+            showToast(magnetStock > 0 ? 'Magnet pulled bucket to belt!' : `Magnet pulled bucket (-${magnetCost} coins)`);
+          } else {
+            showToast(getOccupiedBeltCount() >= sim.beltCapacity ? 'Conveyor full!' : 'Cannot pull this bucket!');
+          }
+          return;
+        }
+
+        if (sim.sendBucketToBelt(liveIdx)) {
+          const seatIdx = sim.belt.findIndex((seat) => seat && seat.bucket && seat.bucket.cellIndex === bucket.cellIndex);
+          if (seatIdx !== -1) {
+            animateEntry(seatIdx);
+          }
+          dismissOnboarding();
+          sfx.playTap();
+          renderStagingFloor(true);
+          updateSlotPillLabel();
+        } else {
+          showToast(getOccupiedBeltCount() >= sim.beltCapacity ? 'Conveyor full!' : 'Bucket blocked!');
+        }
       });
       stagingGrid.addChild(view);
 
@@ -487,7 +1112,7 @@ async function boot() {
         bucket.flags?.isDouble ? 'D' : '',
         bucket.flags?.isSwitch ? 'W' : '',
         bucket.flags?.isMix ? 'M' : '',
-        bucket.cellType !== 1 ? `t${bucket.cellType}` : '',
+        bucket.cellType != null && bucket.cellType !== 1 ? `t${bucket.cellType}` : '',
       ].filter(Boolean).join(' ');
       if (flagLetters) {
         const flagText = new Text({
@@ -498,6 +1123,7 @@ async function boot() {
         stagingGrid.addChild(flagText);
       }
     }
+    prevEligibleIds = nextEligibleIds;
   }
 
   function renderStagingFloor(animateFlips = false) {
@@ -506,7 +1132,7 @@ async function boot() {
     trayBucketViews.length = 0;
 
     if (sim.isAuthored) {
-      renderAuthoredBucketBoard();
+      renderAuthoredBucketBoard(animateFlips);
       return;
     }
 
@@ -620,6 +1246,7 @@ async function boot() {
       onConfirmReset: () => {
         saveData = resetProgressState(saveData);
         syncHud();
+        updateBoosterBar();
         clearModal();
         loadLevel(saveData.currentLevelIndex);
       },
@@ -657,23 +1284,29 @@ async function boot() {
 
   function openOutOfHeartsModal(pendingIndex = currentLevelIndex) {
     clearModal();
+    let refillHandled = false;
     activeModal = new OutOfHeartsModal({
       width: LOGICAL_W,
       height: LOGICAL_H,
       coins: saveData.coins,
       hearts: saveData.hearts,
+      singleCost: HEART_SINGLE_COST,
+      fullCost: heartFullCost,
+      allowSinglePurchase: !isAuthoredMode,
       getHearts: () => saveData.hearts,
       getRemainingMs: () => {
-        saveData = syncHeartsRegen(saveData);
+        saveData = syncHeartsRegen(saveData, Date.now(), heartIntervalMs);
         if (saveData.hearts > 0) {
           saveData = saveState(saveData);
           syncHud();
         }
-        return getNextHeartRemainingMs(saveData);
+        return getNextHeartRemainingMs(saveData, Date.now(), heartIntervalMs);
       },
       onBuyOne: () => {
+        if (isAuthoredMode || refillHandled) return;
         const res = refillHeartsWithCoins(saveData, { amount: 1, cost: HEART_SINGLE_COST });
         if (res.success) {
+          refillHandled = true;
           saveData = saveState(res.saveData);
           syncHud();
           clearModal();
@@ -681,9 +1314,11 @@ async function boot() {
         }
       },
       onBuyFull: () => {
-        const res = refillHeartsWithCoins(saveData, { amount: 5, cost: HEART_FULL_COST });
+        if (refillHandled) return;
+        const res = applyAuthoredHeartRefill({ saveData, isAuthoredMode });
         if (res.success) {
-          saveData = saveState(res.saveData);
+          refillHandled = true;
+          saveData = res.saveData;
           syncHud();
           clearModal();
           loadLevel(pendingIndex);
@@ -702,7 +1337,7 @@ async function boot() {
   }
 
   function tryStartLevel(idx, isRetry = false) {
-    const check = canPlayWithHearts(saveData);
+    const check = canPlayWithHearts(saveData, Date.now(), heartIntervalMs);
     saveData = saveState(check.saveData);
     syncHud();
     if (!check.allowed) {
@@ -727,11 +1362,20 @@ async function boot() {
 
   function openRestartConfirmation() {
     clearModal();
+    let restartHandled = false;
     activeModal = new RestartConfirmationModal({
       width: LOGICAL_W,
       height: LOGICAL_H,
       onCancel: () => clearModal(),
       onConfirmRestart: () => {
+        if (restartHandled) return;
+        restartHandled = true;
+        saveData = applyAuthoredRestartConfirm({
+          saveData,
+          isAuthoredMode,
+          intervalMs: heartIntervalMs,
+        });
+        syncHud();
         clearModal();
         tryStartLevel(currentLevelIndex, true);
       },
@@ -853,20 +1497,26 @@ async function boot() {
   function loadLevel(index) {
     currentLevelIndex = index;
     extraSlotsBought = 0;
+    clearTargetMode = false;
+    magnetTargetMode = false;
     if (isAuthoredMode) {
       const level = getAuthoredLevelByIndex0(currentLevelIndex);
       if (!level.isAuthored || !Array.isArray(level.customGrid)) {
         throw new Error(`Authored campaign level ${currentLevelIndex + 1} is invalid; refusing procedural fallback.`);
       }
-      sim = new SandSimulation(level);
+      sim = createSimulation(level);
     } else {
-      sim = new SandSimulation(getRegisteredLevel(currentLevelIndex));
+      sim = createSimulation(getRegisteredLevel(currentLevelIndex));
     }
+    terminalGuard.reset(sim);
+    const simLevel = getSimLevel();
     rebuildSandHashTable(sim.cols, sim.rows);
     sandDirty = true;
-    levelText.text = isAuthoredMode ? `Level ${sim.level.campaignIndex}` : `Level ${sim.level.id}`;
+    levelText.text = isAuthoredMode ? `Level ${simLevel.campaignIndex}` : `Level ${simLevel.id}`;
+    authoredBanner.visible = Boolean(sim.isAuthored && sim.state === 'authored-preview');
     slotConfirmTimer = 0;
     updateSlotPillLabel();
+    updateBoosterBar();
     clearFlowScreen();
     for (const p of particles) {
       p.gfx.visible = false;
@@ -878,6 +1528,28 @@ async function boot() {
       d.view.destroy({ children: true });
     }
     departingTrolleys.length = 0;
+    for (const anim of beltEntryAnims.values()) {
+      if (anim.flyView && anim.flyView.parent) {
+        anim.flyView.parent.removeChild(anim.flyView);
+        anim.flyView.destroy({ children: true });
+      }
+    }
+    for (const p of popExitAnims) {
+      if (p.view && p.view.parent) {
+        p.view.parent.removeChild(p.view);
+        p.view.destroy({ children: true });
+      }
+    }
+    popExitAnims.length = 0;
+    beltEntryAnims.clear();
+    for (const pr of pulseRings) {
+      if (pr.gfx.parent) pr.gfx.parent.removeChild(pr.gfx);
+      pr.gfx.destroy();
+    }
+    pulseRings.length = 0;
+    shuffleBounceTime = 0;
+    streamParticles.length = 0;
+    streamGfx.clear();
     shakeTrauma = 0;
     slotShakeTime = 0;
     upperArena.position.set(0, 0);
@@ -886,14 +1558,14 @@ async function boot() {
       view.destroy({ children: true });
     }
     cartViews.clear();
-    // Authored mechanic data: pre-filled belt buckets are rendered as
-    // authored belt contents (static preview; slot semantics Unknown).
-    if (sim.isAuthored && Array.isArray(sim.level.beltBucketData)) {
-      for (const bb of sim.level.beltBucketData) {
+    // Authored mechanic data: pre-filled belt buckets in authored-preview
+    // are rendered statically; when playing, the ticker syncs sim.belt.
+    if (sim.isAuthored && sim.state === 'authored-preview' && Array.isArray(simLevel.beltBucketData)) {
+      for (const bb of simLevel.beltBucketData) {
         const view = new TrackTrolleyCartView(`c${bb.colorValue}`, authoredPaletteOverride(`c${bb.colorValue}`));
         view.scale.set(0.75);
         view.alpha = 0.9;
-        const slotCount = Math.max(1, sim.level.beltBucketData.length);
+        const slotCount = Math.max(1, simLevel.beltBucketData.length);
         view.position.set(30 + ((bb.slot + 0.5) / slotCount) * (LOGICAL_W - 60), 0);
         trackCartsLayer.addChild(view);
         cartViews.set(`authored-beltbucket-${bb.slot}`, view);
@@ -926,9 +1598,66 @@ async function boot() {
     return s;
   }
 
+  function packAbgr(hex, mul = 1) {
+    const r = Math.max(0, Math.min(255, Math.round(((hex >> 16) & 0xff) * mul)));
+    const g = Math.max(0, Math.min(255, Math.round(((hex >> 8) & 0xff) * mul)));
+    const b = Math.max(0, Math.min(255, Math.round((hex & 0xff) * mul)));
+    return (0xff << 24) | (b << 16) | (g << 8) | r;
+  }
+
   function renderSand() {
     if (!sandDirty || !sandCtx) return;
     sandDirty = false;
+
+    const paletteRgb = getSimLevel()?.paletteRgb;
+
+    if (sim.isAuthored && sim.caGrid) {
+      if (sandOffscreenCanvas.width !== sim.cols || sandOffscreenCanvas.height !== sim.rows || !sandUint32 || sandImgCols !== sim.cols || sandImgRows !== sim.rows) {
+        sandOffscreenCanvas.width = sim.cols;
+        sandOffscreenCanvas.height = sim.rows;
+        sandImgCols = sim.cols;
+        sandImgRows = sim.rows;
+        sandImageData = sandOffscreenCtx.createImageData(sim.cols, sim.rows);
+        sandUint32 = new Uint32Array(sandImageData.data.buffer);
+      }
+      const emptyAbgr = packAbgr(0x3d4048, 1);
+      const abgrCache = new Map();
+      const grid = sim.caGrid;
+      const total = sim.cols * sim.rows;
+      for (let i = 0; i < total; i++) {
+        const caVal = grid[i];
+        if (caVal === 0) {
+          sandUint32[i] = emptyAbgr;
+          continue;
+        }
+        const h = sandHashTable[i];
+        const bucket = h < 0.14 ? 0 : h > 0.86 ? 2 : 1;
+        const cacheKey = (caVal << 2) | bucket;
+        let abgr = abgrCache.get(cacheKey);
+        if (abgr === undefined) {
+          const colorId = sim._caPalette[caVal];
+          const c = COLORS[colorId] || (paletteRgb ? paletteRgb[Number(String(colorId).replace(/^c/, ''))] : null);
+          const hex = c ? c.hex : 0xf5b700;
+          const mul = bucket === 0 ? 0.94 : bucket === 2 ? 1.06 : 1;
+          abgr = packAbgr(hex, mul);
+          abgrCache.set(cacheKey, abgr);
+        }
+        sandUint32[i] = abgr;
+      }
+      sandOffscreenCtx.putImageData(sandImageData, 0, 0);
+      sandCtx.imageSmoothingEnabled = false;
+      sandCtx.clearRect(0, 0, innerW, innerH);
+      sandCtx.drawImage(sandOffscreenCanvas, 0, 0, innerW, innerH);
+      sandTexture.source.update();
+      return;
+    }
+
+    if (sandCanvas.width !== innerW || sandCanvas.height !== innerH) {
+      sandCanvas.width = innerW;
+      sandCanvas.height = innerH;
+      sandSprite.width = innerW;
+      sandSprite.height = innerH;
+    }
 
     const cellW = innerW / sim.cols;
     const cellH = innerH / sim.rows;
@@ -936,79 +1665,92 @@ async function boot() {
     sandCtx.fillStyle = '#3d4048';
     sandCtx.fillRect(0, 0, innerW, innerH);
 
+    function getCellColorId(x, y) {
+      if (sim.grid) return sim.grid[sim.idx(x, y)];
+      const cell = sim.board?.[y]?.[x];
+      return cell && cell.hasGrain ? cell.colourId : null;
+    }
+
     for (let y = 0; y < sim.rows; y++) {
       for (let x = 0; x < sim.cols; x++) {
         const i = sim.idx(x, y);
-        const colorId = sim.grid[i];
+        const colorId = getCellColorId(x, y);
         if (!colorId) continue;
         const c =
           COLORS[colorId] ||
-          (sim.isAuthored
-            ? sim.level.paletteRgb[Number(String(colorId).replace(/^c/, ''))]
+          (sim.isAuthored && paletteRgb
+            ? paletteRgb[Number(String(colorId).replace(/^c/, ''))]
             : null);
         if (!c) continue;
         const h = sandHashTable[i];
-        const shade = h < 0.22 ? c.dark : h > 0.78 ? c.light : c.hex;
-        const gx = x * cellW;
-        const gy = y * cellH;
+        const x0 = Math.round(x * cellW);
+        const y0 = Math.round(y * cellH);
+        const cw = Math.max(1, Math.round((x + 1) * cellW) - x0);
+        const ch = Math.max(1, Math.round((y + 1) * cellH) - y0);
 
-        sandCtx.fillStyle = toCssHex(shade);
-        sandCtx.fillRect(gx, gy, cellW + 0.5, cellH + 0.5);
+        sandCtx.fillStyle = toCssHex(c.hex);
+        sandCtx.fillRect(x0, y0, cw, ch);
 
-        if (y > 0 && !sim.grid[i - sim.cols]) {
+        if (h < 0.14) {
+          sandCtx.fillStyle = toCssHex(c.dark);
+          sandCtx.globalAlpha = 0.08;
+          sandCtx.fillRect(x0, y0, cw, ch);
+          sandCtx.globalAlpha = 1;
+        } else if (h > 0.86) {
           sandCtx.fillStyle = toCssHex(c.light);
-          sandCtx.globalAlpha = 0.75;
-          sandCtx.fillRect(gx, gy, cellW + 0.5, 1.2);
+          sandCtx.globalAlpha = 0.08;
+          sandCtx.fillRect(x0, y0, cw, ch);
           sandCtx.globalAlpha = 1;
         }
-        if (colorId === 'coral' && (x + y) % 2 === 0) {
+
+        if (y > 0 && !getCellColorId(x, y - 1)) {
           sandCtx.fillStyle = toCssHex(c.light);
-          sandCtx.globalAlpha = 0.22;
-          sandCtx.fillRect(gx, gy, cellW * 0.5, cellH * 0.5);
-          sandCtx.globalAlpha = 1;
-        } else if (colorId === 'pink' && x % 2 === 0 && y % 2 === 0) {
-          sandCtx.fillStyle = toCssHex(c.light);
-          sandCtx.globalAlpha = 0.24;
-          sandCtx.fillRect(gx + cellW * 0.2, gy + cellH * 0.2, cellW * 0.5, cellH * 0.5);
-          sandCtx.globalAlpha = 1;
-        } else if (colorId === 'red' && (x + y) % 3 === 0) {
-          sandCtx.fillStyle = toCssHex(c.dark);
-          sandCtx.globalAlpha = 0.24;
-          sandCtx.fillRect(gx, gy, cellW * 0.6, cellH * 0.6);
-          sandCtx.globalAlpha = 1;
-        } else if (colorId === 'sky' && y % 2 === 0) {
-          sandCtx.fillStyle = toCssHex(c.light);
-          sandCtx.globalAlpha = 0.16;
-          sandCtx.fillRect(gx, gy, cellW, cellH * 0.45);
-          sandCtx.globalAlpha = 1;
-        } else if (colorId === 'mint' && x % 2 === 0) {
-          sandCtx.fillStyle = toCssHex(c.dark);
-          sandCtx.globalAlpha = 0.16;
-          sandCtx.fillRect(gx, gy, cellW * 0.45, cellH);
-          sandCtx.globalAlpha = 1;
-        } else if (colorId === 'gold' && (x + y * 2) % 4 === 0) {
-          sandCtx.fillStyle = toCssHex(c.dark);
-          sandCtx.globalAlpha = 0.24;
-          sandCtx.fillRect(gx + cellW * 0.2, gy + cellH * 0.2, cellW * 0.5, cellH * 0.5);
-          sandCtx.globalAlpha = 1;
-        } else if (colorId === 'violet' && (x - y + 64) % 3 === 0) {
-          sandCtx.fillStyle = toCssHex(c.light);
-          sandCtx.globalAlpha = 0.22;
-          sandCtx.fillRect(gx, gy, cellW * 0.55, cellH * 0.55);
-          sandCtx.globalAlpha = 1;
-        } else if (colorId === 'peach' && x % 2 === 1 && y % 2 === 1) {
-          sandCtx.fillStyle = toCssHex(c.dark);
-          sandCtx.globalAlpha = 0.22;
-          sandCtx.fillRect(gx + cellW * 0.25, gy + cellH * 0.25, cellW * 0.5, cellH * 0.5);
+          sandCtx.globalAlpha = 0.45;
+          sandCtx.fillRect(x0, y0, cw, Math.max(1, Math.round(ch * 0.2)));
           sandCtx.globalAlpha = 1;
         }
-        if (h > 0.68) {
-          sandCtx.fillStyle = toCssHex(c.light);
-          sandCtx.globalAlpha = 0.25;
-          sandCtx.beginPath();
-          sandCtx.arc(gx + cellW * h, gy + cellH * sandHashYTable[i], 0.7, 0, Math.PI * 2);
-          sandCtx.fill();
-          sandCtx.globalAlpha = 1;
+        if (!sim.isAuthored) {
+          if (colorId === 'coral' && (x + y) % 2 === 0) {
+            sandCtx.fillStyle = toCssHex(c.light);
+            sandCtx.globalAlpha = 0.22;
+            sandCtx.fillRect(x0, y0, cw * 0.5, ch * 0.5);
+            sandCtx.globalAlpha = 1;
+          } else if (colorId === 'pink' && x % 2 === 0 && y % 2 === 0) {
+            sandCtx.fillStyle = toCssHex(c.light);
+            sandCtx.globalAlpha = 0.24;
+            sandCtx.fillRect(x0 + cw * 0.2, y0 + ch * 0.2, cw * 0.5, ch * 0.5);
+            sandCtx.globalAlpha = 1;
+          } else if (colorId === 'red' && (x + y) % 3 === 0) {
+            sandCtx.fillStyle = toCssHex(c.dark);
+            sandCtx.globalAlpha = 0.24;
+            sandCtx.fillRect(x0, y0, cw * 0.6, ch * 0.6);
+            sandCtx.globalAlpha = 1;
+          } else if (colorId === 'sky' && y % 2 === 0) {
+            sandCtx.fillStyle = toCssHex(c.light);
+            sandCtx.globalAlpha = 0.16;
+            sandCtx.fillRect(x0, y0, cw, ch * 0.45);
+            sandCtx.globalAlpha = 1;
+          } else if (colorId === 'mint' && x % 2 === 0) {
+            sandCtx.fillStyle = toCssHex(c.dark);
+            sandCtx.globalAlpha = 0.16;
+            sandCtx.fillRect(x0, y0, cw * 0.45, ch);
+            sandCtx.globalAlpha = 1;
+          } else if (colorId === 'gold' && (x + y * 2) % 4 === 0) {
+            sandCtx.fillStyle = toCssHex(c.dark);
+            sandCtx.globalAlpha = 0.24;
+            sandCtx.fillRect(x0 + cw * 0.2, y0 + ch * 0.2, cw * 0.5, ch * 0.5);
+            sandCtx.globalAlpha = 1;
+          } else if (colorId === 'violet' && (x - y + 64) % 3 === 0) {
+            sandCtx.fillStyle = toCssHex(c.light);
+            sandCtx.globalAlpha = 0.22;
+            sandCtx.fillRect(x0, y0, cw * 0.55, ch * 0.55);
+            sandCtx.globalAlpha = 1;
+          } else if (colorId === 'peach' && x % 2 === 1 && y % 2 === 1) {
+            sandCtx.fillStyle = toCssHex(c.dark);
+            sandCtx.globalAlpha = 0.22;
+            sandCtx.fillRect(x0 + cw * 0.25, y0 + ch * 0.25, cw * 0.5, ch * 0.5);
+            sandCtx.globalAlpha = 1;
+          }
         }
       }
     }
@@ -1018,25 +1760,54 @@ async function boot() {
 
   function spawnDrainParticle(ev) {
     const cellW = innerW / sim.cols;
-    const c = COLORS[ev.colorId];
-    const sx = boardX + pad + ev.x * cellW + cellW / 2;
-    const sy = boardY + boardH - pad;
-    const targetX = 30 + ev.bucketPos * (LOGICAL_W - 60);
-    spawnParticle(
-      sx,
-      sy,
-      (targetX - sx) * 6 + (Math.random() - 0.5) * 30,
-      (395 - sy) * 6,
-      0.2,
-      c.light,
-      3,
-    );
+    const c = COLORS[ev.colorId] || authoredPaletteOverride(ev.colorId) || COLORS.gold;
+    let sx = boardX + pad + ev.x * cellW + cellW / 2;
+    const sy = boardY + boardH - pad - 2;
+    let targetX;
+    let targetY = 390;
+    if (sim.isAuthored && Number.isInteger(ev.seatIndex)) {
+      let liveView = null;
+      for (const [id, v] of cartViews.entries()) {
+        if (v._seatIndex === ev.seatIndex) {
+          const anim = beltEntryAnims.get(id);
+          liveView = anim?.flyView || v;
+          targetY = anim?.flyView ? anim.flyView.y + 22 : 366 + v.y + 22;
+          break;
+        }
+      }
+      if (liveView) {
+        targetX = liveView.x + 59;
+      } else {
+        const slotCount = Math.max(1, sim.beltCapacity || 5);
+        const pos = ((ev.seatIndex / slotCount) + elapsedTime * 0.14) % 1;
+        targetX = -56 + pos * (LOGICAL_W + 32) + 59;
+      }
+      // Pour straight down from the bottom edge directly above the bucket when under the board
+      const minBoardX = boardX + pad + 8;
+      const maxBoardX = boardX + boardW - pad - 8;
+      sx = Math.max(minBoardX, Math.min(maxBoardX, targetX + (Math.random() - 0.5) * 14));
+    } else {
+      targetX = 30 + (ev.bucketPos ?? 0.5) * (LOGICAL_W - 60);
+    }
+    const gravity = 1100;
+    const baseColor = c.hex ?? c.mid ?? c.light;
+    const lightColor = c.light ?? baseColor;
+    for (let k = 0; k < 4; k++) {
+      const flightTime = 0.15 + k * 0.022;
+      const ox = (Math.random() - 0.5) * 6;
+      const oy = (Math.random() - 0.5) * 3;
+      const vx = (targetX + ox * 0.3 - (sx + ox)) / flightTime;
+      const vy = (targetY - (sy + oy) - 0.5 * gravity * flightTime * flightTime) / flightTime;
+      const col = k % 2 === 0 ? baseColor : lightColor;
+      const sz = k === 0 ? 3.5 : 2.7;
+      spawnParticle(sx + ox, sy + oy, vx, vy, flightTime, col, sz, gravity);
+    }
   }
 
   hud.addChild(
     makeCircleBtn(16, 16, 'settings', () => openSettingsModal()),
     makeCircleBtn(58, 16, 'replay', () => {
-      if (sim.state === 'playing' && (sim.drainedTotal > 0 || sim.belt.length > 0 || departingTrolleys.length > 0)) {
+      if (sim.state === 'playing' && (sim.drainedTotal > 0 || getOccupiedBeltCount() > 0 || departingTrolleys.length > 0)) {
         openRestartConfirmation();
       } else {
         tryStartLevel(currentLevelIndex, true);
@@ -1105,7 +1876,7 @@ async function boot() {
     heartSyncAccum += dt;
     if (heartSyncAccum >= 1) {
       heartSyncAccum = 0;
-      const synced = syncHeartsRegen(saveData);
+      const synced = syncHeartsRegen(saveData, Date.now(), heartIntervalMs);
       if (synced !== saveData) {
         saveData = saveState(synced);
         syncHud();
@@ -1154,39 +1925,249 @@ async function boot() {
     }
 
     if (sim.state === 'authored-preview' && !activeModal && !activeFlowScreen) {
+      streamGfx.clear();
       // Authored preview: settle sand only. No collection, no win/lose.
-      sim.step(dt, 2);
+      sim.step(sim.isAuthored ? dt * 1000 : dt, 2);
       sandDirty = true;
     } else if (sim.state === 'playing' && !activeModal && !activeFlowScreen) {
-      railway.updateBelt(dt, 0.28);
-      const events = sim.step(dt, 2);
-      if (events.length > 0 || sim.drainedTotal > 0) {
+      const CONVEYOR_SPEED = 2.5;
+      const CONVEYOR_REV_PER_SEC = (CONVEYOR_SPEED * 60) / (LOGICAL_W + 32);
+      railway.updateBelt(dt, CONVEYOR_REV_PER_SEC);
+      if (sim.isAuthored) {
+        const slotCount = Math.max(1, sim.beltCapacity || 5);
+        const gridLeft = boardX + pad;
+        const gridRight = gridLeft + innerW;
+        const catchHalf = 22; // ~bucketWidth * 0.4
+        for (let seatIdx = 0; seatIdx < sim.belt.length; seatIdx++) {
+          const seat = sim.belt[seatIdx];
+          if (!seat || !seat.bucket) continue;
+          if (!Number.isFinite(seat._beltPos)) {
+            seat._beltPos = ((seatIdx / slotCount) + elapsedTime * CONVEYOR_REV_PER_SEC) % 1;
+          } else {
+            seat._beltPos = (seat._beltPos + dt * CONVEYOR_REV_PER_SEC) % 1;
+          }
+          const pos = seat._beltPos;
+          const centerX = -56 + pos * (LOGICAL_W + 32) + 59;
+          if (centerX + catchHalf < gridLeft || centerX - catchHalf > gridRight) {
+            seat._gridMinX = null;
+            seat._gridMaxX = null;
+          } else {
+            seat._gridMinX = Math.max(0, Math.floor(((centerX - catchHalf - gridLeft) / innerW) * sim.cols));
+            seat._gridMaxX = Math.min(sim.cols - 1, Math.floor(((centerX + catchHalf - gridLeft) / innerW) * sim.cols));
+          }
+        }
+      }
+      const stepRes = sim.step(sim.isAuthored ? dt * 1000 : dt, 2);
+      const events = sim.isAuthored ? (sim.lastDrainEvents || []) : (Array.isArray(stepRes) ? stepRes : []);
+      if (sim.isAuthored && sim.caGrid) {
+        sandDirty = true;
+      } else if (events.length > 0 || sim.drainedTotal > 0) {
         sandDirty = true;
       }
       if (events.length > 0) {
         sfx.playGrain();
+        const firstEv = events[0];
+        const firstSeat = Number.isInteger(firstEv?.seatIndex) ? sim.belt?.[firstEv.seatIndex] : null;
+        const fillRatio = firstSeat && firstSeat.capacity > 0 ? firstSeat.filled / firstSeat.capacity : 0;
+        soundFx.setMuted(!saveData.soundEnabled);
+        soundFx.playPourTick(fillRatio);
       }
-      for (let i = 0; i < Math.min(events.length, 6); i++) {
-        spawnDrainParticle(events[i]);
+      streamGfx.clear();
+      if (sim.isAuthored) {
+        const DRAIN_PER_FRAME = 3;
+        const cellW = innerW / sim.cols;
+        const bottomY = boardY + boardH - pad - 2;
+        const slotCount = Math.max(1, sim.beltCapacity || 5);
+        const bySeat = new Map();
+        for (let i = 0; i < events.length; i++) {
+          const ev = events[i];
+          if (!Number.isInteger(ev.seatIndex)) continue;
+          let g = bySeat.get(ev.seatIndex);
+          if (!g) {
+            g = { count: 0, sumX: 0, colorId: ev.colorId };
+            bySeat.set(ev.seatIndex, g);
+          }
+          g.count += 1;
+          g.sumX += boardX + pad + ev.x * cellW + cellW / 2;
+        }
+        for (const [seatIdx, g] of bySeat.entries()) {
+          const drainedCount = Math.min(DRAIN_PER_FRAME, g.count);
+          const avgDrainX = g.sumX / g.count;
+          const seatObj = sim.belt[seatIdx];
+          const pos = Number.isFinite(seatObj?._beltPos)
+            ? seatObj._beltPos
+            : ((seatIdx / slotCount) + elapsedTime * CONVEYOR_REV_PER_SEC) % 1;
+          let targetX = -56 + pos * (LOGICAL_W + 32) + 59;
+          let targetY = 374;
+          for (const [id, v] of cartViews.entries()) {
+            if (v._seatIndex === seatIdx) {
+              const anim = beltEntryAnims.get(id);
+              const liveV = anim?.flyView || v;
+              targetX = liveV.x + 59;
+              targetY = anim?.flyView ? anim.flyView.y + 12 : 366 + v.y + 12;
+              break;
+            }
+          }
+          const c = COLORS[g.colorId] || authoredPaletteOverride(g.colorId) || COLORS.gold;
+          const col = c.hex ?? c.mid ?? 0xf5b700;
+          const lightCol = c.light ?? col;
+          const darkCol = c.dark ?? col;
+          const ratio = drainedCount / DRAIN_PER_FRAME;
+          const outerTopW = Math.max(7, 13 * ratio);
+          const outerBotW = Math.max(3.5, 7 * ratio);
+          const outerMidW = (outerTopW + outerBotW) * 0.5;
+          const innerTopW = Math.max(2.5, 4.5 * ratio);
+          const innerBotW = Math.max(1.5, 2.5 * ratio);
+          const innerMidW = (innerTopW + innerBotW) * 0.5;
+          const midY = (bottomY + targetY) * 0.5;
+          const ctrlX = targetX - CONVEYOR_SPEED * 8;
+
+          // Layer 1: Soft, slightly wider translucent outer glow/ribbon (alpha = 0.25)
+          streamGfx
+            .moveTo(avgDrainX - outerTopW * 0.5, bottomY)
+            .quadraticCurveTo(ctrlX - outerMidW * 0.5, midY, targetX - outerBotW * 0.5, targetY)
+            .lineTo(targetX + outerBotW * 0.5, targetY)
+            .quadraticCurveTo(ctrlX + outerMidW * 0.5, midY, avgDrainX + outerTopW * 0.5, bottomY)
+            .closePath()
+            .fill({ color: col, alpha: 0.25 });
+
+          // Layer 2: Bright inner core (alpha = 0.85)
+          streamGfx
+            .moveTo(avgDrainX - innerTopW * 0.5, bottomY)
+            .quadraticCurveTo(ctrlX - innerMidW * 0.5, midY, targetX - innerBotW * 0.5, targetY)
+            .lineTo(targetX + innerBotW * 0.5, targetY)
+            .quadraticCurveTo(ctrlX + innerMidW * 0.5, midY, avgDrainX + innerTopW * 0.5, bottomY)
+            .closePath()
+            .fill({ color: lightCol, alpha: 0.85 });
+
+          // Layer 3: 2 animated dashed highlight strands flowing downward (dash [5, 7], offset ~ performance.now() * 0.22)
+          const curveLen = Math.max(16, Math.hypot(targetX - avgDrainX, targetY - bottomY));
+          const dashPeriod = 12; // 5px dash + 7px gap
+          const dashLen = 5;
+          const flowPx = (typeof performance !== 'undefined' ? performance.now() : Date.now()) * 0.22;
+          const evalBez = (u, xOff) => {
+            const inv = 1 - u;
+            return {
+              x: inv * inv * (avgDrainX + xOff) + 2 * inv * u * (ctrlX + xOff * 0.65) + u * u * (targetX + xOff * 0.4),
+              y: inv * inv * bottomY + 2 * inv * u * midY + u * u * targetY,
+            };
+          };
+          for (const strandOff of [-innerTopW * 0.45, innerTopW * 0.45]) {
+            const phase = (flowPx + (strandOff > 0 ? 6 : 0)) % dashPeriod;
+            for (let dist = -dashPeriod + phase; dist < curveLen; dist += dashPeriod) {
+              const t0 = Math.max(0, dist / curveLen);
+              const t1 = Math.min(1, (dist + dashLen) / curveLen);
+              if (t1 <= t0) continue;
+              const pA = evalBez(t0, strandOff);
+              const pB = evalBez(t1, strandOff);
+              streamGfx
+                .moveTo(pA.x, pA.y)
+                .lineTo(pB.x, pB.y)
+                .stroke({ width: 1.4, color: 0xffffff, alpha: 0.78 });
+            }
+          }
+
+          // Spawn 2-3 tiny (2x2px and 3x3px) stream grain particles along the curve (~160ms travel)
+          const spawnCount = 2 + (Math.random() < 0.5 ? 1 : 0);
+          const shadeChoices = [col, lightCol, darkCol];
+          for (let sp = 0; sp < spawnCount && streamParticles.length < 180; sp++) {
+            streamParticles.push({
+              p0x: avgDrainX + (Math.random() - 0.5) * 6,
+              p0y: bottomY,
+              ctrlX,
+              midY,
+              targetX,
+              targetY,
+              t: 0,
+              duration: 0.15 + Math.random() * 0.02,
+              size: Math.random() < 0.5 ? 2 : 3,
+              jitterAmp: (Math.random() - 0.5) * 5,
+              phase: Math.random() * Math.PI * 2,
+              color: shadeChoices[Math.floor(Math.random() * shadeChoices.length)],
+            });
+          }
+        }
+
+        // Advance & render stream grain particles along their quadratic bezier curve
+        for (let i = streamParticles.length - 1; i >= 0; i--) {
+          const sp = streamParticles[i];
+          sp.t += dt / sp.duration;
+          if (sp.t >= 1) {
+            for (let k = 0; k < 3; k++) {
+              spawnParticle(
+                sp.targetX + (Math.random() - 0.5) * 10,
+                sp.targetY - 2,
+                (Math.random() - 0.5) * 80,
+                -35 - Math.random() * 65,
+                0.2,
+                sp.color,
+                2,
+                260,
+              );
+            }
+            streamParticles[i] = streamParticles[streamParticles.length - 1];
+            streamParticles.pop();
+            continue;
+          }
+          const u = sp.t;
+          const inv = 1 - u;
+          const bx = inv * inv * sp.p0x + 2 * inv * u * sp.ctrlX + u * u * sp.targetX
+            + Math.sin(u * Math.PI * 3 + sp.phase) * sp.jitterAmp;
+          const by = inv * inv * sp.p0y + 2 * inv * u * sp.midY + u * u * sp.targetY;
+          streamGfx.rect(bx - sp.size * 0.5, by - sp.size * 0.5, sp.size, sp.size).fill({ color: sp.color, alpha: 0.92 });
+        }
+      } else {
+        for (let i = 0; i < Math.min(events.length, 12); i++) {
+          spawnDrainParticle(events[i]);
+        }
       }
 
       // Sync TrackTrolleyCartViews with sim.belt
-      const activeIds = new Set(sim.belt.map((b) => b.id));
+      const activeIds = new Set();
+      if (sim.isAuthored) {
+        for (let seatIdx = 0; seatIdx < sim.belt.length; seatIdx++) {
+          const seat = sim.belt[seatIdx];
+          if (seat && seat.bucket) {
+            activeIds.add(`authored-seat-${seatIdx}-${seat.bucket.cellIndex}`);
+          }
+        }
+      } else {
+        for (const b of sim.belt) {
+          activeIds.add(b.id);
+        }
+      }
+
       for (const [id, view] of cartViews.entries()) {
         if (!activeIds.has(id)) {
-          // Trolley cleared! Spawn pooled burst + micro-shake + chime
+          const orphanAnim = beltEntryAnims.get(id);
+          if (orphanAnim) {
+            if (orphanAnim.flyView && orphanAnim.flyView.parent) {
+              orphanAnim.flyView.parent.removeChild(orphanAnim.flyView);
+              orphanAnim.flyView.destroy({ children: true });
+            }
+            beltEntryAnims.delete(id);
+          }
+          // Trolley cleared! Spawn pop-out animation + pooled burst + micro-shake + chime
           sfx.playClear();
-          shakeTrauma = Math.min(1, shakeTrauma + 0.35);
-          const c = COLORS[view.colorKey] || COLORS.gold;
-          for (let p = 0; p < 10; p++) {
+          soundFx.setMuted(!saveData.soundEnabled);
+          soundFx.playBucketCompletePop();
+          shakeTrauma = Math.min(1, shakeTrauma + 0.25);
+          const c = COLORS[view.colorKey] || authoredPaletteOverride(view.colorKey) || COLORS.gold;
+          const popView = new TrackTrolleyCartView(view.colorKey, view.paletteOverride || null);
+          popView.updateFill(1);
+          popView.position.set(view.x, 366 + view.y);
+          effects.addChild(popView);
+          popExitAnims.push({ view: popView, elapsed: 0, duration: 0.16 });
+          for (let p = 0; p < 14; p++) {
             spawnParticle(
-              view.x + 45,
-              405,
-              (Math.random() - 0.5) * 180,
-              -60 - Math.random() * 140,
-              0.45,
-              c.light,
-              3.5,
+              view.x + 59,
+              392,
+              (Math.random() - 0.5) * 200,
+              -70 - Math.random() * 150,
+              0.42,
+              c.light ?? c.hex,
+              3.4,
+              420,
             );
           }
           trackCartsLayer.removeChild(view);
@@ -1195,63 +2176,168 @@ async function boot() {
         }
       }
 
-      for (const b of sim.belt) {
-        let view = cartViews.get(b.id);
-        if (!view) {
-          view = new TrackTrolleyCartView(b.colorId);
-          view.scale.set(0.75);
-          view.alpha = 0.85;
-          view._entryTime = 0;
-          cartViews.set(b.id, view);
-          trackCartsLayer.addChild(view);
-
-          // 5 pooled dust particles when landing on the track
-          for (let p = 0; p < 5; p++) {
-            spawnParticle(
-              28 + (Math.random() - 0.5) * 10,
-              415 + (Math.random() - 0.5) * 6,
-              -25 - Math.random() * 45,
-              -15 - Math.random() * 35,
-              0.32,
-              0xd6c7b2,
-              3 + Math.random() * 2,
-            );
+      if (sim.isAuthored) {
+        const slotCount = Math.max(1, sim.beltCapacity || 5);
+        for (let seatIdx = 0; seatIdx < sim.belt.length; seatIdx++) {
+          const seat = sim.belt[seatIdx];
+          if (!seat || !seat.bucket) continue;
+          const id = `authored-seat-${seatIdx}-${seat.bucket.cellIndex}`;
+          let view = cartViews.get(id);
+          if (!view) {
+            view = new TrackTrolleyCartView(seat.bucket.colorId, authoredPaletteOverride(seat.bucket.colorId));
+            view.scale.set(0.75);
+            view.alpha = 0.85;
+            view._entryTime = 0;
+            view._seatIndex = seatIdx;
+            view.eventMode = 'static';
+            view.cursor = 'pointer';
+            view.on('pointerdown', () => {
+              if (!clearTargetMode || sim.state !== 'playing' || activeModal || activeFlowScreen) return;
+              const res = applyAuthoredClearBooster({
+                sim,
+                saveData,
+                seatIndex: view._seatIndex,
+                campaignLevelNumber: getCampaignLevelNumber(),
+                coinCostOverride: BOOSTER_COIN_COST,
+              });
+              if (res.success) {
+                clearTargetMode = false;
+    magnetTargetMode = false;
+                saveData = res.saveData;
+                syncHud();
+                updateBoosterBar();
+                updateSlotPillLabel();
+                sfx.playClear();
+                sandDirty = true;
+                showToast(res.usedStock ? 'Cleared 1 bucket!' : `Cleared 1 bucket (-${res.cost} coins)`);
+              } else {
+                showToast(
+                  res.reason === 'insufficient_coins'
+                    ? `Need ${res.needed} more coins!`
+                    : 'Clear failed — no charge.',
+                );
+              }
+            });
+            cartViews.set(id, view);
+            trackCartsLayer.addChild(view);
           }
+          view._seatIndex = seatIdx;
+          view._entryTime += dt;
+          const pos = Number.isFinite(seat._beltPos)
+            ? seat._beltPos
+            : ((seatIdx / slotCount) + elapsedTime * ((2.5 * 60) / (LOGICAL_W + 32))) % 1;
+          const beltX = -56 + pos * (LOGICAL_W + 32);
+          const targetFill = seat.capacity > 0 ? seat.filled / seat.capacity : 0;
+          view._visualFill = (view._visualFill ?? 0) + (targetFill - (view._visualFill ?? 0)) * Math.min(1, dt * 12);
+          const entryAnim = beltEntryAnims.get(id);
+          if (entryAnim && entryAnim.elapsed < entryAnim.duration) {
+            entryAnim.elapsed = Math.min(entryAnim.duration, entryAnim.elapsed + dt);
+            const t = entryAnim.elapsed / entryAnim.duration;
+            const ease = 1 - Math.pow(1 - t, 3);
+            view.visible = false;
+            view.x = beltX;
+            view.y = 0;
+            if (entryAnim.flyView) {
+              entryAnim.flyView.x = entryAnim.startX + (beltX - entryAnim.startX) * ease;
+              entryAnim.flyView.y = entryAnim.startY + (366 - entryAnim.startY) * ease - Math.sin(t * Math.PI) * 32;
+              const arcScale = 0.94 + 0.12 * Math.sin(t * Math.PI);
+              entryAnim.flyView.scale.set(arcScale);
+              entryAnim.flyView.updateFill(seat.capacity > 0 ? seat.filled / seat.capacity : 0);
+            }
+            if (entryAnim.elapsed >= entryAnim.duration) {
+              if (entryAnim.flyView && entryAnim.flyView.parent) {
+                entryAnim.flyView.parent.removeChild(entryAnim.flyView);
+                entryAnim.flyView.destroy({ children: true });
+              }
+              beltEntryAnims.delete(id);
+              view.visible = true;
+            }
+          } else {
+            view.visible = true;
+            view.scale.x += (1 - view.scale.x) * Math.min(1, dt * 14);
+            view.scale.y = view.scale.x;
+            view.alpha += (1 - view.alpha) * Math.min(1, dt * 12);
+            const bounce = view._entryTime < 0.35 ? Math.sin((view._entryTime / 0.35) * Math.PI) * 5 : 0;
+            const rattle = seat._blockedUnderSand ? Math.sin(performance.now() * 0.04) * 1.8 : 0;
+            view.tint = seat._blockedUnderSand ? 0xcbd5e1 : 0xffffff;
+            view.y = -bounce;
+            view.x = beltX + rattle;
+          }
+          view.updateFill(view._visualFill, targetFill);
         }
-        view._entryTime += dt;
-        // Smooth roll-in with scale easing and squash-settle bounce
-        view.scale.x += (1 - view.scale.x) * Math.min(1, dt * 14);
-        view.scale.y = view.scale.x;
-        view.alpha += (1 - view.alpha) * Math.min(1, dt * 12);
-        const bounce = view._entryTime < 0.35 ? Math.sin((view._entryTime / 0.35) * Math.PI) * 5 : 0;
-        view.y = -bounce;
-        view.x = -56 + b.pos * (LOGICAL_W + 32);
-        view.updateFill(b.filled / b.capacity);
+      } else {
+        for (const b of sim.belt) {
+          let view = cartViews.get(b.id);
+          if (!view) {
+            view = new TrackTrolleyCartView(b.colorId);
+            view.scale.set(0.75);
+            view.alpha = 0.85;
+            view._entryTime = 0;
+            cartViews.set(b.id, view);
+            trackCartsLayer.addChild(view);
+
+            // 5 pooled dust particles when landing on the track
+            for (let p = 0; p < 5; p++) {
+              spawnParticle(
+                28 + (Math.random() - 0.5) * 10,
+                415 + (Math.random() - 0.5) * 6,
+                -25 - Math.random() * 45,
+                -15 - Math.random() * 35,
+                0.32,
+                0xd6c7b2,
+                3 + Math.random() * 2,
+              );
+            }
+          }
+          view._entryTime += dt;
+          // Smooth roll-in with scale easing and squash-settle bounce
+          view.scale.x += (1 - view.scale.x) * Math.min(1, dt * 14);
+          view.scale.y = view.scale.x;
+          view.alpha += (1 - view.alpha) * Math.min(1, dt * 12);
+          const bounce = view._entryTime < 0.35 ? Math.sin((view._entryTime / 0.35) * Math.PI) * 5 : 0;
+          view.y = -bounce;
+          view.x = -56 + b.pos * (LOGICAL_W + 32);
+          view.updateFill(b.filled / b.capacity);
+        }
       }
 
       updateSlotPillLabel();
+      const occupiedCount = getOccupiedBeltCount();
       if (slotConfirmTimer > 0) {
         slotPillBg.tint = 0x22c55e;
         slotCounterPill.scale.set(1 + 0.03 * Math.sin(elapsedTime * 6));
-      } else if (sim.belt.length >= sim.beltCapacity) {
+      } else if (occupiedCount >= sim.beltCapacity) {
         slotPillBg.tint = 0xef4444;
         slotCounterPill.scale.set(1 + 0.045 * Math.sin(elapsedTime * 8));
-      } else if (sim.belt.length >= sim.beltCapacity - 1) {
+      } else if (occupiedCount >= sim.beltCapacity - 1) {
         slotPillBg.tint = 0xf59e0b;
         slotCounterPill.scale.set(1 + 0.025 * Math.sin(elapsedTime * 5));
       } else {
         slotPillBg.tint = 0xffffff;
         slotCounterPill.scale.set(1);
       }
-    } else if (!activeFlowScreen && !activeModal && (sim.state === 'won' || sim.state === 'lost')) {
-      if (sim.state === 'won') {
+    } else {
+      streamGfx.clear();
+      const terminalEvent = terminalGuard.shouldProcessTerminal(sim, {
+        hasActiveFlowScreen: Boolean(activeFlowScreen),
+        hasActiveModal: Boolean(activeModal),
+      });
+      if (terminalEvent === 'won' && popExitAnims.length === 0) {
         const wonLevelIndex = currentLevelIndex;
-        const starsEarned = calculateLevelStars({ extraSlotsBought, retriesUsed });
-        const result = completeLevel(saveData, wonLevelIndex, { stars: starsEarned, rewardCoins: 50 });
-        saveData = saveState(result.saveData);
+        const victory = applyAuthoredVictory({
+          saveData,
+          levelIndex: wonLevelIndex,
+          extraSlotsBought,
+          retriesUsed,
+          isAuthoredMode,
+        });
+        saveData = victory.saveData;
+        const result = victory.result;
         retriesUsed = 0;
         syncHud();
         sfx.playWin();
+        soundFx.setMuted(!saveData.soundEnabled);
+        soundFx.playWinFanfare();
         const confettiColors = [0xf03e3e, 0xf5b700, 0x38bdf8, 0x22c55e, 0xf472b6];
         for (let i = 0; i < 40; i++) {
           spawnParticle(
@@ -1264,32 +2350,108 @@ async function boot() {
             4,
           );
         }
+        let victoryNavHandled = false;
         showFlowScreen(
           new VictoryScreen({
             levelNumber: result.completedLevelId,
             coins: saveData.coins,
             hearts: saveData.hearts,
-            starsEarned,
-            rewardCoins: 50,
+            starsEarned: victory.starsEarned,
+            showStars: !isAuthoredMode,
+            rewardCoins: victory.rewardCoins,
             hasNextLevel: result.hasNextLevel,
             allLevelsCompleted: result.allLevelsCompleted,
             onNextLevel: () => {
+              if (victoryNavHandled) return;
               if (result.hasNextLevel) {
+                victoryNavHandled = true;
                 tryStartLevel(result.nextLevelIndex, false);
               }
             },
             onReplay: () => {
+              if (victoryNavHandled) return;
+              victoryNavHandled = true;
               const replayRes = selectLevel(saveData, wonLevelIndex);
               if (replayRes.allowed) {
                 saveData = saveState(replayRes.saveData);
               }
               tryStartLevel(wonLevelIndex, false);
             },
-            onHome: () => openProgressionMap(),
+            onHome: () => {
+              if (victoryNavHandled) return;
+              victoryNavHandled = true;
+              terminalGuard.markVictoryHome(sim);
+              openProgressionMap();
+            },
             onSettings: () => openSettingsModal(),
           }),
         );
-      } else {
+      } else if (terminalEvent === 'lost' && isAuthoredMode) {
+        let lossResolved = false;
+        const reviveCost = getReviveCost(sim.paidRevivesUsed ?? 0);
+        const clearCount = saveData.boosters?.clear ?? 0;
+        const shuffleCount = saveData.boosters?.shuffle ?? 0;
+        const rescueKind = clearCount > 0 ? 'clear' : (shuffleCount > 0 ? 'shuffle' : null);
+        showFlowScreen(
+          new OutOfSlotModal({
+            hearts: saveData.hearts,
+            coins: saveData.coins,
+            reviveCost,
+            onRescuePowerUp: rescueKind
+              ? () => {
+                  if (lossResolved) return;
+                  lossResolved = true;
+                  terminalGuard.markLossRevived(sim);
+                  sim.state = 'playing';
+                  sim.isJamming = false;
+                  sim.loseCheckFrames = 0;
+                  sim.loseDelayRemainingMs = 0;
+                  clearFlowScreen();
+                  handleBoosterButtonPress(rescueKind);
+                }
+              : null,
+            rescueLabel: rescueKind === 'clear' ? 'Use Clear Power-Up' : 'Use Shuffle Power-Up',
+            onKeepPlaying: () => {
+              if (lossResolved) return;
+              const res = applyAuthoredRevive({ sim, saveData });
+              if (res.success) {
+                lossResolved = true;
+                terminalGuard.markLossRevived(sim);
+                saveData = res.saveData;
+                syncHud();
+                clearFlowScreen();
+                updateSlotPillLabel();
+                sfx.playClear();
+              } else {
+                showToast(
+                  res.reason === 'insufficient_coins'
+                    ? `Need ${res.needed} more coins!`
+                    : 'Revive failed — no coins charged.',
+                );
+              }
+            },
+            onRetry: () => {
+              if (lossResolved) return;
+              lossResolved = true;
+              terminalGuard.markLossDeclined(sim);
+              saveData = applyAuthoredLossDecline({ saveData, intervalMs: heartIntervalMs });
+              syncHud();
+              clearFlowScreen();
+              tryStartLevel(currentLevelIndex, true);
+            },
+            onHome: () => {
+              if (lossResolved) return;
+              lossResolved = true;
+              terminalGuard.markLossDeclined(sim);
+              saveData = applyAuthoredLossDecline({ saveData, intervalMs: heartIntervalMs });
+              syncHud();
+              clearFlowScreen();
+              openProgressionMap();
+            },
+            onSettings: () => openSettingsModal(),
+          }),
+        );
+      } else if (terminalEvent === 'lost') {
         saveData = saveState(consumeHeart(saveData));
         syncHud();
         showFlowScreen(
@@ -1306,11 +2468,15 @@ async function boot() {
                 sim.beltCapacity += 2;
                 extraSlotsBought += 2;
                 sim.state = 'playing';
+                terminalGuard.markLossRevived(sim);
                 clearFlowScreen();
               }
             },
             onTryAgain: () => tryStartLevel(currentLevelIndex, true),
-            onHome: () => openProgressionMap(),
+            onHome: () => {
+              terminalGuard.markLossDeclined(sim);
+              openProgressionMap();
+            },
             onSettings: () => openSettingsModal(),
           }),
         );
@@ -1357,9 +2523,46 @@ async function boot() {
       }
     }
 
+    if (shuffleBounceTime > 0) {
+      shuffleBounceTime = Math.max(0, shuffleBounceTime - dt);
+      const p = shuffleBounceTime / 0.2;
+      const s = 1 + 0.16 * Math.sin(p * Math.PI);
+      for (const tv of trayBucketViews) {
+        tv.scale.set(s * (tv._baseScale || 1));
+      }
+    }
+
+    for (let i = pulseRings.length - 1; i >= 0; i--) {
+      const pr = pulseRings[i];
+      pr.elapsed += dt;
+      const t = Math.min(1, pr.elapsed / pr.duration);
+      pr.gfx.scale.set(1 + t * 1.6);
+      pr.gfx.alpha = 1 - t;
+      if (t >= 1) {
+        if (pr.gfx.parent) pr.gfx.parent.removeChild(pr.gfx);
+        pr.gfx.destroy();
+        pulseRings.splice(i, 1);
+      }
+    }
+
+    for (let i = popExitAnims.length - 1; i >= 0; i--) {
+      const p = popExitAnims[i];
+      p.elapsed += dt;
+      const t = Math.min(1, p.elapsed / p.duration);
+      const s = t < 0.35 ? 1 + 0.25 * (t / 0.35) : 1.25 * (1 - (t - 0.35) / 0.65);
+      p.view.scale.set(Math.max(0.01, s));
+      p.view.alpha = 1 - t;
+      if (t >= 1) {
+        if (p.view.parent) p.view.parent.removeChild(p.view);
+        p.view.destroy({ children: true });
+        popExitAnims.splice(i, 1);
+      }
+    }
+
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.life -= dt;
+      if (p.gravity) p.vy += p.gravity * dt;
       p.gfx.x += p.vx * dt;
       p.gfx.y += p.vy * dt;
       p.gfx.alpha = Math.max(0, p.life / Math.min(0.25, p.maxLife));

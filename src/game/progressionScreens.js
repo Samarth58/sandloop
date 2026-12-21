@@ -244,36 +244,39 @@ export class LevelProgressionMapScreen extends Container {
     }));
     const contentH = points[points.length - 1].y + 100;
 
-    // Decorative sand dunes & rocks across full scrollable map
-    const decoCount = Math.ceil(contentH / 140);
-    for (let i = 0; i < decoCount; i++) {
-      const dune = new Graphics()
-        .ellipse(i % 2 === 0 ? 70 : width - 70, 90 + i * 140, 95, 36)
-        .fill({ color: 0xfde68a, alpha: 0.55 });
-      const rock = new Graphics()
-        .circle(i % 2 === 0 ? width - 54 : 54, 130 + i * 140, 14)
-        .fill(0xb4a795);
-      mapContent.addChild(dune, rock);
-    }
+    // Shared Graphics layers for dunes/rocks and stepping-stone path (avoids thousands of Graphics objects)
+    const decoGfx = new Graphics();
+    const pathGfx = new Graphics();
+    mapContent.addChild(decoGfx, pathGfx);
 
-    // Winding sandy beach stepping-stone path
-    for (let i = 0; i < points.length - 1; i++) {
-      const p1 = points[i];
-      const p2 = points[i + 1];
-      const pathLine = new Graphics()
-        .moveTo(p1.x, p1.y)
-        .lineTo(p2.x, p2.y)
-        .stroke({ width: 16, color: 0xfde68a, cap: 'round' });
-      mapContent.addChild(pathLine);
-      const steps = 8;
-      for (let s = 1; s < steps; s++) {
-        const t = s / steps;
-        const sx = p1.x + (p2.x - p1.x) * t;
-        const sy = p1.y + (p2.y - p1.y) * t;
-        const stone = new Graphics().ellipse(sx, sy, 7, 5).fill(0xe6c98a);
-        mapContent.addChild(stone);
+    const drawDecoAndPathRange = (startIdx, endIdx) => {
+      decoGfx.clear();
+      pathGfx.clear();
+      const firstDeco = Math.max(0, Math.floor((points[startIdx].y - 140) / 140));
+      const lastDeco = Math.min(Math.ceil(contentH / 140) - 1, Math.ceil((points[endIdx].y + 140) / 140));
+      for (let i = firstDeco; i <= lastDeco; i++) {
+        decoGfx
+          .ellipse(i % 2 === 0 ? 70 : width - 70, 90 + i * 140, 95, 36)
+          .fill({ color: 0xfde68a, alpha: 0.55 });
+        decoGfx
+          .circle(i % 2 === 0 ? width - 54 : 54, 130 + i * 140, 14)
+          .fill(0xb4a795);
       }
-    }
+      const pathEnd = Math.min(points.length - 2, endIdx);
+      for (let i = Math.max(0, startIdx); i <= pathEnd; i++) {
+        const p1 = points[i];
+        const p2 = points[i + 1];
+        pathGfx
+          .moveTo(p1.x, p1.y)
+          .lineTo(p2.x, p2.y)
+          .stroke({ width: 16, color: 0xfde68a, cap: 'round' });
+        const steps = 8;
+        for (let s = 1; s < steps; s++) {
+          const t = s / steps;
+          pathGfx.ellipse(p1.x + (p2.x - p1.x) * t, p1.y + (p2.y - p1.y) * t, 7, 5).fill(0xe6c98a);
+        }
+      }
+    };
 
     // Small upright beach bucket decoration near current level
     const currentIdx = clampLevelIndex(saveData.currentLevelIndex);
@@ -285,8 +288,8 @@ export class LevelProgressionMapScreen extends Container {
     this.decoTrolleyBaseY = curPt.y - 26;
     mapContent.addChild(decoTrolley);
 
-    // Level nodes
-    levels.forEach((lvl, idx) => {
+    const buildNodeEntry = (idx) => {
+      const lvl = levels[idx];
       const pt = points[idx];
       const { isCompleted, isCurrent, isLocked, stars: starCount } = getLevelStatus(saveData, idx);
 
@@ -367,6 +370,7 @@ export class LevelProgressionMapScreen extends Container {
       node.addChild(namePill, nameLabel);
 
       const entry = {
+        idx,
         node,
         glow,
         isCurrent,
@@ -375,7 +379,6 @@ export class LevelProgressionMapScreen extends Container {
         currentScale: 1,
         shakeTime: 0,
       };
-      this.nodeEntries.push(entry);
 
       node.eventMode = 'static';
       if (!isLocked) {
@@ -419,11 +422,48 @@ export class LevelProgressionMapScreen extends Container {
       }
 
       mapContent.addChild(node);
-    });
+      return entry;
+    };
 
     const initialScrollY = -(curPt.y - mapH * 0.45);
     this.scrollCtrl = attachVerticalScroll(mapContent, mapTop, mapH, contentH, { initialScrollY, trackX: width - 30 });
     this.addChild(this.scrollCtrl.scrollbarTrack, this.scrollCtrl.scrollbarThumb);
+
+    this._virtualize = levels.length > 60;
+    this._activeWindow = new Map();
+    this._lastRangeKey = '';
+    this._syncWindow = () => {
+      if (!this._virtualize) return;
+      const offsetY = mapTop - mapContent.y;
+      const first = Math.max(0, Math.floor((offsetY - 120) / nodeSpacingY) - 3);
+      const last = Math.min(levels.length - 1, Math.ceil((offsetY + mapH + 120) / nodeSpacingY) + 3);
+      const key = `${first}:${last}`;
+      if (key === this._lastRangeKey) return;
+      this._lastRangeKey = key;
+      drawDecoAndPathRange(first, last);
+      for (const [idx, entry] of this._activeWindow.entries()) {
+        if (idx < first || idx > last) {
+          mapContent.removeChild(entry.node);
+          entry.node.destroy({ children: true });
+          this._activeWindow.delete(idx);
+        }
+      }
+      for (let idx = first; idx <= last; idx++) {
+        if (!this._activeWindow.has(idx)) {
+          this._activeWindow.set(idx, buildNodeEntry(idx));
+        }
+      }
+      this.nodeEntries = Array.from(this._activeWindow.values());
+    };
+
+    if (this._virtualize) {
+      this._syncWindow();
+    } else {
+      drawDecoAndPathRange(0, levels.length - 1);
+      for (let idx = 0; idx < levels.length; idx++) {
+        this.nodeEntries.push(buildNodeEntry(idx));
+      }
+    }
 
     const currentLvl = levels[currentIdx] || levels[0];
     const continueBtn = createBevelButton(
@@ -451,6 +491,9 @@ export class LevelProgressionMapScreen extends Container {
     }
     if (this.scrollCtrl) {
       this.scrollCtrl.update(dt);
+    }
+    if (this._syncWindow) {
+      this._syncWindow();
     }
     if (this.decoTrolley) {
       this.decoTrolley.y = this.decoTrolleyBaseY + Math.sin(t * 2.8) * 3;

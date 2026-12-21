@@ -1,4 +1,4 @@
-import { generateTrolleyPlan } from './trolleyPlanner.js';
+import { arrangeStudioTray, generateTrolleyPlan } from './trolleyPlanner.js';
 import { getNextCustomLevelId } from '../game/levelRegistry.js';
 
 export function smoothGridForGameplay(grid, cols, rows, passes = 2) {
@@ -59,7 +59,7 @@ export function extractActivePalette(grid) {
 
 export function generateDualLevels(
   analysis,
-  { baseName = 'Custom Image', beltCapacity = 5, referenceMeta = null } = {},
+  { baseName = 'Custom Image', beltCapacity = 5, referenceMeta = null, levelNumber = 1 } = {},
 ) {
   const { cols, rows, grid } = analysis;
   const totalGrains = cols * rows;
@@ -99,6 +99,11 @@ export function generateDualLevels(
     mode: 'optimized',
   });
 
+  const optimizedTray = arrangeStudioTray(optimizedGrid, cols, rows, optimizedTrolleys, {
+    levelNumber,
+    beltCapacity,
+  });
+
   const optimized = {
     id: baseId + 1,
     name: `${baseName} (Optimized)`,
@@ -111,6 +116,7 @@ export function generateDualLevels(
     palette: optimizedPalette,
     customGrid: optimizedGrid,
     trolleyPlan: optimizedTrolleys,
+    trayArrangement: optimizedTray,
     referenceMeta,
   };
 

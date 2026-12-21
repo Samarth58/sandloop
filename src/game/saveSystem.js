@@ -1,8 +1,21 @@
 import { getAllLevels } from './levelRegistry.js';
 import { clampLevelIndex, getHighestUnlockedIndex } from './progression.js';
+import { AUTHORED_RUNTIME_CONFIG } from './runtimeConfig.js';
 
 const SAVE_KEY = 'sandloop_save_v1';
 const SAVE_VERSION = 2;
+
+const AUTHORED_BOOSTER_KEYS = ['clear', 'magnet', 'shuffle'];
+
+function sanitizeAuthoredBoosters(rawBoosters) {
+  const out = {};
+  for (const key of AUTHORED_BOOSTER_KEYS) {
+    const fallback = AUTHORED_RUNTIME_CONFIG.boosters[key].initialStock.value;
+    const val = rawBoosters && typeof rawBoosters === 'object' ? rawBoosters[key] : undefined;
+    out[key] = Number.isFinite(val) ? Math.max(0, Math.floor(val)) : fallback;
+  }
+  return out;
+}
 
 export const DEFAULT_SAVE = {
   version: SAVE_VERSION,
@@ -135,6 +148,7 @@ export function validateSave(raw, levels = getAllLevels()) {
     authoredCompletedCampaignIndices,
     authoredStarsByCampaignIndex,
     authoredHighestUnlockedCampaignIndex: highestUnlockedLevelIndex + 1,
+    boosters: sanitizeAuthoredBoosters(raw?.boosters),
   };
 }
 
@@ -172,6 +186,7 @@ export function resetProgressState(currentState, levels = getAllLevels()) {
     next.authoredCompletedCampaignIndices = [];
     next.authoredStarsByCampaignIndex = {};
     next.authoredHighestUnlockedCampaignIndex = 1;
+    next.boosters = sanitizeAuthoredBoosters(null);
   }
   return saveState(next, levels);
 }

@@ -421,6 +421,9 @@ export class OutOfHeartsModal extends Container {
     hearts = 0,
     getHearts,
     getRemainingMs,
+    singleCost = HEART_SINGLE_COST,
+    fullCost = HEART_FULL_COST,
+    allowSinglePurchase = true,
     onBuyOne,
     onBuyFull,
     onResumePlay,
@@ -431,6 +434,7 @@ export class OutOfHeartsModal extends Container {
     super();
     this.getRemainingMs = getRemainingMs;
     this.getHearts = getHearts;
+    this.allowSinglePurchase = Boolean(allowSinglePurchase);
     this.onEscape = onClose;
     this.hearts = typeof getHearts === 'function' ? getHearts() : hearts;
     this.shakeTime = 0;
@@ -502,9 +506,9 @@ export class OutOfHeartsModal extends Container {
     feedbackText.position.set(cardW / 2, 145);
     this.feedbackText = feedbackText;
 
-    const canBuyOne = coins >= HEART_SINGLE_COST;
+    const canBuyOne = coins >= singleCost;
     const oneBtn = createBevelButton(
-      `+1 Heart (${HEART_SINGLE_COST} coins)`,
+      `+1 Heart (${singleCost} coins)`,
       cardW - 40,
       46,
       canBuyOne ? TOKENS.actionGreen : 0xe2e8f0,
@@ -512,7 +516,7 @@ export class OutOfHeartsModal extends Container {
       () => {
         if (!canBuyOne) {
           this.shakeTime = 0.28;
-          feedbackText.text = `Need ${HEART_SINGLE_COST - coins} more coins for +1 Heart!`;
+          feedbackText.text = `Need ${singleCost - coins} more coins for +1 Heart!`;
           feedbackText.style.fill = 0xb91c1c;
           return;
         }
@@ -522,7 +526,7 @@ export class OutOfHeartsModal extends Container {
       18,
     );
     oneBtn.position.set(20, 174);
-    oneBtn.visible = this.hearts <= 0;
+    oneBtn.visible = this.allowSinglePurchase && this.hearts <= 0;
     this.oneBtn = oneBtn;
 
     const resumeBtn = createBevelButton(
@@ -545,9 +549,9 @@ export class OutOfHeartsModal extends Container {
     resumeBtn.visible = this.hearts > 0;
     this.resumeBtn = resumeBtn;
 
-    const canBuyFull = coins >= HEART_FULL_COST;
+    const canBuyFull = coins >= fullCost;
     const fullBtn = createBevelButton(
-      `Full Refill (${HEART_FULL_COST} coins)`,
+      `Full Refill (${fullCost} coins)`,
       cardW - 40,
       46,
       canBuyFull ? TOKENS.goldCoin : 0xe2e8f0,
@@ -555,7 +559,7 @@ export class OutOfHeartsModal extends Container {
       () => {
         if (!canBuyFull) {
           this.shakeTime = 0.28;
-          feedbackText.text = `Need ${HEART_FULL_COST - coins} more coins for Full Refill!`;
+          feedbackText.text = `Need ${fullCost - coins} more coins for Full Refill!`;
           feedbackText.style.fill = 0xb91c1c;
           return;
         }
@@ -565,6 +569,7 @@ export class OutOfHeartsModal extends Container {
       18,
     );
     fullBtn.position.set(20, 232);
+    this.fullBtn = fullBtn;
 
     const closeBtn = createBevelButton(
       'Back to Map',
@@ -602,7 +607,7 @@ export class OutOfHeartsModal extends Container {
       this.title.text = 'Out of Hearts!';
       this.feedbackText.text = 'Wait for a heart or refill with coins:';
       this.feedbackText.style.fill = 0x475569;
-      this.oneBtn.visible = true;
+      this.oneBtn.visible = this.allowSinglePurchase;
       this.resumeBtn.visible = false;
     }
   }
