@@ -34,7 +34,7 @@ export const BLOCKER_TEMPLATES = Object.freeze({
  */
 export function getDifficultyTierConfig(levelNumber = 1) {
   const lv = Math.max(1, Math.floor(Number(levelNumber) || 1));
-  if (lv <= 4) {
+  if (lv <= 2) {
     return {
       tier: 1,
       templateName: 'open',
@@ -43,7 +43,7 @@ export function getDifficultyTierConfig(levelNumber = 1) {
       preSeedBeltCount: 0,
     };
   }
-  if (lv <= 7) {
+  if (lv <= 5) {
     return {
       tier: 2,
       templateName: 'dual_gate',
@@ -52,7 +52,7 @@ export function getDifficultyTierConfig(levelNumber = 1) {
       preSeedBeltCount: 0,
     };
   }
-  if (lv <= 10) {
+  if (lv <= 9) {
     return {
       tier: 3,
       templateName: 'center_pillar_uturn',
@@ -61,7 +61,7 @@ export function getDifficultyTierConfig(levelNumber = 1) {
       preSeedBeltCount: 0,
     };
   }
-  if (lv <= 15) {
+  if (lv <= 14) {
     return {
       tier: 4,
       templateName: 'choke_islands',

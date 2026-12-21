@@ -41,13 +41,13 @@ test('M8-TRAY-01: Tier 1-5 blocker templates and inversionRatios match spec', ()
   assert.equal(t1.blockers.length, 0);
   assert.equal(t1.inversionRatio, 0);
 
-  const t2 = getDifficultyTierConfig(6);
+  const t2 = getDifficultyTierConfig(3);
   assert.equal(t2.tier, 2);
   assert.equal(t2.templateName, 'dual_gate');
   assert.equal(t2.blockers.length, 2);
   assert.equal(t2.inversionRatio, 0.25);
 
-  const t3 = getDifficultyTierConfig(9);
+  const t3 = getDifficultyTierConfig(7);
   assert.equal(t3.tier, 3);
   assert.equal(t3.templateName, 'center_pillar_uturn');
   assert.deepEqual(t3.blockers, BLOCKER_TEMPLATES.center_pillar_uturn);
@@ -137,11 +137,11 @@ test('M8-TRAY-04: applyMagnetPowerUp prioritizes buried row 2-3 bucket and recom
   assert.equal(Object.keys(res.eligibilityMap).length, Object.keys(beforeElig).length - 1);
 });
 
-test('M8-TRAY-05: live level loader arranges Levels 1, 5, 8, 12, 16 with tier blockers and solvable trays', () => {
+test('M8-TRAY-05: live level loader arranges Levels 1, 3, 6, 12, 16 with tier blockers and solvable trays', () => {
   const cases = [
     { levelNum: 1, expectedBlockers: 0 },
-    { levelNum: 5, expectedBlockers: 2 },
-    { levelNum: 8, expectedBlockers: 3 },
+    { levelNum: 3, expectedBlockers: 2 },
+    { levelNum: 6, expectedBlockers: 3 },
     { levelNum: 12, expectedBlockers: 4 },
     { levelNum: 16, expectedBlockers: 5 },
   ];
