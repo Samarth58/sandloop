@@ -500,36 +500,55 @@ export class AuthoredSandSimulation {
       let grainsToCollect = 0;
       seat._blockedUnderSand = false;
 
-      // For each belt seat, collect matching-colour grains from the bottom 6 rows within its catch zone
+      // For each belt seat, collect matching-colour grains strictly from the bottom floor (y = rows - 1),
+      // only checking y = rows - 2 if the floor pixel in that column is already empty.
       if (this.options.liveCellularMode && this.caGrid) {
         if (Number.isInteger(seat._gridMinX) && Number.isInteger(seat._gridMaxX)) {
-          const caStart = Math.max(0, this.rows - 6);
           const minX = Math.max(0, seat._gridMinX);
           const maxX = Math.min(this.cols - 1, seat._gridMaxX);
           let hasAnySandAbove = false;
-          const tryDrainAt = (x, y) => {
+          const tryDrainColumn = (x) => {
             if (x < minX || x > maxX || grainsToCollect >= maxCollect) return;
-            if (this._isCellInLockedPictureLock(x, y)) return;
-            const idx = y * this.cols + x;
-            const caVal = this.caGrid[idx];
-            if (caVal === 0) return;
-            hasAnySandAbove = true;
-            if (this._caPalette[caVal] !== colourId) return;
-            this.caGrid[idx] = 0;
-            const cell = this.board[y]?.[x];
+            const bottomY = this.rows - 1;
+            const bottomIdx = bottomY * this.cols + x;
+            const bottomVal = this.caGrid[bottomIdx];
+            let targetY = -1;
+            let targetIdx = -1;
+            let targetVal = 0;
+
+            if (bottomVal !== 0) {
+              if (this._isCellInLockedPictureLock(x, bottomY)) return;
+              hasAnySandAbove = true;
+              if (this._caPalette[bottomVal] !== colourId) return;
+              targetY = bottomY;
+              targetIdx = bottomIdx;
+              targetVal = bottomVal;
+            } else if (this.rows >= 2) {
+              const aboveY = this.rows - 2;
+              const aboveIdx = aboveY * this.cols + x;
+              const aboveVal = this.caGrid[aboveIdx];
+              if (aboveVal === 0 || this._isCellInLockedPictureLock(x, aboveY)) return;
+              hasAnySandAbove = true;
+              if (this._caPalette[aboveVal] !== colourId) return;
+              targetY = aboveY;
+              targetIdx = aboveIdx;
+              targetVal = aboveVal;
+            }
+
+            if (targetVal === 0) return;
+            this.caGrid[targetIdx] = 0;
+            const cell = this.board[targetY]?.[x];
             if (cell) cell.hasGrain = false;
             grainsToCollect += 1;
             if (this.lastDrainEvents.length < 24) {
-              this.lastDrainEvents.push({ x, y, colorId: colourId, seatIndex: i });
+              this.lastDrainEvents.push({ x, y: targetY, colorId: colourId, seatIndex: i });
             }
           };
           const midX = Math.floor((minX + maxX) / 2);
           const halfSpan = Math.max(0, maxX - minX);
-          for (let y = this.rows - 1; y >= caStart && grainsToCollect < maxCollect; y -= 1) {
-            for (let r = 0; r <= halfSpan && grainsToCollect < maxCollect; r += 1) {
-              tryDrainAt(midX + r, y);
-              if (r > 0) tryDrainAt(midX - r, y);
-            }
+          for (let r = 0; r <= halfSpan && grainsToCollect < maxCollect; r += 1) {
+            tryDrainColumn(midX + r);
+            if (r > 0) tryDrainColumn(midX - r);
           }
           if (grainsToCollect === 0 && hasAnySandAbove) {
             seat._blockedUnderSand = true;

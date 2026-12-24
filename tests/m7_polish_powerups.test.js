@@ -116,7 +116,7 @@ test('soundFx module is safe no-op in Node and supports mute toggle', () => {
   fx.playBucketCompletePop();
 });
 
-test('Live CA mode settles floating sand to bottom floor on init and collects up to 6 rows up', () => {
+test('Live CA mode settles floating sand to bottom floor on init and drains strictly from bottom floor', () => {
   const L1 = getAuthoredLevelByIndex0(0);
   const sparseGrid = new Array(L1.cols * L1.rows).fill(null);
   const targetCid = L1.customGrid.find(Boolean);
@@ -130,7 +130,7 @@ test('Live CA mode settles floating sand to bottom floor on init and collects up
   const bottomIdx = (sim.rows - 1) * sim.cols + 5;
   assert.ok(sim.caGrid[bottomIdx] > 0, 'floating grain should settle to bottom row on init');
 
-  // Also verify 6-row vertical reach in _collectAtBeltStep (grain at rows - 6)
+  // Verify strict bottom-floor draining: grain at rows - 6 is not stolen until it settles to rows - 1
   sim.caGrid.fill(0);
   for (let y = 0; y < sim.rows; y += 1) {
     for (let x = 0; x < sim.cols; x += 1) sim.board[y][x].hasGrain = false;
@@ -148,7 +148,9 @@ test('Live CA mode settles floating sand to bottom floor on init and collects up
   sim.belt[0]._gridMinX = 8;
   sim.belt[0]._gridMaxX = 12;
   sim.step(16, 1);
-  assert.equal(sim.drainedTotal, 1, 'bucket should collect matching grain from rows - 6');
+  assert.equal(sim.drainedTotal, 0, 'bucket must not steal floating grain from rows - 6 before it reaches bottom floor');
+  for (let s = 0; s < 5; s += 1) sim.step(16, 1);
+  assert.equal(sim.drainedTotal, 1, 'bucket should collect matching grain once it settles to bottom floor');
 });
 
 test('Studio PNG-to-grid importer bottom-aligns pixel art with transparent bottom rows', () => {

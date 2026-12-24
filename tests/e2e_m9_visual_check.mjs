@@ -72,11 +72,11 @@ async function getTrayCellScreenPoint(page, cellIndex) {
     const root = window.app.stage.children[1];
     const staging = root.children[2].children[0];
     const board = sim.descriptor.bucketBoard;
-    const cellW = Math.min(56, Math.floor(420 / board.width));
-    const cellH = Math.min(48, Math.floor(212 / board.height));
-    const gap = 4;
+    const cellW = Math.min(84, Math.floor(492 / board.width));
+    const cellH = Math.min(61, Math.floor(260 / board.height));
+    const gap = 5;
     const totalW = board.width * (cellW + gap) - gap;
-    const originX = Math.max(0, (420 - totalW) / 2);
+    const originX = Math.max(0, (492 - totalW) / 2);
     const expectedX = originX + (targetCellIndex % board.width) * (cellW + gap) + cellW / 2;
     const expectedY = Math.floor(targetCellIndex / board.width) * (cellH + gap) + cellH / 2;
     const views = staging.children.filter((node) => typeof node.orientation === 'string');
@@ -256,7 +256,7 @@ async function run() {
     await waitFrames(page, 6);
     const pufferCell = await page.evaluate(() => {
       const sim = window.__sandloop.getSim();
-      sim.stepPufferFish(6.5, () => 0);
+      sim.stepPufferFish(10.0, () => 0);
       sim.pufferState.justLanded = false;
       const target = sim.tray.find(
         (b) => b && b.boardX === sim.pufferState.boardX && b.boardY === sim.pufferState.boardY,

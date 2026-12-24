@@ -702,3 +702,55 @@ test('M9-PUFFER-02: arrangeTrayForLevel auto-enables pufferFish on level >= 19 a
   const sfx = createSoundFx();
   assert.doesNotThrow(() => sfx.playPufferBoing());
 });
+
+test('M9-DRAIN-01: _collectAtBeltStep drains strictly from bottom floor and never steals upper sand through blocking rows', () => {
+  const cols = 8;
+  const rows = 8;
+  const customGrid = new Array(cols * rows).fill('c0');
+  // Bottom 2 rows (y = 6, 7) are Blue ('c1'); upper rows (y = 0..5, including rows - 3) are Gold ('c0')
+  for (let y = rows - 2; y < rows; y += 1) {
+    for (let x = 0; x < cols; x += 1) {
+      customGrid[y * cols + x] = 'c1';
+    }
+  }
+  const cells = new Array(TRAY_COLS * TRAY_ROWS).fill(null).map(() => ({ type: 0, value: 0, direction: 1 }));
+  cells[0] = { type: 1, value: 0, colorId: 'c0', direction: 1 };
+  cells[1] = { type: 1, value: 1, colorId: 'c1', direction: 1 };
+
+  const sim = new AuthoredSandSimulation(
+    {
+      id: 908,
+      cols,
+      rows,
+      customGrid,
+      bucketBoard: { width: TRAY_COLS, height: TRAY_ROWS, cells },
+    },
+    { allowZeroSuctionDefault: true, liveCellularMode: true, maxCollectPerSeatPerStep: 3 },
+  );
+
+  // Send Gold bucket ('c0') to belt and position it under the sand pile
+  assert.equal(sim.sendBucketToBelt(0), true);
+  sim.belt[0]._gridMinX = 0;
+  sim.belt[0]._gridMaxX = cols - 1;
+
+  // Step several times: Gold bucket must drain 0 grains while Blue blocks rows - 1 and rows - 2
+  for (let s = 0; s < 5; s += 1) {
+    sim._collectAtBeltStep();
+  }
+  assert.equal(sim.belt[0].filled, 0, 'Gold bucket must not reach through 2 blocking Blue rows');
+  assert.equal(sim.belt[0]._blockedUnderSand, true);
+
+  // Now send Blue bucket ('c1') to clear the bottom 2 Blue rows
+  assert.equal(sim.sendBucketToBelt(1), true);
+  sim.belt[1]._gridMinX = 0;
+  sim.belt[1]._gridMaxX = cols - 1;
+  for (let s = 0; s < 30; s += 1) {
+    sim._collectAtBeltStep();
+    sim._stepCellularGrid();
+  }
+  assert.equal(sim.belt[1].filled, 16, 'Blue bucket should clear all 16 Blue bottom grains');
+
+  // Once Blue is cleared and Gold settles to rows - 1, Gold bucket drains cleanly
+  sim._collectAtBeltStep();
+  assert.ok(sim.belt[0].filled > 0, 'Gold bucket should drain once Gold sand reaches the bottom floor');
+});

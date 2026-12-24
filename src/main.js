@@ -1,4 +1,4 @@
-import { Assets, Application, Container, FillGradient, Graphics, Sprite, Text, TextStyle, Texture } from 'pixi.js';
+import { Assets, Application, Container, FillGradient, Graphics, Rectangle, Sprite, Text, TextStyle, Texture } from 'pixi.js';
 import { DS_COLORS, DS_FONTS } from './game/designSystem.js';
 import { COLORS } from './game/colors.js';
 import { createBevelButton, LevelFailedScreen, LoadingScreen, OutOfSlotModal, VictoryScreen } from './game/flowScreens.js';
@@ -349,8 +349,8 @@ async function boot() {
   const BELT_CART_Y = 556;
   const BELT_PULSE_Y = 582;
   const BELT_CART_SCALE = 0.85;
-  const TRAY_X = 60;
-  const TRAY_Y = 632;
+  const TRAY_X = 24;
+  const TRAY_Y = 634;
 
   const boardFrame = new Graphics();
   boardFrame
@@ -371,7 +371,7 @@ async function boot() {
   sandCanvas.height = innerH;
   const sandCtx = sandCanvas.getContext('2d');
   const sandTexture = Texture.from(sandCanvas);
-  sandTexture.source.scaleMode = 'linear';
+  sandTexture.source.scaleMode = 'nearest';
   const sandSprite = new Sprite(sandTexture);
   sandSprite.position.set(boardX + pad, boardY + pad);
   const sandMask = new Graphics().roundRect(boardX + pad, boardY + pad, innerW, innerH, 12).fill(0xffffff);
@@ -444,6 +444,7 @@ async function boot() {
   slotAddText.position.set(39, -1);
 
   slotCounterPill.addChild(slotOuterBg, slotPillBg, slotPillText, slotAddBevel, slotAddFace, slotAddText);
+  slotCounterPill.hitArea = new Rectangle(-68, -30, 146, 60);
   slotCounterPill.position.set(LOGICAL_W / 2, 612);
 
   // Floating non-blocking status toast (e.g. "Need 25 more coins!")
@@ -627,12 +628,12 @@ async function boot() {
 
   // Authored booster bar (Clear, Magnet, Shuffle) positioned below stagingGrid.
   const boosterBar = new Container();
-  boosterBar.position.set(52, 896);
+  boosterBar.position.set(52, 900);
   boosterBar.visible = isAuthoredMode;
   lowerFloor.addChild(boosterBar);
 
   const clearStagingDim = new Graphics()
-    .rect(0, 620, LOGICAL_W, 250)
+    .rect(0, 620, LOGICAL_W, 275)
     .fill({ color: 0x0f172a, alpha: 0.52 });
   clearStagingDim.visible = false;
   lowerFloor.addChild(clearStagingDim);
@@ -680,13 +681,13 @@ async function boot() {
   function createBoosterIconButton(def, onPress) {
     const btn = new Container();
     const bg = new Graphics()
-      .circle(0, 2, 29)
+      .circle(0, 2, 32)
       .fill({ color: 0x64748b, alpha: 0.45 })
-      .circle(0, 0, 28)
+      .circle(0, 0, 31)
       .fill(0xf8fafc)
       .stroke({ width: 3, color: 0x38bdf8 });
     const inner = new Graphics()
-      .circle(0, 0, 23)
+      .circle(0, 0, 26)
       .fill(0xe0f2fe);
     const icon = drawBoosterIcon(def.key);
 
@@ -1136,7 +1137,7 @@ async function boot() {
 
   boosterDefs.forEach((def, idx) => {
     const btn = createBoosterIconButton(def, () => handleBoosterButtonPress(def.key));
-    btn.position.set(68 + idx * 150, 22);
+    btn.position.set(68 + idx * 150, 24);
     boosterBar.addChild(btn);
     boosterButtons[def.key] = btn;
   });
@@ -1198,11 +1199,11 @@ async function boot() {
     const board = getSimLevel().bucketBoard;
     const bw = board.width;
     const bh = board.height;
-    const availW = 420;
-    const availH = 212;
-    const cellW = Math.min(56, Math.floor(availW / bw));
-    const cellH = Math.min(48, Math.floor(availH / bh));
-    const gap = 4;
+    const availW = 492;
+    const availH = 260;
+    const cellW = Math.min(84, Math.floor(availW / bw));
+    const cellH = Math.min(61, Math.floor(availH / bh));
+    const gap = 5;
     const totalW = bw * (cellW + gap) - gap;
     const originX = Math.max(0, (availW - totalW) / 2);
     const byIndex = new Map();
@@ -1267,7 +1268,7 @@ async function boot() {
         bucket.iceLayers || 0,
         Boolean(bucket.hasKey),
       );
-      const s = Math.min(cellW / 72, cellH / 66) * 0.82;
+      const s = Math.min(cellW / 72, cellH / 66) * 0.86;
       view.pivot.set(36, 36);
       view.scale.set(s);
       view._baseScale = s;
@@ -2224,53 +2225,86 @@ async function boot() {
     const paletteRgb = getSimLevel()?.paletteRgb;
 
     if (sim.isAuthored && sim.caGrid) {
-      if (sandOffscreenCanvas.width !== sim.cols || sandOffscreenCanvas.height !== sim.rows || !sandUint32 || sandImgCols !== sim.cols || sandImgRows !== sim.rows) {
-        sandOffscreenCanvas.width = sim.cols;
-        sandOffscreenCanvas.height = sim.rows;
-        sandImgCols = sim.cols;
-        sandImgRows = sim.rows;
-        sandImageData = sandOffscreenCtx.createImageData(sim.cols, sim.rows);
+      const cols = sim.cols;
+      const rows = sim.rows;
+      const subScale = 3;
+      const subW = cols * subScale;
+      const subH = rows * subScale;
+      if (sandOffscreenCanvas.width !== subW || sandOffscreenCanvas.height !== subH || !sandUint32 || sandImgCols !== cols || sandImgRows !== rows) {
+        sandOffscreenCanvas.width = subW;
+        sandOffscreenCanvas.height = subH;
+        sandImgCols = cols;
+        sandImgRows = rows;
+        sandImageData = sandOffscreenCtx.createImageData(subW, subH);
         sandUint32 = new Uint32Array(sandImageData.data.buffer);
       }
       const emptyAbgr = packAbgr(0x3d4048, 1);
       const abgrCache = new Map();
       const grid = sim.caGrid;
-      const cols = sim.cols;
-      const rows = sim.rows;
+
+      const getShadeAbgr = (caVal, bucket, borderBit, rim, shadow) => {
+        const cacheKey = (caVal << 5) | (bucket << 3) | (borderBit << 2) | (rim << 1) | shadow;
+        let abgr = abgrCache.get(cacheKey);
+        if (abgr === undefined) {
+          const colorId = sim._caPalette[caVal];
+          const c = COLORS[colorId] || (paletteRgb ? paletteRgb[Number(String(colorId).replace(/^c/, ''))] : null);
+          const hex = c ? c.hex : 0xf5b700;
+          const hashMul = bucket === 0 ? 0.94 : bucket === 2 ? 1.06 : 1;
+          const dirMul = 1 + (rim ? 0.14 : 0) - (shadow ? 0.16 : 0) - (borderBit ? 0.10 : 0);
+          abgr = packAbgr(hex, hashMul * dirMul);
+          abgrCache.set(cacheKey, abgr);
+        }
+        return abgr;
+      };
+
       for (let y = 0; y < rows; y++) {
         const rowOff = y * cols;
         const isTopBorder = y === 0;
         const isBotBorder = y === rows - 1;
+        const baseSubY = y * subScale;
         for (let x = 0; x < cols; x++) {
           const i = rowOff + x;
           const caVal = grid[i];
+          const baseSubX = x * subScale;
+          const subRow0 = baseSubY * subW + baseSubX;
+          const subRow1 = subRow0 + subW;
+          const subRow2 = subRow1 + subW;
+
           if (caVal === 0) {
-            sandUint32[i] = emptyAbgr;
+            sandUint32[subRow0] = emptyAbgr;
+            sandUint32[subRow0 + 1] = emptyAbgr;
+            sandUint32[subRow0 + 2] = emptyAbgr;
+            sandUint32[subRow1] = emptyAbgr;
+            sandUint32[subRow1 + 1] = emptyAbgr;
+            sandUint32[subRow1 + 2] = emptyAbgr;
+            sandUint32[subRow2] = emptyAbgr;
+            sandUint32[subRow2 + 1] = emptyAbgr;
+            sandUint32[subRow2 + 2] = emptyAbgr;
             continue;
           }
-          const rimBit = ((y > 0 && grid[i - cols] === 0) || (x > 0 && grid[i - 1] === 0)) ? 1 : 0;
-          const shadowBit = ((y < rows - 1 && grid[i + cols] === 0) || (x < cols - 1 && grid[i + 1] === 0)) ? 2 : 0;
-          const borderBit = (isTopBorder || isBotBorder || x === 0 || x === cols - 1) ? 4 : 0;
-          const lightBits = rimBit | shadowBit | borderBit;
+
+          const topEmpty = (y > 0 && grid[i - cols] === 0) ? 1 : 0;
+          const leftEmpty = (x > 0 && grid[i - 1] === 0) ? 1 : 0;
+          const botEmpty = (y < rows - 1 && grid[i + cols] === 0) ? 1 : 0;
+          const rightEmpty = (x < cols - 1 && grid[i + 1] === 0) ? 1 : 0;
+          const borderBit = (isTopBorder || isBotBorder || x === 0 || x === cols - 1) ? 1 : 0;
           const h = sandHashTable[i];
           const bucket = h < 0.14 ? 0 : h > 0.86 ? 2 : 1;
-          const cacheKey = (caVal << 5) | (lightBits << 2) | bucket;
-          let abgr = abgrCache.get(cacheKey);
-          if (abgr === undefined) {
-            const colorId = sim._caPalette[caVal];
-            const c = COLORS[colorId] || (paletteRgb ? paletteRgb[Number(String(colorId).replace(/^c/, ''))] : null);
-            const hex = c ? c.hex : 0xf5b700;
-            const hashMul = bucket === 0 ? 0.94 : bucket === 2 ? 1.06 : 1;
-            const dirMul = 1 + (rimBit ? 0.14 : 0) - (shadowBit ? 0.16 : 0) - (borderBit ? 0.10 : 0);
-            abgr = packAbgr(hex, hashMul * dirMul);
-            abgrCache.set(cacheKey, abgr);
-          }
-          sandUint32[i] = abgr;
+
+          const baseAbgr = getShadeAbgr(caVal, bucket, borderBit, 0, 0);
+          sandUint32[subRow0] = (topEmpty || leftEmpty) ? getShadeAbgr(caVal, bucket, borderBit, 1, 0) : baseAbgr;
+          sandUint32[subRow0 + 1] = topEmpty ? getShadeAbgr(caVal, bucket, borderBit, 1, 0) : baseAbgr;
+          sandUint32[subRow0 + 2] = (topEmpty || rightEmpty) ? getShadeAbgr(caVal, bucket, borderBit, topEmpty, rightEmpty) : baseAbgr;
+          sandUint32[subRow1] = leftEmpty ? getShadeAbgr(caVal, bucket, borderBit, 1, 0) : baseAbgr;
+          sandUint32[subRow1 + 1] = baseAbgr;
+          sandUint32[subRow1 + 2] = rightEmpty ? getShadeAbgr(caVal, bucket, borderBit, 0, 1) : baseAbgr;
+          sandUint32[subRow2] = (botEmpty || leftEmpty) ? getShadeAbgr(caVal, bucket, borderBit, leftEmpty, botEmpty) : baseAbgr;
+          sandUint32[subRow2 + 1] = botEmpty ? getShadeAbgr(caVal, bucket, borderBit, 0, 1) : baseAbgr;
+          sandUint32[subRow2 + 2] = (botEmpty || rightEmpty) ? getShadeAbgr(caVal, bucket, borderBit, 0, 1) : baseAbgr;
         }
       }
       sandOffscreenCtx.putImageData(sandImageData, 0, 0);
-      sandCtx.imageSmoothingEnabled = true;
-      sandCtx.imageSmoothingQuality = 'high';
+      sandCtx.imageSmoothingEnabled = false;
       sandCtx.clearRect(0, 0, innerW, innerH);
       sandCtx.drawImage(sandOffscreenCanvas, 0, 0, innerW, innerH);
       drawPictureLocksOnSandCtx();
