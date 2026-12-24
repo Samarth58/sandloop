@@ -189,6 +189,9 @@ export class TrackTrolleyCartView extends Container {
     // RGB-derived palette override ({light,mid,dark,stroke,accent}).
     this.paletteOverride = paletteOverride;
     this.colorKey = TROLLEY_PALETTES[colorKey] ? colorKey : 'ice';
+    this.shadowGraphics = new Graphics()
+      .ellipse(63, 47, 20, 7.5)
+      .fill({ color: 0x0f172a, alpha: 0.26 });
     this.bodyGraphics = new Graphics();
     this.markGraphics = new Graphics();
     this.badgeBg = new Graphics().roundRect(41, 44, 36, 16, 8).fill(0x1e293b).stroke({ width: 1.5, color: 0x0f172a });
@@ -203,8 +206,10 @@ export class TrackTrolleyCartView extends Container {
     });
     this.fillText.anchor.set(0.5);
     this.fillText.position.set(59, 52);
-    this.addChild(this.bodyGraphics, this.markGraphics, this.badgeBg, this.fillText);
+    this.addChild(this.shadowGraphics, this.bodyGraphics, this.markGraphics, this.badgeBg, this.fillText);
     this._lastPct = -1;
+    this.fillBounceOffset = 0;
+    this.fillBounceVel = 0;
     this.updateFill(0);
   }
 
@@ -213,10 +218,16 @@ export class TrackTrolleyCartView extends Container {
     const pct = Math.min(100, Math.round(labelRatio * 100));
     const prevRatio = this._lastVisualRatio ?? -1;
     if (pct === this._lastPct && Math.abs(ratio - prevRatio) < 0.002) return;
+    if (prevRatio >= 0 && ratio > prevRatio + 0.002) {
+      this.fillBounceVel = Math.max(this.fillBounceVel - 9, -20);
+    }
     this._lastPct = pct;
     this._lastVisualRatio = ratio;
     this.fillText.text = `${pct}%`;
+    this._redrawSandFill(ratio, p);
+  }
 
+  _redrawSandFill(ratio, p = this.paletteOverride || TROLLEY_PALETTES[this.colorKey]) {
     this.bodyGraphics.clear();
     drawBucket3D(this.bodyGraphics, {
       x: 59,
@@ -229,10 +240,33 @@ export class TrackTrolleyCartView extends Container {
       strokeColor: p.stroke,
       fillRatio: ratio,
       sandColor: p.light,
+      bounceOffset: this.fillBounceOffset,
     });
+
+    // Top-left specular rim arc & bottom-right inner AO
+    this.bodyGraphics
+      .arc(59, 13, 18, Math.PI * 1.08, Math.PI * 1.58)
+      .stroke({ width: 1.6, color: 0xffffff, alpha: 0.42, cap: 'round' })
+      .arc(59, 13, 18, Math.PI * 0.08, Math.PI * 0.42)
+      .stroke({ width: 2, color: 0x0f172a, alpha: 0.22, cap: 'round' });
 
     this.markGraphics.clear();
     drawColorAccessibilityMark(this.markGraphics, this.colorKey, 59, 28);
+  }
+
+  update(dt) {
+    if (Math.abs(this.fillBounceOffset) > 0.02 || Math.abs(this.fillBounceVel) > 0.05) {
+      const k = 180;
+      const damp = 12;
+      const acc = -k * this.fillBounceOffset - damp * this.fillBounceVel;
+      this.fillBounceVel += acc * dt;
+      this.fillBounceOffset += this.fillBounceVel * dt;
+      if (Math.abs(this.fillBounceOffset) <= 0.02 && Math.abs(this.fillBounceVel) <= 0.05) {
+        this.fillBounceOffset = 0;
+        this.fillBounceVel = 0;
+      }
+      this._redrawSandFill(this._lastVisualRatio ?? 0);
+    }
   }
 
   setFill(ratio) {
@@ -248,15 +282,27 @@ export class TrackTrolleyCartView extends Container {
   }
 }
 
+const MYSTERY_PALETTE = {
+  light: 0xa5b4fc,
+  mid: 0x4f46e5,
+  dark: 0x312e81,
+  stroke: 0x1e1b4b,
+  accent: 0xe0e7ff,
+};
+
 /**
  * Glossy 3D Bucket in the staging tray.
- * Supports upright (eligible, open) and inverted (ineligible, closed) orientations with smooth flip animation.
+ * Supports upright (eligible, open) and inverted (ineligible, closed) orientations with smooth flip animation,
+ * plus neutral slate-purple Mystery (?) shell until revealed.
  */
 export class HollowFloorTrolleyView extends Container {
-  constructor(colorKey, orientation = 'upright', paletteOverride = null) {
+  constructor(colorKey, orientation = 'upright', paletteOverride = null, isMystery = false, iceLayers = 0, hasKey = false) {
     super();
     this.paletteOverride = paletteOverride;
     this.colorKey = TROLLEY_PALETTES[colorKey] ? colorKey : 'ice';
+    this.isMystery = Boolean(isMystery);
+    this.iceLayers = Math.max(0, Math.min(2, Math.floor(Number(iceLayers) || 0)));
+    this.hasKey = Boolean(hasKey);
     this.orientation = orientation === 'inverted' ? 'inverted' : 'upright';
     this.visualOrientation = this.orientation;
     this._flipping = false;
@@ -265,20 +311,53 @@ export class HollowFloorTrolleyView extends Container {
 
     this.visualRoot = new Container();
     this.visualRoot.position.set(36, 36);
+    this.shadowGraphics = new Graphics();
     this.bodyGraphics = new Graphics();
     this.markGraphics = new Graphics();
-    this.visualRoot.addChild(this.bodyGraphics, this.markGraphics);
+    this.mysteryLabel = new Text({
+      text: '?',
+      style: new TextStyle({
+        fontFamily: DS_FONTS.display,
+        fontSize: 27,
+        fontWeight: '900',
+        fill: 0xfef08a,
+        stroke: { color: 0x1e1b4b, width: 4 },
+        dropShadow: { color: 0x818cf8, blur: 6, distance: 0, alpha: 0.7 },
+      }),
+    });
+    this.mysteryLabel.anchor.set(0.5);
+    this.mysterySheen = new Graphics();
+    this._sheenPhase = Math.random() * Math.PI * 2;
+    this.iceGraphics = new Graphics();
+    this.keyGraphics = new Graphics();
+    this._keyPulsePhase = Math.random() * Math.PI * 2;
+    this.visualRoot.addChild(
+      this.shadowGraphics,
+      this.bodyGraphics,
+      this.markGraphics,
+      this.mysterySheen,
+      this.mysteryLabel,
+      this.iceGraphics,
+      this.keyGraphics,
+    );
     this.addChild(this.visualRoot);
 
     this._redraw();
   }
 
   _redraw() {
-    const p = this.paletteOverride || TROLLEY_PALETTES[this.colorKey];
+    const p = this.isMystery
+      ? MYSTERY_PALETTE
+      : (this.paletteOverride || TROLLEY_PALETTES[this.colorKey]);
+    this.shadowGraphics.clear();
     this.bodyGraphics.clear();
     this.markGraphics.clear();
+    this.iceGraphics.clear();
+    this.keyGraphics.clear();
+    this.mysteryLabel.visible = this.isMystery;
 
     if (this.visualOrientation === 'upright') {
+      this.shadowGraphics.ellipse(4, 21, 22, 8).fill({ color: 0x0f172a, alpha: 0.26 });
       drawBucket3D(this.bodyGraphics, {
         x: 0,
         y: 0,
@@ -289,8 +368,18 @@ export class HollowFloorTrolleyView extends Container {
         lightColor: p.light,
         strokeColor: p.stroke,
       });
-      drawColorAccessibilityMark(this.markGraphics, this.colorKey, 0, 5);
+      this.bodyGraphics
+        .arc(0, -14, 21, Math.PI * 1.08, Math.PI * 1.58)
+        .stroke({ width: 1.8, color: 0xffffff, alpha: 0.42, cap: 'round' })
+        .arc(0, -14, 21, Math.PI * 0.08, Math.PI * 0.42)
+        .stroke({ width: 2.2, color: 0x0f172a, alpha: 0.22, cap: 'round' });
+      if (this.isMystery) {
+        this.mysteryLabel.position.set(0, 4);
+      } else {
+        drawColorAccessibilityMark(this.markGraphics, this.colorKey, 0, 5);
+      }
     } else {
+      this.shadowGraphics.ellipse(4, 19, 21, 7.5).fill({ color: 0x0f172a, alpha: 0.26 });
       drawInvertedBucket3D(this.bodyGraphics, {
         x: 0,
         y: 0,
@@ -301,7 +390,86 @@ export class HollowFloorTrolleyView extends Container {
         lightColor: p.light,
         strokeColor: p.stroke,
       });
-      drawColorAccessibilityMark(this.markGraphics, this.colorKey, 0, 2);
+      this.bodyGraphics
+        .moveTo(-18, -17)
+        .lineTo(14, -17)
+        .stroke({ width: 1.8, color: 0xffffff, alpha: 0.42, cap: 'round' })
+        .moveTo(-12, 18)
+        .lineTo(20, 18)
+        .stroke({ width: 2.2, color: 0x0f172a, alpha: 0.22, cap: 'round' });
+      if (this.isMystery) {
+        this.mysteryLabel.position.set(0, 2);
+      } else {
+        drawColorAccessibilityMark(this.markGraphics, this.colorKey, 0, 2);
+      }
+    }
+
+    if (this.iceLayers > 0) {
+      const isThick = this.iceLayers >= 2;
+      // Beveled translucent 3D ice block shell
+      this.iceGraphics
+        .roundRect(-30, -28, 60, 56, 12)
+        .fill({ color: 0xbae6fd, alpha: isThick ? 0.38 : 0.2 })
+        .stroke({ width: isThick ? 3.5 : 2.2, color: 0xe0f2fe, alpha: isThick ? 0.95 : 0.85 });
+      this.iceGraphics
+        .roundRect(-27, -25, 54, 50, 9)
+        .stroke({ width: 1.4, color: 0x38bdf8, alpha: isThick ? 0.65 : 0.45 });
+      // Top-left specular rim & bottom-right inner AO on ice shell
+      this.iceGraphics
+        .moveTo(-26, -12)
+        .lineTo(-26, -22)
+        .quadraticCurveTo(-26, -26, -22, -26)
+        .lineTo(-2, -26)
+        .stroke({ width: 2.0, color: 0xffffff, alpha: 0.42, cap: 'round' })
+        .moveTo(4, 26)
+        .lineTo(22, 26)
+        .quadraticCurveTo(26, 26, 26, 22)
+        .lineTo(26, 6)
+        .stroke({ width: 2.2, color: 0x0c4a6e, alpha: 0.24, cap: 'round' });
+      // Diagonal glass specular streaks
+      this.iceGraphics
+        .poly([-24, -22, -10, -22, -24, -6])
+        .fill({ color: 0xffffff, alpha: isThick ? 0.55 : 0.36 })
+        .poly([-14, -22, -6, -22, -24, -2, -24, -10])
+        .fill({ color: 0xffffff, alpha: isThick ? 0.32 : 0.2 })
+        .poly([24, 22, 10, 22, 24, 8])
+        .fill({ color: 0x7dd3fc, alpha: isThick ? 0.42 : 0.26 });
+      if (!isThick) {
+        // Procedural frost crack veins at iceLayers === 1
+        this.iceGraphics
+          .moveTo(-25, -11)
+          .lineTo(-10, -3)
+          .lineTo(-15, 9)
+          .lineTo(4, 19)
+          .moveTo(-10, -3)
+          .lineTo(1, -13)
+          .moveTo(23, -17)
+          .lineTo(8, -5)
+          .lineTo(16, 8)
+          .lineTo(6, 17)
+          .stroke({ width: 1.8, color: 0xffffff, alpha: 0.92, cap: 'round', join: 'round' });
+      }
+    }
+
+    if (this.hasKey) {
+      // 3D-shaded golden key badge on the bottom-left front of the bucket
+      const kx = -15;
+      const ky = 12;
+      this.keyGraphics
+        .circle(kx, ky + 1.5, 9)
+        .fill({ color: 0x0f172a, alpha: 0.35 })
+        .circle(kx, ky, 9)
+        .fill(0x334155)
+        .stroke({ width: 1.6, color: 0xfacc15 })
+        .circle(kx - 2.4, ky - 0.8, 3.2)
+        .fill(0x854d0e)
+        .stroke({ width: 1.8, color: 0xfde047 })
+        .moveTo(kx + 0.6, ky - 0.8)
+        .lineTo(kx + 5.8, ky - 0.8)
+        .lineTo(kx + 5.8, ky + 2.6)
+        .moveTo(kx + 3.4, ky - 0.8)
+        .lineTo(kx + 3.4, ky + 2)
+        .stroke({ width: 1.9, color: 0xfde047, cap: 'round', join: 'round' });
     }
   }
 
@@ -321,6 +489,20 @@ export class HollowFloorTrolleyView extends Container {
   }
 
   update(dt) {
+    if (this.isMystery) {
+      this._sheenPhase = (this._sheenPhase + dt * 2.2) % (Math.PI * 2);
+      const sx = Math.sin(this._sheenPhase) * 14;
+      this.mysterySheen.clear();
+      this.mysterySheen
+        .poly([sx - 6, -18, sx + 2, -18, sx - 10, 18, sx - 18, 18])
+        .fill({ color: 0xe0e7ff, alpha: 0.18 });
+    } else {
+      this.mysterySheen.clear();
+    }
+    if (this.hasKey) {
+      this._keyPulsePhase = (this._keyPulsePhase + dt * 3.5) % (Math.PI * 2);
+      this.keyGraphics.y = Math.sin(this._keyPulsePhase) * 1.3;
+    }
     if (!this._flipping) return;
     this._flipElapsed = Math.min(this._flipDuration, this._flipElapsed + dt);
     const p = this._flipElapsed / this._flipDuration;

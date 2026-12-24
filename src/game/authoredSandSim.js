@@ -146,6 +146,22 @@ export class AuthoredSandSimulation {
  // corrupting grain colour totals and breaking conservation.
 
 
+    // Picture locks (sealed sand pockets unlocked by hasKey: true buckets)
+    this.pictureLocks = Array.isArray(this.descriptor?.pictureLocks)
+      ? this.descriptor.pictureLocks.map((l, idx) => ({
+          id: l.id ?? `lock-${idx}`,
+          x: Math.floor(Number(l.x) || 0),
+          y: Math.floor(Number(l.y) || 0),
+          width: Math.max(1, Math.floor(Number(l.width) || 1)),
+          height: Math.max(1, Math.floor(Number(l.height) || 1)),
+          unlocked: Boolean(l.unlocked),
+        }))
+      : [];
+    this.lastUnlockedPictureLocks = [];
+
+    // Puffer Fish hazard state
+    this.initPufferState(Boolean(this.descriptor?.pufferFish));
+
     // Live cellular-automata 1D Uint8Array grid (0 = empty, 1..N = color ID)
     this.caGrid = null;
     this._caPalette = [null];
@@ -182,6 +198,12 @@ export class AuthoredSandSimulation {
           this.colourGrainTotals[cid] = (this.colourGrainTotals[cid] || 0) + 1;
         }
       }
+    }
+    this.totalGrains = Object.values(this.colourGrainTotals).reduce((sum, n) => sum + n, 0);
+    this.remainingGrains = this.totalGrains;
+
+    if (this.descriptor?.isCustom && Number.isFinite(this.descriptor.beltCapacity)) {
+      this.beltCapacity = Math.max(1, Math.min(8, Math.floor(this.descriptor.beltCapacity)));
     }
 
     // Initialize belt (5 seats, all empty) before seating pre-filled buckets
@@ -268,6 +290,62 @@ export class AuthoredSandSimulation {
   // Computed once from the descriptor cellData during initialization.
   // Used by _initBoardOverride to map bucket cell indices to board positions.
 
+  initPufferState(enabled) {
+    this.pufferFish = Boolean(enabled);
+    this.pufferState = this.pufferFish
+      ? { active: false, boardX: -1, boardY: -1, tapsRemaining: 0, hopCooldown: 6.5, justLanded: false }
+      : null;
+  }
+
+  stepPufferFish(dtSeconds, rng = Math.random) {
+    if (!this.pufferFish || !this.pufferState) return;
+    if (this.pufferState.active) return;
+    const dtSec = Number.isFinite(dtSeconds) && dtSeconds > 0 ? dtSeconds : 0;
+    this.pufferState.hopCooldown = Math.max(0, this.pufferState.hopCooldown - dtSec);
+    if (this.pufferState.hopCooldown > 0) return;
+
+    const candidates = (this.tray || []).filter(
+      (b) => b && (b.iceLayers || 0) === 0 && this._checkBucketEligibility(b),
+    );
+    if (candidates.length === 0) {
+      this.pufferState.hopCooldown = 1.5;
+      return;
+    }
+    const chosen = candidates[Math.floor(rng() * candidates.length)];
+    this.pufferState.active = true;
+    this.pufferState.boardX = chosen.boardX;
+    this.pufferState.boardY = chosen.boardY;
+    this.pufferState.tapsRemaining = 2;
+    this.pufferState.justLanded = true;
+  }
+
+  tapPufferFish() {
+    if (!this.pufferFish || !this.pufferState || !this.pufferState.active) {
+      return { hit: false };
+    }
+    this.pufferState.tapsRemaining -= 1;
+    if (this.pufferState.tapsRemaining <= 0) {
+      this.pufferState.active = false;
+      this.pufferState.boardX = -1;
+      this.pufferState.boardY = -1;
+      this.pufferState.tapsRemaining = 0;
+      this.pufferState.hopCooldown = 7.0;
+      this.pufferState.justLanded = false;
+      return { hit: true, chasedAway: true, tapsRemaining: 0 };
+    }
+    return { hit: true, chasedAway: false, tapsRemaining: this.pufferState.tapsRemaining };
+  }
+
+  _isBucketCoveredByPuffer(bucket) {
+    return Boolean(
+      this.pufferFish
+      && this.pufferState?.active
+      && bucket
+      && bucket.boardX === this.pufferState.boardX
+      && bucket.boardY === this.pufferState.boardY,
+    );
+  }
+
   step(dt, iterations = 1) {
     this.lastDrainEvents = [];
     if (this.state === STATE_AUTHORIED_PREVIEW && this.options.liveCellularMode && this.caGrid) {
@@ -275,6 +353,11 @@ export class AuthoredSandSimulation {
       return this.state;
     }
     if (this.state !== STATE_PLAYING) return this.state;
+
+    if (this.pufferFish && this.pufferState) {
+      const dtSec = Number.isFinite(dt) && dt > 0 ? (dt > 1 ? dt / 1000 : dt) : 0;
+      this.stepPufferFish(dtSec);
+    }
 
     this.stepCount += iterations;
 
@@ -426,6 +509,7 @@ export class AuthoredSandSimulation {
           let hasAnySandAbove = false;
           const tryDrainAt = (x, y) => {
             if (x < minX || x > maxX || grainsToCollect >= maxCollect) return;
+            if (this._isCellInLockedPictureLock(x, y)) return;
             const idx = y * this.cols + x;
             const caVal = this.caGrid[idx];
             if (caVal === 0) return;
@@ -460,6 +544,7 @@ export class AuthoredSandSimulation {
             const x = (startX + dx) % this.cols;
             const cell = this.board[y]?.[x];
             if (!cell || !cell.hasGrain) continue;
+            if (this._isCellInLockedPictureLock(x, y)) continue;
             if (cell.colourId !== colourId) continue;
 
             // Collect this grain: remove from board if we still have capacity
@@ -485,12 +570,29 @@ export class AuthoredSandSimulation {
     }
   }
 
+  _isCellInLockedPictureLock(x, y) {
+    if (!Array.isArray(this.pictureLocks) || this.pictureLocks.length === 0) return false;
+    for (const lock of this.pictureLocks) {
+      if (!lock || lock.unlocked) continue;
+      if (
+        x >= lock.x &&
+        x < lock.x + lock.width &&
+        y >= lock.y &&
+        y < lock.y + lock.height
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   _stepCellularGrid() {
     const grid = this.caGrid;
     const w = this.cols;
     const h = this.rows;
     const isEmpty = (x, y) => {
       if (x < 0 || x >= w || y < 0 || y >= h) return false;
+      if (this._isCellInLockedPictureLock(x, y)) return false;
       return grid[y * w + x] === 0;
     };
     const move = (sx, sy, dx, dy) => {
@@ -513,6 +615,7 @@ export class AuthoredSandSimulation {
       for (let i = 0; i < w; i += 1) {
         const x = leftToRight ? i : (w - 1 - i);
         if (grid[y * w + x] === 0) continue;
+        if (this._isCellInLockedPictureLock(x, y)) continue;
         if (isEmpty(x, y + 1)) {
           move(x, y, x, y + 1);
         } else {
@@ -804,6 +907,76 @@ export class AuthoredSandSimulation {
     const bucket = this.tray[trayIndex];
     if (!bucket) return false;
 
+    const partnerIdx = bucket.linkId
+      ? this.tray.findIndex((b, idx) => idx !== trayIndex && b && b.linkId === bucket.linkId)
+      : -1;
+    const partner = partnerIdx !== -1 ? this.tray[partnerIdx] : null;
+
+    if (this._isBucketCoveredByPuffer(bucket) || (partner && this._isBucketCoveredByPuffer(partner))) {
+      this.lastBlockedTap = { trayIndex, reason: 'puffer_fish' };
+      return false;
+    }
+
+    if (partner) {
+      if (
+        (bucket.iceLayers || 0) > 0
+        || (partner.iceLayers || 0) > 0
+        || !this._checkBucketEligibility(bucket)
+        || !this._checkBucketEligibility(partner)
+      ) {
+        this.lastBlockedTap = {
+          trayIndex,
+          partnerIndex: partnerIdx,
+          linkId: bucket.linkId,
+          reason: 'linked_blocked',
+        };
+        return false;
+      }
+
+      const freeSeats = [];
+      for (let i = 0; i < this.beltCapacity && freeSeats.length < 2; i += 1) {
+        if (this.belt[i] === null) freeSeats.push(i);
+      }
+      if (freeSeats.length < 2) {
+        this.lastBlockedTap = {
+          trayIndex,
+          partnerIndex: partnerIdx,
+          linkId: bucket.linkId,
+          reason: 'need_2_slots',
+        };
+        return false;
+      }
+
+      this.tray[trayIndex] = null;
+      this.tray[partnerIdx] = null;
+      this.belt[freeSeats[0]] = {
+        bucket,
+        filled: 0,
+        capacity: this.capacities[bucket.cellIndex] ?? 0,
+        orientation: 'upright',
+      };
+      this.belt[freeSeats[1]] = {
+        bucket: partner,
+        filled: 0,
+        capacity: this.capacities[partner.cellIndex] ?? 0,
+        orientation: 'upright',
+      };
+      this.lastBlockedTap = null;
+      this.lastIceCracks = [
+        ...this._crackAdjacentIce(bucket.boardX, bucket.boardY),
+        ...this._crackAdjacentIce(partner.boardX, partner.boardY),
+      ];
+      this._unlockNextPictureLockForBucket(bucket);
+      this._unlockNextPictureLockForBucket(partner);
+      this._revealEligibleMysteryBuckets();
+      return true;
+    }
+
+    if ((bucket.iceLayers || 0) > 0) {
+      this.lastBlockedTap = { trayIndex, reason: 'frozen' };
+      return false;
+    }
+
     // Validate eligibility: 4-dir BFS to y===0
     const eligibility = this._checkBucketEligibility(bucket);
     if (!eligibility) {
@@ -831,10 +1004,67 @@ export class AuthoredSandSimulation {
       orientation: 'upright',
     };
 
-    // Recompute eligibility for remaining trays (buckets flip in place after departure)
-    // In full implementation, recompute board walkability.
+    // Crack orthogonally adjacent frozen buckets, unlock any pictureLock if bucket hasKey, and reveal mystery buckets
+    this.lastIceCracks = this._crackAdjacentIce(bucket.boardX, bucket.boardY);
+    this._unlockNextPictureLockForBucket(bucket);
+    this._revealEligibleMysteryBuckets();
 
     return true;
+  }
+
+  _unlockNextPictureLockForBucket(bucket) {
+    if (!bucket || !bucket.hasKey) return null;
+    bucket.hasKey = false;
+    if (!Array.isArray(this.pictureLocks)) return null;
+    const lock = this.pictureLocks.find((l) => l && !l.unlocked);
+    if (!lock) return null;
+    lock.unlocked = true;
+    const ev = { ...lock };
+    if (!Array.isArray(this.lastUnlockedPictureLocks)) {
+      this.lastUnlockedPictureLocks = [];
+    }
+    this.lastUnlockedPictureLocks.push(ev);
+    if (this.options.liveCellularMode && this.caGrid) {
+      for (let s = 0; s < this.rows; s += 1) {
+        this._stepCellularGrid();
+      }
+    }
+    return ev;
+  }
+
+  _crackAdjacentIce(boardX, boardY) {
+    const cracks = [];
+    if (!Array.isArray(this.tray)) return cracks;
+    for (let i = 0; i < this.tray.length; i += 1) {
+      const b = this.tray[i];
+      if (!b || (b.iceLayers || 0) <= 0) continue;
+      const dist = Math.abs(b.boardX - boardX) + Math.abs(b.boardY - boardY);
+      if (dist === 1) {
+        b.iceLayers = Math.max(0, b.iceLayers - 1);
+        cracks.push({
+          cellIndex: b.cellIndex,
+          boardX: b.boardX,
+          boardY: b.boardY,
+          remainingLayers: b.iceLayers,
+        });
+      }
+    }
+    return cracks;
+  }
+
+  _revealEligibleMysteryBuckets() {
+    const revealed = [];
+    if (!Array.isArray(this.tray)) return revealed;
+    for (let i = 0; i < this.tray.length; i += 1) {
+      const b = this.tray[i];
+      if (!b || !b.mystery) continue;
+      if (this._checkBucketEligibility(b)) {
+        b.mystery = false;
+        revealed.push(b.cellIndex);
+      }
+    }
+    this.lastRevealedMysteryIds = revealed;
+    return revealed;
   }
 
   _checkBucketEligibility(bucket) {
@@ -951,6 +1181,32 @@ export class AuthoredSandSimulation {
     if (emptyIndex === -1) return false;
 
     const capacity = this.capacities[bucket.cellIndex] ?? 0;
+    const cracks = [];
+    if (bucket.mystery) {
+      bucket.mystery = false;
+    }
+    if ((bucket.iceLayers || 0) > 0) {
+      bucket.iceLayers = 0;
+      cracks.push({
+        cellIndex: bucket.cellIndex,
+        boardX: bucket.boardX,
+        boardY: bucket.boardY,
+        remainingLayers: 0,
+      });
+    }
+    if (bucket.linkId) {
+      const partner = this.tray.find((b, idx) => idx !== trayIndex && b && b.linkId === bucket.linkId);
+      if (partner) partner.linkId = null;
+      bucket.linkId = null;
+    }
+    if (this._isBucketCoveredByPuffer(bucket)) {
+      this.pufferState.active = false;
+      this.pufferState.boardX = -1;
+      this.pufferState.boardY = -1;
+      this.pufferState.tapsRemaining = 0;
+      this.pufferState.hopCooldown = 7.0;
+      this.pufferState.justLanded = false;
+    }
     this.belt[emptyIndex] = {
       bucket,
       filled: 0,
@@ -959,6 +1215,9 @@ export class AuthoredSandSimulation {
     };
     this.tray[trayIndex] = null;
     this.lastBlockedTap = null;
+    this.lastIceCracks = [...cracks, ...this._crackAdjacentIce(bucket.boardX, bucket.boardY)];
+    this._unlockNextPictureLockForBucket(bucket);
+    this._revealEligibleMysteryBuckets();
     return true;
   }
 
@@ -1114,6 +1373,7 @@ export class AuthoredSandSimulation {
       for (let x = 0; x < this.cols && drained < maxCollect; x += 1) {
         const cell = this.board[y]?.[x];
         if (!cell || !cell.hasGrain || cell.colourId !== colourId) continue;
+        if (this._isCellInLockedPictureLock(x, y)) continue;
         cell.hasGrain = false;
         if (this.caGrid) this.caGrid[y * this.cols + x] = 0;
         drained += 1;

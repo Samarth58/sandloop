@@ -32,7 +32,7 @@ export function validateImageFile({ name = '', type = '', size = 0, width = 0, h
   return { valid: errors.length === 0, errors };
 }
 
-export function computeCropRect(srcW, srcH, { aspect = '1:1', zoom = 1, offsetX = 0, offsetY = 1 } = {}) {
+export function computeCropRect(srcW, srcH, { aspect = '1:1', zoom = 1, offsetX = 0, offsetY = 0 } = {}) {
   const safeW = Math.max(1, Math.floor(srcW));
   const safeH = Math.max(1, Math.floor(srcH));
   const safeZoom = Math.max(1, Math.min(4, Number(zoom) || 1));
@@ -67,18 +67,50 @@ function hexToRgb(hex) {
   return [(hex >> 16) & 0xff, (hex >> 8) & 0xff, hex & 0xff];
 }
 
+function srgbToLinear(c) {
+  const v = c / 255;
+  return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+}
+
+function rgbToOklab(r, g, b) {
+  const lr = srgbToLinear(r);
+  const lg = srgbToLinear(g);
+  const lb = srgbToLinear(b);
+
+  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
+  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
+  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
+
+  return [
+    0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
+  ];
+}
+
+const OKLAB_COLORS = Object.fromEntries(
+  Object.entries(COLORS).map(([id, c]) => {
+    const [r, g, b] = hexToRgb(c.hex);
+    return [id, rgbToOklab(r, g, b)];
+  }),
+);
+
+function oklabDistanceSq(lab1, lab2) {
+  const dL = (lab1[0] - lab2[0]) * 0.7;
+  const da = lab1[1] - lab2[1];
+  const db = lab1[2] - lab2[2];
+  return dL * dL + da * da + db * db;
+}
+
 export function nearestSandColor(r, g, b, allowedPalette = Object.keys(COLORS)) {
   let bestId = allowedPalette[0] || 'gold';
   let bestDist = Infinity;
+  const targetLab = rgbToOklab(r, g, b);
 
   for (const id of allowedPalette) {
-    const c = COLORS[id];
-    if (!c) continue;
-    const [cr, cg, cb] = hexToRgb(c.hex);
-    const dr = r - cr;
-    const dg = g - cg;
-    const db = b - cb;
-    const dist = 0.3 * dr * dr + 0.59 * dg * dg + 0.11 * db * db;
+    const lab = OKLAB_COLORS[id];
+    if (!lab) continue;
+    const dist = oklabDistanceSq(targetLab, lab);
     if (dist < bestDist) {
       bestDist = dist;
       bestId = id;
@@ -144,12 +176,27 @@ export function analyzeImagePixels(
   rgba,
   srcW,
   srcH,
-  { cols = 56, rows = 56, crop = null, maxColors = 5, allowedColors = Object.keys(COLORS), bottomAlign = true } = {},
+  {
+    cols = 56,
+    rows = 56,
+    crop = null,
+    maxColors = 5,
+    allowedColors = Object.keys(COLORS),
+    bottomAlign = true,
+    transparentBg = 'auto',
+  } = {},
 ) {
   const rect = crop || { x: 0, y: 0, width: srcW, height: srcH };
-  const rawGrid = new Array(cols * rows);
-  const rawCounts = {};
+  const totalCells = cols * rows;
+  const cellR = new Float32Array(totalCells);
+  const cellG = new Float32Array(totalCells);
+  const cellB = new Float32Array(totalCells);
+  const isTransparent = new Uint8Array(totalCells);
   const rowHasOpaque = new Uint8Array(rows);
+
+  let minLum = 255;
+  let maxLum = 0;
+  let opaqueCellCount = 0;
 
   for (let gy = 0; gy < rows; gy++) {
     const sy0 = rect.y + Math.floor((gy / rows) * rect.height);
@@ -162,34 +209,55 @@ export function analyzeImagePixels(
       let rSum = 0;
       let gSum = 0;
       let bSum = 0;
-      let count = 0;
+      let opaqueCount = 0;
+      let totalCount = 0;
 
       for (let py = sy0; py < sy1 && py < srcH; py++) {
         for (let px = sx0; px < sx1 && px < srcW; px++) {
           const offset = (py * srcW + px) * 4;
           const alpha = rgba[offset + 3] ?? 255;
-          if (alpha < 32) {
-            // Treat transparent pixels as light cream/sky background
-            rSum += 220;
-            gSum += 232;
-            bSum += 245;
-          } else {
-            rowHasOpaque[gy] = 1;
+          if (alpha >= 32) {
             rSum += rgba[offset];
             gSum += rgba[offset + 1];
             bSum += rgba[offset + 2];
+            opaqueCount++;
           }
-          count++;
+          totalCount++;
         }
       }
 
-      const r = count > 0 ? rSum / count : 0;
-      const g = count > 0 ? gSum / count : 0;
-      const b = count > 0 ? bSum / count : 0;
+      const idx = gy * cols + gx;
+      if (opaqueCount === 0 || opaqueCount * 2 < totalCount) {
+        isTransparent[idx] = 1;
+      } else {
+        rowHasOpaque[gy] = 1;
+        const r = rSum / opaqueCount;
+        const g = gSum / opaqueCount;
+        const b = bSum / opaqueCount;
+        cellR[idx] = r;
+        cellG[idx] = g;
+        cellB[idx] = b;
+        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        if (lum < minLum) minLum = lum;
+        if (lum > maxLum) maxLum = lum;
+        opaqueCellCount++;
+      }
+    }
+  }
 
-      const colorId = nearestSandColor(r, g, b, allowedColors);
-      rawGrid[gy * cols + gx] = colorId;
-      rawCounts[colorId] = (rawCounts[colorId] || 0) + 1;
+  // Light auto-contrast normalization for low-contrast images
+  const lumSpan = maxLum - minLum;
+  if (opaqueCellCount > 0 && lumSpan > 12 && lumSpan < 165) {
+    const scale = 235 / lumSpan;
+    const blend = 0.55;
+    for (let i = 0; i < totalCells; i++) {
+      if (isTransparent[i]) continue;
+      const sr = Math.max(0, Math.min(255, (cellR[i] - minLum) * scale + 10));
+      const sg = Math.max(0, Math.min(255, (cellG[i] - minLum) * scale + 10));
+      const sb = Math.max(0, Math.min(255, (cellB[i] - minLum) * scale + 10));
+      cellR[i] = cellR[i] * (1 - blend) + sr * blend;
+      cellG[i] = cellG[i] * (1 - blend) + sg * blend;
+      cellB[i] = cellB[i] * (1 - blend) + sb * blend;
     }
   }
 
@@ -204,42 +272,99 @@ export function analyzeImagePixels(
     }
     if (lastOpaqueRow >= 0 && lastOpaqueRow < rows - 1) {
       const shift = (rows - 1) - lastOpaqueRow;
-      const bgColor = nearestSandColor(220, 232, 245, allowedColors);
       for (let gy = rows - 1; gy >= 0; gy--) {
         const srcRow = gy - shift;
         for (let gx = 0; gx < cols; gx++) {
-          rawGrid[gy * cols + gx] = srcRow >= 0 ? rawGrid[srcRow * cols + gx] : bgColor;
+          const dstIdx = gy * cols + gx;
+          if (srcRow >= 0) {
+            const srcIdx = srcRow * cols + gx;
+            cellR[dstIdx] = cellR[srcIdx];
+            cellG[dstIdx] = cellG[srcIdx];
+            cellB[dstIdx] = cellB[srcIdx];
+            isTransparent[dstIdx] = isTransparent[srcIdx];
+          } else {
+            cellR[dstIdx] = 0;
+            cellG[dstIdx] = 0;
+            cellB[dstIdx] = 0;
+            isTransparent[dstIdx] = 1;
+          }
         }
-      }
-      for (const k of Object.keys(rawCounts)) delete rawCounts[k];
-      for (let i = 0; i < rawGrid.length; i++) {
-        rawCounts[rawGrid[i]] = (rawCounts[rawGrid[i]] || 0) + 1;
       }
     }
   }
 
-  // Select top dominant colors
+  // Quantize opaque cells to full allowedColors first to pick dominant palette
+  const rawGrid = new Array(totalCells).fill(null);
+  const rawCounts = {};
+  let hasTransparent = false;
+
+  for (let i = 0; i < totalCells; i++) {
+    if (isTransparent[i]) {
+      hasTransparent = true;
+      continue;
+    }
+    const colorId = nearestSandColor(cellR[i], cellG[i], cellB[i], allowedColors);
+    rawGrid[i] = colorId;
+    rawCounts[colorId] = (rawCounts[colorId] || 0) + 1;
+  }
+
   const sortedColors = Object.entries(rawCounts)
     .sort((a, b) => b[1] - a[1])
     .map(([id]) => id);
   const palette = sortedColors.slice(0, Math.max(1, Math.min(maxColors, sortedColors.length)));
 
-  // Re-quantize grid strictly onto chosen palette
-  const grid = new Array(cols * rows);
+  // Resolve transparent background color
+  let bgFillColor = null;
+  if (hasTransparent && transparentBg !== 'empty') {
+    if (COLORS[transparentBg]) {
+      bgFillColor = transparentBg;
+    } else {
+      // 'auto': pick the allowed color with maximum OKLab distance from dominant sprite colors
+      const unused = allowedColors.filter((id) => COLORS[id] && !palette.includes(id));
+      const candidates = unused.length > 0 ? unused : allowedColors.filter((id) => COLORS[id]);
+      let bestBg = candidates[0] || 'sky';
+      let bestMinDist = -1;
+      for (const cid of candidates) {
+        const lab = OKLAB_COLORS[cid];
+        let minDist = Infinity;
+        for (const p of palette) {
+          if (!OKLAB_COLORS[p]) continue;
+          const d = oklabDistanceSq(lab, OKLAB_COLORS[p]);
+          if (d < minDist) minDist = d;
+        }
+        if (minDist > bestMinDist) {
+          bestMinDist = minDist;
+          bestBg = cid;
+        }
+      }
+      bgFillColor = bestBg;
+    }
+    if (bgFillColor && !palette.includes(bgFillColor)) {
+      palette.push(bgFillColor);
+    }
+  }
+
+  // Re-quantize dropped colors directly from original averaged [r, g, b] (no double-quantization)
+  const grid = new Array(totalCells).fill(null);
   const colorCounts = {};
   for (const c of palette) colorCounts[c] = 0;
 
-  for (let i = 0; i < rawGrid.length; i++) {
+  for (let i = 0; i < totalCells; i++) {
+    if (isTransparent[i]) {
+      grid[i] = bgFillColor;
+      if (bgFillColor) colorCounts[bgFillColor] = (colorCounts[bgFillColor] || 0) + 1;
+      continue;
+    }
     const original = rawGrid[i];
     if (palette.includes(original)) {
       grid[i] = original;
     } else {
-      const [r, g, b] = hexToRgb(COLORS[original].hex);
-      grid[i] = nearestSandColor(r, g, b, palette);
+      grid[i] = nearestSandColor(cellR[i], cellG[i], cellB[i], palette);
     }
-    colorCounts[grid[i]]++;
+    colorCounts[grid[i]] = (colorCounts[grid[i]] || 0) + 1;
   }
 
+  const activePalette = palette.filter((c) => (colorCounts[c] || 0) > 0);
   const { regionCount, boundaryRatio } = detectConnectedRegions(grid, cols, rows);
   const bottomColors = [...new Set(grid.slice((rows - 1) * cols, rows * cols).filter(Boolean))];
 
@@ -247,11 +372,11 @@ export function analyzeImagePixels(
     cols,
     rows,
     grid,
-    palette,
-    dominantColors: palette.map((id) => ({
+    palette: activePalette,
+    dominantColors: activePalette.map((id) => ({
       id,
       count: colorCounts[id],
-      ratio: colorCounts[id] / (cols * rows),
+      ratio: colorCounts[id] / totalCells,
     })),
     colorCounts,
     regionCount,

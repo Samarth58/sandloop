@@ -70,14 +70,6 @@ export function generateTrolleyPlan(
     }
   }
 
-  // In optimized mode, pre-place up to 2 initial trolleys on the railway with valid >= 0.2 gap
-  if (mode === 'optimized' && plan.length > 0 && beltCapacity >= 2) {
-    const prePlaceCount = Math.min(2, beltCapacity, plan.length);
-    for (let i = 0; i < prePlaceCount; i++) {
-      plan[i].startPos = Number((0.08 + i * (TROLLEY_MIN_GAP + 0.08)).toFixed(2));
-    }
-  }
-
   return plan;
 }
 

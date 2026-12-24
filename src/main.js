@@ -35,7 +35,7 @@ import {
   getAuthoredHeartIntervalMs,
 } from './game/authoredEconomy.js';
 import { createTerminalStateController } from './game/terminalState.js';
-import { getRegisteredLevel, setActiveLevels } from './game/levelRegistry.js';
+import { getAllLevels, getRegisteredLevel, loadCustomLevels, setActiveLevels } from './game/levelRegistry.js';
 import { HowToPlayModal, OutOfHeartsModal, ResetConfirmationModal, RestartConfirmationModal, SettingsModal } from './game/modals.js';
 import { selectLevel } from './game/progression.js';
 import { LevelProgressionMapScreen } from './game/progressionScreens.js';
@@ -59,11 +59,17 @@ async function boot() {
   // cannot load, boot fails loudly instead of generating levels.
   const gameMode = resolveGameMode();
   const isAuthoredMode = gameMode === GAME_MODES.AUTHORED;
+  const isStudioPreview =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('studioPreview') === '1';
+  const isDebugMode =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('debug') === '1';
   if (isAuthoredMode) {
     try {
       const campaignModule = await import('./data/original/control-20261117.json');
       initAuthoredCampaign(campaignModule.default || campaignModule);
-      setActiveLevels(getAuthoredLevelDescriptors());
+      setActiveLevels([...getAuthoredLevelDescriptors(), ...loadCustomLevels()]);
     } catch (err) {
       console.error('[SandLoop] Failed to load authored campaign; refusing procedural fallback.', err);
       document.body.innerHTML = '<pre style="font-family:monospace;padding:24px;color:#7f1d1d">Authored campaign (Control-20261117) failed to load. See console. No procedural fallback was used.</pre>';
@@ -102,8 +108,8 @@ async function boot() {
     end: { x: 0, y: 1 },
     colorStops: [
       { offset: 0, color: DS_COLORS.skyTop },
-      { offset: 0.45, color: DS_COLORS.skyBottom },
-      { offset: 0.46, color: DS_COLORS.lowerTable },
+      { offset: 0.56, color: DS_COLORS.skyBottom },
+      { offset: 0.57, color: DS_COLORS.lowerTable },
       { offset: 1, color: DS_COLORS.lowerTable },
     ],
   });
@@ -125,7 +131,7 @@ async function boot() {
 
   // Split gameplay backdrop: sky-blue upper zone + slate-periwinkle lower bucket table
   const bg = new Graphics();
-  bg.rect(0, 0, LOGICAL_W, 446).fill(
+  bg.rect(0, 0, LOGICAL_W, 544).fill(
     new FillGradient({
       type: 'linear',
       start: { x: 0, y: 0 },
@@ -136,7 +142,7 @@ async function boot() {
       ],
     }),
   );
-  bg.rect(0, 446, LOGICAL_W, LOGICAL_H - 446).fill(DS_COLORS.lowerTable);
+  bg.rect(0, 620, LOGICAL_W, LOGICAL_H - 620).fill(DS_COLORS.lowerTable);
   root.addChild(bg);
 
   const upperArena = new Container();
@@ -161,9 +167,9 @@ async function boot() {
       },
     };
   }
-  const maxUnlockedIdx = (isAuthoredMode ? getAuthoredLevelDescriptors().length : getTotalLevels()) - 1;
-  if ((saveData.highestUnlocked ?? 0) < maxUnlockedIdx) {
-    saveData = { ...saveData, highestUnlocked: maxUnlockedIdx };
+  const maxUnlockedIdx = getAllLevels().length - 1;
+  if ((saveData.highestUnlockedLevelIndex ?? 0) < maxUnlockedIdx) {
+    saveData = { ...saveData, highestUnlockedLevelIndex: maxUnlockedIdx };
   }
   saveData = saveState(saveData);
   sfx.setEnabled(saveData.soundEnabled);
@@ -173,9 +179,30 @@ async function boot() {
     window.addEventListener('pointerdown', () => soundFx.unlock(), { once: true });
   }
   let currentLevelIndex = saveData.currentLevelIndex;
+  if (isAuthoredMode && typeof window !== 'undefined') {
+    const customParam = new URLSearchParams(window.location.search).get('customLevel');
+    if (customParam) {
+      const targetId = Number(customParam);
+      const customLevels = loadCustomLevels();
+      const customIdx = customLevels.findIndex((l) => Number(l.id) === targetId);
+      if (customIdx !== -1) {
+        currentLevelIndex = getAuthoredLevelDescriptors().length + customIdx;
+      }
+    }
+  }
   let activeFlowScreen = null;
   let activeModal = null;
   const terminalGuard = createTerminalStateController();
+
+  function getAuthoredOrCustomLevelByIndex0(index) {
+    const authoredCount = getAuthoredLevelDescriptors().length;
+    if (index >= authoredCount) {
+      const customLevels = loadCustomLevels();
+      const custom = customLevels[index - authoredCount];
+      if (custom) return custom;
+    }
+    return getAuthoredLevelByIndex0(index);
+  }
 
   function createSimulation(level) {
     if (isAuthoredMode) {
@@ -184,7 +211,7 @@ async function boot() {
         maxCollectPerSeatPerStep: 3,
         proportionalDrain: true,
         liveCellularMode: true,
-        flipY: true,
+        flipY: !level?.isCustom,
       });
       instance.clearStock = saveData.boosters?.clear ?? BOOSTER_FREE_LIMIT;
       return instance;
@@ -193,7 +220,7 @@ async function boot() {
   }
 
   let sim = createSimulation(
-    isAuthoredMode ? getAuthoredLevelByIndex0(currentLevelIndex) : getRegisteredLevel(currentLevelIndex),
+    isAuthoredMode ? getAuthoredOrCustomLevelByIndex0(currentLevelIndex) : getRegisteredLevel(currentLevelIndex),
   );
   let clearTargetMode = false;
   let magnetTargetMode = false;
@@ -310,14 +337,20 @@ async function boot() {
   coinsText.position.set(486, 34);
   hud.addChild(heartsPill, heartVector, heartsText, coinsPill, coinVector, coinsText);
 
-  // Sand Board Frame (348 x 264) + Cached Offscreen Sand Canvas (Stitch sand-frame & conveyor-rim)
-  const boardW = 348;
-  const boardH = 264;
+  // Enlarged Sand Board Frame (472 x 468) + Cached Offscreen Sand Canvas (452 x 448)
+  const boardW = 472;
+  const boardH = 468;
   const boardX = (LOGICAL_W - boardW) / 2;
-  const boardY = 78;
+  const boardY = 64;
   const pad = 10;
   const innerW = boardW - pad * 2;
   const innerH = boardH - pad * 2;
+  const BELT_Y = 544;
+  const BELT_CART_Y = 556;
+  const BELT_PULSE_Y = 582;
+  const BELT_CART_SCALE = 0.85;
+  const TRAY_X = 60;
+  const TRAY_Y = 632;
 
   const boardFrame = new Graphics();
   boardFrame
@@ -328,12 +361,17 @@ async function boot() {
     .roundRect(boardX + 6, boardY + 6, boardW - 12, boardH - 12, 14)
     .stroke({ width: 2, color: DS_COLORS.tileBorder });
 
+  const finaleGlowFrame = new Graphics()
+    .roundRect(boardX - 3, boardY - 3, boardW + 6, boardH + 6, 22)
+    .stroke({ width: 5, color: 0xfde047, alpha: 0.9 });
+  finaleGlowFrame.visible = false;
+
   const sandCanvas = document.createElement('canvas');
   sandCanvas.width = innerW;
   sandCanvas.height = innerH;
   const sandCtx = sandCanvas.getContext('2d');
   const sandTexture = Texture.from(sandCanvas);
-  sandTexture.source.scaleMode = 'nearest';
+  sandTexture.source.scaleMode = 'linear';
   const sandSprite = new Sprite(sandTexture);
   sandSprite.position.set(boardX + pad, boardY + pad);
   const sandMask = new Graphics().roundRect(boardX + pad, boardY + pad, innerW, innerH, 12).fill(0xffffff);
@@ -370,11 +408,11 @@ async function boot() {
 
   // Continuous 3D Conveyor Belt (full-bleed 540px wide) + Belt Mask
   const railway = new RailwayTrackView(LOGICAL_W);
-  railway.position.set(0, 354);
+  railway.position.set(0, BELT_Y);
 
-  const trackMask = new Graphics().rect(28, 336, LOGICAL_W - 56, 120).fill(0xffffff);
+  const trackMask = new Graphics().rect(28, BELT_Y - 18, LOGICAL_W - 56, 120).fill(0xffffff);
   const trackCartsLayer = new Container();
-  trackCartsLayer.position.set(0, 366);
+  trackCartsLayer.position.set(0, BELT_CART_Y);
   trackCartsLayer.mask = trackMask;
 
   // Stitch Slot Counter ("0/5") + Green "+" Button
@@ -406,11 +444,11 @@ async function boot() {
   slotAddText.position.set(39, -1);
 
   slotCounterPill.addChild(slotOuterBg, slotPillBg, slotPillText, slotAddBevel, slotAddFace, slotAddText);
-  slotCounterPill.position.set(LOGICAL_W / 2, 444);
+  slotCounterPill.position.set(LOGICAL_W / 2, 612);
 
   // Floating non-blocking status toast (e.g. "Need 25 more coins!")
   const toastPill = new Container();
-  toastPill.position.set(LOGICAL_W / 2, 438);
+  toastPill.position.set(LOGICAL_W / 2, 606);
   toastPill.visible = false;
   const toastBg = new Graphics().roundRect(-124, -14, 248, 28, 14).fill(0x0f172a).stroke({ width: 1.5, color: 0xf87171 });
   const toastText = new Text({
@@ -433,7 +471,7 @@ async function boot() {
   });
   authoredBannerText.anchor.set(0.5);
   authoredBanner.addChild(authoredBannerBg, authoredBannerText);
-  authoredBanner.position.set(LOGICAL_W / 2, 470);
+  authoredBanner.position.set(LOGICAL_W / 2, 620);
 
   function showToast(msg) {
     toastText.text = msg;
@@ -550,12 +588,13 @@ async function boot() {
   });
 
   const clearBoardDim = new Graphics()
-    .rect(0, 0, LOGICAL_W, 366)
+    .rect(0, 0, LOGICAL_W, BELT_CART_Y)
     .fill({ color: 0x0f172a, alpha: 0.52 });
   clearBoardDim.visible = false;
 
   upperArena.addChild(
     hud,
+    finaleGlowFrame,
     boardFrame,
     sandMask,
     sandSprite,
@@ -569,13 +608,14 @@ async function boot() {
     clearBoardDim,
   );
 
-  // Lower Bucket Tray: 5 column lanes matching Stitch Gameplay design
+  // Lower Bucket Tray: compact 5x4 grid below the conveyor belt
   const stagingGrid = new Container();
-  stagingGrid.position.set(52, 494);
+  stagingGrid.position.set(TRAY_X, TRAY_Y);
   lowerFloor.addChild(stagingGrid);
 
   const trayBucketViews = [];
   let prevEligibleIds = new Set();
+  let prevMysteryIds = new Set();
 
   function authoredPaletteOverride(colorId) {
     const idx = Number(String(colorId).replace(/^c/, ''));
@@ -592,7 +632,7 @@ async function boot() {
   lowerFloor.addChild(boosterBar);
 
   const clearStagingDim = new Graphics()
-    .rect(0, 446, LOGICAL_W, 436)
+    .rect(0, 620, LOGICAL_W, 250)
     .fill({ color: 0x0f172a, alpha: 0.52 });
   clearStagingDim.visible = false;
   lowerFloor.addChild(clearStagingDim);
@@ -777,13 +817,222 @@ async function boot() {
   lowerFloor.addChild(magnetPromptBanner);
 
   const pulseRings = [];
+  const iceParticles = [];
+  const flyingKeyAnims = [];
+  const pufferExitAnims = [];
+  const linkedChainViews = [];
+  const comboCallouts = [];
+  const pendingVisualUnlockIds = new Set();
   let shuffleBounceTime = 0;
+  let pendingShuffleFromByColor = null;
+  let completionCombo = 0;
+  let lastCompletionTime = -99;
+  let pufferSprite = null;
+  let pufferBaseY = 0;
+  let _pufferBounceTimer = 0;
+  let _pufferDropTimer = 0;
+
+  function spawnComboCallout(cx, cy, combo) {
+    const txt = new Text({
+      text: `${combo}x!`,
+      style: new TextStyle({
+        fontFamily: DS_FONTS.display,
+        fontSize: 22,
+        fontWeight: '900',
+        fill: 0xfde047,
+        stroke: { color: 0x78350f, width: 4 },
+        dropShadow: { color: 0x0f172a, blur: 4, distance: 1, alpha: 0.45 },
+      }),
+    });
+    txt.anchor.set(0.5);
+    txt.position.set(cx, cy);
+    effects.addChild(txt);
+    comboCallouts.push({ view: txt, startY: cy, elapsed: 0, duration: 0.65 });
+  }
 
   function spawnMagnetPulse(cx, cy, color = 0x38bdf8) {
-    const ring = new Graphics().circle(0, 0, 22).stroke({ width: 3, color });
+    const outer = new Graphics().circle(0, 0, 22).stroke({ width: 3, color });
+    outer.position.set(cx, cy);
+    effects.addChild(outer);
+    pulseRings.push({ gfx: outer, elapsed: 0, duration: 0.38 });
+
+    const inner = new Graphics().circle(0, 0, 14).stroke({ width: 2.4, color: 0xfde047 });
+    inner.position.set(cx, cy);
+    effects.addChild(inner);
+    pulseRings.push({ gfx: inner, elapsed: 0, duration: 0.28 });
+  }
+
+  function spawnGoldLockBurst(cx, cy) {
+    const ring = new Graphics().circle(0, 0, 16).stroke({ width: 3, color: 0xfde047 });
     ring.position.set(cx, cy);
     effects.addChild(ring);
     pulseRings.push({ gfx: ring, elapsed: 0, duration: 0.35 });
+
+    const goldCols = [0xfde047, 0xf59e0b, 0xffffff, 0xfacc15];
+    for (let i = 0; i < 16; i++) {
+      const col = goldCols[i % goldCols.length];
+      const spark = new Graphics()
+        .poly([0, -4.5, 2, 0, 0, 4.5, -2, 0])
+        .fill({ color: col, alpha: 0.95 });
+      spark.position.set(cx + (Math.random() - 0.5) * 14, cy + (Math.random() - 0.5) * 14);
+      spark.rotation = Math.random() * Math.PI * 2;
+      effects.addChild(spark);
+      const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.35;
+      const speed = 95 + Math.random() * 115;
+      iceParticles.push({
+        gfx: spark,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 45,
+        vr: (Math.random() - 0.5) * 14,
+        elapsed: 0,
+        duration: 0.45,
+      });
+    }
+  }
+
+  function spawnLinkSnapSparks(cx, cy) {
+    const cols = [0xe2e8f0, 0x94a3b8, 0xfde047];
+    for (let i = 0; i < 7; i++) {
+      const angle = (Math.PI * 2 * i) / 7 + (Math.random() - 0.5) * 0.4;
+      const speed = 65 + Math.random() * 75;
+      spawnParticle(
+        cx,
+        cy,
+        Math.cos(angle) * speed,
+        Math.sin(angle) * speed - 35,
+        0.28,
+        cols[i % cols.length],
+        2.4,
+        280,
+      );
+    }
+  }
+
+  function launchPufferExitAnim(pf) {
+    if (!pf || pf.destroyed) return;
+    if (pf.parent) pf.parent.removeChild(pf);
+    pf.eventMode = 'none';
+    pf.position.set(TRAY_X + pf.x, TRAY_Y + pf.y);
+    effects.addChild(pf);
+    pufferExitAnims.push({ view: pf, elapsed: 0, duration: 0.38 });
+    if (pufferSprite === pf) pufferSprite = null;
+  }
+
+  function drawLinkChain(chainGfx, ax, ay, bx, by) {
+    chainGfx.clear();
+    const dx = bx - ax;
+    const dy = by - ay;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 4) return;
+    const angle = Math.atan2(dy, dx);
+    const links = Math.max(4, Math.floor(dist / 9));
+
+    chainGfx
+      .moveTo(ax, ay + 2.5)
+      .lineTo(bx, by + 2.5)
+      .stroke({ width: 5, color: 0x0f172a, alpha: 0.28, cap: 'round' });
+
+    for (let k = 1; k < links; k++) {
+      const t = k / links;
+      const lx = ax + dx * t;
+      const ly = ay + dy * t;
+      const perp = (k % 2 === 0) ? 0 : Math.PI / 2;
+      const cos = Math.cos(angle + perp);
+      const sin = Math.sin(angle + perp);
+      const rx = k % 2 === 0 ? 5.2 : 3.2;
+      const ry = k % 2 === 0 ? 3.0 : 4.2;
+      chainGfx
+        .ellipse(lx, ly, rx, ry)
+        .fill(0x475569)
+        .stroke({ width: 1.4, color: 0x1e293b })
+        .ellipse(lx - cos * 0.6, ly - sin * 0.6 - 0.6, rx * 0.65, ry * 0.55)
+        .stroke({ width: 1.2, color: 0xe2e8f0 });
+    }
+  }
+
+  function spawnIceShatterBurst(cx, cy) {
+    const shardColors = [0xbae6fd, 0xe0f2fe, 0xffffff, 0x7dd3fc];
+    for (let i = 0; i < 12; i++) {
+      const col = shardColors[i % shardColors.length];
+      const w = 3 + Math.random() * 4;
+      const h = 4 + Math.random() * 5;
+      const shard = new Graphics()
+        .poly([0, -h, w, -1, 1.5, h * 0.7, -w * 0.8, 1.5])
+        .fill({ color: col, alpha: 0.78 })
+        .stroke({ width: 0.8, color: 0xffffff, alpha: 0.85 });
+      shard.position.set(cx + (Math.random() - 0.5) * 20, cy + (Math.random() - 0.5) * 16);
+      shard.rotation = Math.random() * Math.PI * 2;
+      effects.addChild(shard);
+      const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.45;
+      const speed = 85 + Math.random() * 110;
+      iceParticles.push({
+        gfx: shard,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 55,
+        vr: (Math.random() - 0.5) * 18,
+        elapsed: 0,
+        duration: 0.45,
+      });
+    }
+  }
+
+  function spawnMysterySparkleBurst(cx, cy) {
+    const sparkleCols = [0xfde047, 0xfacc15, 0xffffff, 0xa5b4fc];
+    for (let i = 0; i < 10; i++) {
+      const col = sparkleCols[i % sparkleCols.length];
+      const star = new Graphics()
+        .poly([0, -5, 1.5, -1.5, 5, 0, 1.5, 1.5, 0, 5, -1.5, 1.5, -5, 0, -1.5, -1.5])
+        .fill({ color: col, alpha: 0.95 });
+      star.position.set(cx + (Math.random() - 0.5) * 16, cy + (Math.random() - 0.5) * 12);
+      effects.addChild(star);
+      const angle = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.3;
+      const speed = 55 + Math.random() * 70;
+      iceParticles.push({
+        gfx: star,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 35,
+        vr: (Math.random() - 0.5) * 10,
+        elapsed: 0,
+        duration: 0.42,
+      });
+    }
+  }
+
+  function spawnFlyingKeyToLock(startX, startY, lockObj) {
+    const gCellW = innerW / Math.max(1, sim.cols || 32);
+    const gCellH = innerH / Math.max(1, sim.rows || 32);
+    const targetX = boardX + pad + (lockObj.x + lockObj.width / 2) * gCellW;
+    const targetY = boardY + pad + (lockObj.y + lockObj.height / 2) * gCellH;
+
+    const keyView = new Graphics();
+    keyView
+      .ellipse(4, 6, 11, 6.5)
+      .fill({ color: 0x0f172a, alpha: 0.26 })
+      .circle(0, 0, 11)
+      .fill({ color: 0x854d0e, alpha: 0.9 })
+      .stroke({ width: 2.2, color: 0xfde047 })
+      .circle(-4, 0, 4.5)
+      .stroke({ width: 2.4, color: 0xfde047 })
+      .moveTo(0.5, 0)
+      .lineTo(10, 0)
+      .lineTo(10, 4.5)
+      .moveTo(6, 0)
+      .lineTo(6, 3.8)
+      .stroke({ width: 2.4, color: 0xfde047, cap: 'round', join: 'round' });
+    keyView.position.set(startX, startY);
+    effects.addChild(keyView);
+
+    pendingVisualUnlockIds.add(lockObj.id);
+    flyingKeyAnims.push({
+      view: keyView,
+      startX,
+      startY,
+      targetX,
+      targetY,
+      lockObj,
+      elapsed: 0,
+      duration: 0.32,
+    });
   }
 
   function handleBoosterButtonPress(key) {
@@ -828,6 +1077,12 @@ async function boot() {
             showToast(`Need ${coinCost - saveData.coins} more coins!`);
             return;
           }
+          const prevByColor = new Map();
+          for (const tv of trayBucketViews) {
+            const cid = tv._colorId || tv.colorKey;
+            if (!prevByColor.has(cid)) prevByColor.set(cid, []);
+            prevByColor.get(cid).push({ x: tv.x, y: tv.y });
+          }
           const res = sim.applyShufflePowerUp();
           if (res.success) {
             saveData = saveState({
@@ -837,11 +1092,14 @@ async function boot() {
                 ? { ...saveData.boosters, shuffle: Math.max(0, stock - 1) }
                 : saveData.boosters,
             });
+            pendingShuffleFromByColor = prevByColor;
             shuffleBounceTime = 0.2;
             syncHud();
             renderStagingFloor(false);
+            pendingShuffleFromByColor = null;
             updateBoosterBar();
             sfx.playTap();
+            soundFx.triggerHaptic(8);
             showToast(stock > 0 ? 'Shuffled waiting buckets!' : `Shuffled waiting buckets! (-${coinCost} coins)`);
           } else {
             showToast('Need at least 2 waiting buckets to shuffle!');
@@ -936,14 +1194,15 @@ async function boot() {
   // Authored bucket board: render the actual authored grid dimensions
   // and cells (type/value/direction/flags preserved in sim.tray).
   function renderAuthoredBucketBoard(animateFlips = false) {
+    linkedChainViews.length = 0;
     const board = getSimLevel().bucketBoard;
     const bw = board.width;
     const bh = board.height;
-    const availW = 436;
-    const availH = 388;
-    const cellW = Math.min(84, Math.floor(availW / bw));
-    const cellH = Math.min(76, Math.floor(availH / bh));
-    const gap = 6;
+    const availW = 420;
+    const availH = 212;
+    const cellW = Math.min(56, Math.floor(availW / bw));
+    const cellH = Math.min(48, Math.floor(availH / bh));
+    const gap = 4;
     const totalW = bw * (cellW + gap) - gap;
     const originX = Math.max(0, (availW - totalW) / 2);
     const byIndex = new Map();
@@ -954,6 +1213,9 @@ async function boot() {
       ? sim.getBucketEligibilityMap()
       : {};
     const nextEligibleIds = new Set();
+    const nextMysteryIds = new Set();
+    const linkedCellCenters = new Map();
+    let anyMysteryRevealed = false;
 
     for (let i = 0; i < board.cells.length; i++) {
       const cx = originX + (i % bw) * (cellW + gap);
@@ -990,17 +1252,67 @@ async function boot() {
 
       const isEligible = Boolean(eligibilityMap[bucket.cellIndex]);
       if (isEligible) nextEligibleIds.add(bucket.cellIndex);
+      const isMystery = Boolean(bucket.mystery);
+      if (isMystery) nextMysteryIds.add(bucket.cellIndex);
+      const justRevealedMystery = animateFlips && !isMystery && prevMysteryIds.has(bucket.cellIndex);
+      if (justRevealedMystery) anyMysteryRevealed = true;
       const justBecameEligible = animateFlips && isEligible && !prevEligibleIds.has(bucket.cellIndex);
       const initialOrientation = justBecameEligible ? 'inverted' : (isEligible ? 'upright' : 'inverted');
 
-      const view = new HollowFloorTrolleyView(bucket.colorId, initialOrientation, authoredPaletteOverride(bucket.colorId));
-      const s = Math.min(cellW / 72, cellH / 66);
+      const view = new HollowFloorTrolleyView(
+        bucket.colorId,
+        initialOrientation,
+        authoredPaletteOverride(bucket.colorId),
+        isMystery,
+        bucket.iceLayers || 0,
+        Boolean(bucket.hasKey),
+      );
+      const s = Math.min(cellW / 72, cellH / 66) * 0.82;
       view.pivot.set(36, 36);
       view.scale.set(s);
       view._baseScale = s;
       view.position.set(cx + cellW / 2, cy + cellH / 2);
       view._baseX = view.x;
+      view._colorId = bucket.colorId;
       view._shakeTimer = 0;
+      view._revealFlipTimer = justRevealedMystery ? 0.22 : 0;
+
+      const magnetRing = new Graphics()
+        .roundRect(-34, -32, 68, 64, 10)
+        .stroke({ width: 2.6, color: 0x38bdf8 });
+      magnetRing.position.set(36, 36);
+      magnetRing.visible = false;
+      view.addChild(magnetRing);
+      view._magnetRing = magnetRing;
+
+      if (pendingShuffleFromByColor) {
+        const list = pendingShuffleFromByColor.get(bucket.colorId);
+        if (list && list.length > 0) {
+          const from = list.shift();
+          view._shuffleFromX = from.x;
+          view._shuffleFromY = from.y;
+          view._shuffleTargetX = view.x;
+          view._shuffleTargetY = view.y;
+          view._shuffleTweenTimer = 0.24;
+          view.position.set(from.x, from.y);
+          view._baseX = from.x;
+        }
+      }
+      if (justRevealedMystery) {
+        spawnMysterySparkleBurst(TRAY_X + cx + cellW / 2, TRAY_Y + cy + cellH / 2);
+      }
+      view._linkId = bucket.linkId || null;
+      if (bucket.linkId) {
+        if (!linkedCellCenters.has(bucket.linkId)) linkedCellCenters.set(bucket.linkId, []);
+        linkedCellCenters.get(bucket.linkId).push({
+          x: cx + cellW / 2,
+          y: cy + cellH / 2,
+          cx,
+          cy,
+          cellIndex: bucket.cellIndex,
+          view,
+        });
+      }
       if (justBecameEligible) {
         view.setOrientation('upright', true);
       }
@@ -1015,7 +1327,7 @@ async function boot() {
         }
         const liveIdx = sim.tray.findIndex((item) => item && item.cellIndex === bucket.cellIndex);
         if (liveIdx === -1) return;
-        const animateEntry = (seatIdx) => {
+        const animateEntry = (seatIdx, targetBucket = bucket, startCellX = cx, startCellY = cy, useTapSquash = false) => {
           const seat = sim.belt[seatIdx];
           const slotCount = Math.max(1, sim.beltCapacity || 5);
           const minGap = 0.7 / slotCount;
@@ -1034,15 +1346,36 @@ async function boot() {
             }
           }
           seat._beltPos = entryPos;
-          const flyView = new TrackTrolleyCartView(bucket.colorId, authoredPaletteOverride(bucket.colorId));
-          const startX = 52 + cx + cellW / 2 - 59;
-          const startY = 494 + cy + cellH / 2 - 28;
+          const flyView = new TrackTrolleyCartView(targetBucket.colorId, authoredPaletteOverride(targetBucket.colorId));
+          flyView.scale.set(0.58);
+          const startX = TRAY_X + startCellX + cellW / 2 - 42;
+          const startY = TRAY_Y + startCellY + cellH / 2 - 22;
           flyView.position.set(startX, startY);
+          let squashView = null;
+          if (useTapSquash) {
+            squashView = new HollowFloorTrolleyView(
+              targetBucket.colorId,
+              'upright',
+              authoredPaletteOverride(targetBucket.colorId),
+              false,
+              0,
+              Boolean(targetBucket.hasKey),
+            );
+            squashView.pivot.set(36, 36);
+            squashView.scale.set(s);
+            squashView._baseScale = s;
+            squashView.position.set(TRAY_X + startCellX + cellW / 2, TRAY_Y + startCellY + cellH / 2);
+            effects.addChild(squashView);
+            flyView.visible = false;
+          }
           effects.addChild(flyView);
-          beltEntryAnims.set(`authored-seat-${seatIdx}-${bucket.cellIndex}`, {
+          beltEntryAnims.set(`authored-seat-${seatIdx}-${targetBucket.cellIndex}`, {
             startX,
             startY,
             flyView,
+            squashView,
+            anticipationElapsed: 0,
+            anticipationDuration: useTapSquash ? 0.08 : 0,
             elapsed: 0,
             duration: 0.22,
           });
@@ -1058,6 +1391,10 @@ async function boot() {
             showToast(`Need ${magnetCost - saveData.coins} more coins!`);
             return;
           }
+          const wasMystery = Boolean(bucket.mystery);
+          const magnetPartner = bucket.linkId
+            ? sim.tray.find((item) => item && item.cellIndex !== bucket.cellIndex && item.linkId === bucket.linkId)
+            : null;
           if (typeof sim.sendBucketViaMagnet === 'function' && sim.sendBucketViaMagnet(liveIdx)) {
             magnetTargetMode = false;
             saveData = saveState({
@@ -1069,12 +1406,39 @@ async function boot() {
             });
             const seatIdx = sim.belt.findIndex((seat) => seat && seat.bucket && seat.bucket.cellIndex === bucket.cellIndex);
             if (seatIdx !== -1) {
-              const entryPos = animateEntry(seatIdx);
-              spawnMagnetPulse(-56 + entryPos * (LOGICAL_W + 32) + 59, 392, 0x38bdf8);
+              const entryPos = animateEntry(seatIdx, bucket, cx, cy, false);
+              spawnMagnetPulse(-56 + entryPos * (LOGICAL_W + 32) + 59 * BELT_CART_SCALE, BELT_PULSE_Y, 0x38bdf8);
+            }
+            if (magnetPartner) {
+              const pcx = originX + (magnetPartner.boardX % bw) * (cellW + gap);
+              const pcy = magnetPartner.boardY * (cellH + gap);
+              const midSnapX = TRAY_X + ((cx + pcx) * 0.5 + cellW * 0.5);
+              const midSnapY = TRAY_Y + ((cy + pcy) * 0.5 + cellH * 0.5);
+              spawnLinkSnapSparks(midSnapX, midSnapY);
             }
             dismissOnboarding();
             syncHud();
             sfx.playClear();
+            if (wasMystery) {
+              soundFx.setMuted(!saveData.soundEnabled);
+              soundFx.playMysteryRevealChime();
+            }
+            if (Array.isArray(sim.lastIceCracks) && sim.lastIceCracks.length > 0) {
+              soundFx.setMuted(!saveData.soundEnabled);
+              soundFx.playIceShatter();
+              for (const crack of sim.lastIceCracks) {
+                const scx = TRAY_X + originX + crack.boardX * (cellW + gap) + cellW / 2;
+                const scy = TRAY_Y + crack.boardY * (cellH + gap) + cellH / 2;
+                spawnIceShatterBurst(scx, scy);
+              }
+              sim.lastIceCracks = [];
+            }
+            if (Array.isArray(sim.lastUnlockedPictureLocks) && sim.lastUnlockedPictureLocks.length > 0) {
+              for (const lk of sim.lastUnlockedPictureLocks) {
+                spawnFlyingKeyToLock(TRAY_X + cx + cellW / 2, TRAY_Y + cy + cellH / 2, lk);
+              }
+              sim.lastUnlockedPictureLocks = [];
+            }
             renderStagingFloor(true);
             updateSlotPillLabel();
             updateBoosterBar();
@@ -1085,34 +1449,110 @@ async function boot() {
           return;
         }
 
+        const partnerBeforeDispatch = bucket.linkId
+          ? sim.tray.find((item) => item && item.cellIndex !== bucket.cellIndex && item.linkId === bucket.linkId)
+          : null;
         if (sim.sendBucketToBelt(liveIdx)) {
           const seatIdx = sim.belt.findIndex((seat) => seat && seat.bucket && seat.bucket.cellIndex === bucket.cellIndex);
           if (seatIdx !== -1) {
-            animateEntry(seatIdx);
+            animateEntry(seatIdx, bucket, cx, cy, true);
+          }
+          if (partnerBeforeDispatch) {
+            const pSeatIdx = sim.belt.findIndex(
+              (seat) => seat && seat.bucket && seat.bucket.cellIndex === partnerBeforeDispatch.cellIndex,
+            );
+            if (pSeatIdx !== -1) {
+              const pcx = originX + (partnerBeforeDispatch.boardX % bw) * (cellW + gap);
+              const pcy = partnerBeforeDispatch.boardY * (cellH + gap);
+              animateEntry(pSeatIdx, partnerBeforeDispatch, pcx, pcy, true);
+            }
           }
           dismissOnboarding();
           sfx.playTap();
+          soundFx.setMuted(!saveData.soundEnabled);
+          soundFx.triggerHaptic(8);
+          if (Array.isArray(sim.lastIceCracks) && sim.lastIceCracks.length > 0) {
+            soundFx.setMuted(!saveData.soundEnabled);
+            soundFx.playIceShatter();
+            soundFx.triggerHaptic(18);
+            for (const crack of sim.lastIceCracks) {
+              const scx = TRAY_X + originX + crack.boardX * (cellW + gap) + cellW / 2;
+              const scy = TRAY_Y + crack.boardY * (cellH + gap) + cellH / 2;
+              spawnIceShatterBurst(scx, scy);
+            }
+            sim.lastIceCracks = [];
+          }
+          if (Array.isArray(sim.lastUnlockedPictureLocks) && sim.lastUnlockedPictureLocks.length > 0) {
+            for (const lk of sim.lastUnlockedPictureLocks) {
+              spawnFlyingKeyToLock(TRAY_X + cx + cellW / 2, TRAY_Y + cy + cellH / 2, lk);
+            }
+            sim.lastUnlockedPictureLocks = [];
+          }
           renderStagingFloor(true);
           updateSlotPillLabel();
         } else {
+          const reason = sim.lastBlockedTap?.reason;
           const isBeltFull = getOccupiedBeltCount() >= sim.beltCapacity;
-          if (!isBeltFull) {
+          const isFrozen = reason === 'frozen';
+          const isNeed2Slots = reason === 'need_2_slots';
+          const isLinkedBlocked = reason === 'linked_blocked';
+          const isPuffer = reason === 'puffer_fish';
+          if (isPuffer && typeof sim.tapPufferFish === 'function') {
+            const res = sim.tapPufferFish();
+            if (res.hit) {
+              soundFx.setMuted(!saveData.soundEnabled);
+              soundFx.playPufferBoing();
+              if (res.chasedAway) {
+                launchPufferExitAnim(pufferSprite);
+                showToast('Puffer Fish shooed away!');
+                renderStagingFloor(true);
+              } else {
+                _pufferBounceTimer = 0.22;
+                renderStagingFloor(false);
+                showToast('Tap again to shoo!');
+              }
+              return;
+            }
+          }
+          if (isNeed2Slots || isLinkedBlocked) {
+            for (const tv of trayBucketViews) {
+              if (tv._linkId === bucket.linkId) {
+                tv._shakeTimer = 0.25;
+              }
+            }
+            soundFx.setMuted(!saveData.soundEnabled);
+            soundFx.playBlockedThud();
+            soundFx.triggerHaptic(25);
+          } else if (!isBeltFull) {
             view._shakeTimer = 0.25;
             soundFx.setMuted(!saveData.soundEnabled);
             soundFx.playBlockedThud();
+            soundFx.triggerHaptic(25);
           }
-          showToast(isBeltFull ? 'Conveyor full!' : 'Bucket blocked!');
+          showToast(
+            isNeed2Slots
+              ? 'Need 2 belt slots!'
+              : isLinkedBlocked
+                ? 'Partner bucket blocked!'
+                : isBeltFull
+                  ? 'Conveyor full!'
+                  : isFrozen
+                    ? 'Frozen! Clear adjacent bucket to crack ice.'
+                    : 'Bucket blocked!',
+          );
         }
       });
       stagingGrid.addChild(view);
 
-      // Direction preserved visually (rotation only; semantics Unknown).
-      const arrow = new Graphics();
-      const a = bucket.direction * (Math.PI / 2);
-      arrow.poly([-4, -3, 5, 0, -4, 3]).fill(0xffffff);
-      arrow.position.set(cx + cellW - 10, cy + 10);
-      arrow.rotation = a;
-      stagingGrid.addChild(arrow);
+      if (isDebugMode) {
+        // Direction preserved visually (rotation only; semantics Unknown).
+        const arrow = new Graphics();
+        const a = bucket.direction * (Math.PI / 2);
+        arrow.poly([-4, -3, 5, 0, -4, 3]).fill(0xffffff);
+        arrow.position.set(cx + cellW - 10, cy + 10);
+        arrow.rotation = a;
+        stagingGrid.addChild(arrow);
+      }
 
       const flagLetters = [
         bucket.flags?.isLock ? 'L' : '',
@@ -1122,7 +1562,7 @@ async function boot() {
         bucket.flags?.isMix ? 'M' : '',
         bucket.cellType != null && bucket.cellType !== 1 ? `t${bucket.cellType}` : '',
       ].filter(Boolean).join(' ');
-      if (flagLetters) {
+      if (isDebugMode && flagLetters) {
         const flagText = new Text({
           text: flagLetters,
           style: new TextStyle({ fontFamily: DS_FONTS.mono, fontSize: 10, fontWeight: '700', fill: 0xffffff, stroke: { color: 0x0f172a, width: 2 } }),
@@ -1131,7 +1571,114 @@ async function boot() {
         stagingGrid.addChild(flagText);
       }
     }
+    for (const [, pts] of linkedCellCenters.entries()) {
+      if (pts.length < 2) continue;
+      const a = pts[0];
+      const b = pts[1];
+      const isHorizontal = Math.abs(a.y - b.y) < 4;
+      const ayOff = isHorizontal ? -5 : 0;
+      const byOff = isHorizontal ? -5 : 0;
+      const chainGfx = new Graphics();
+      drawLinkChain(chainGfx, a.x, a.y + ayOff, b.x, b.y + byOff);
+      stagingGrid.addChild(chainGfx);
+      linkedChainViews.push({
+        gfx: chainGfx,
+        viewA: a.view,
+        viewB: b.view,
+        ayOff,
+        byOff,
+        wasShaking: false,
+      });
+    }
+
+    pufferSprite = null;
+    if (sim.pufferFish && sim.pufferState?.active) {
+      const px = originX + sim.pufferState.boardX * (cellW + gap) + cellW / 2;
+      const py = sim.pufferState.boardY * (cellH + gap) + cellH / 2 - 4;
+      const pf = new Container();
+      pf.position.set(px, py);
+      const pfScale = Math.min(cellW / 56, cellH / 48) * 0.78;
+      pf.scale.set(pfScale);
+      pf._baseScale = pfScale;
+      pufferBaseY = py;
+      pf.eventMode = 'static';
+      pf.cursor = 'pointer';
+
+      // Fluttering side fins
+      const leftFin = new Graphics().ellipse(-19, 2, 5.5, 3.5).fill(0xfdba74).stroke({ width: 1.2, color: 0x9a3412 });
+      const rightFin = new Graphics().ellipse(19, 2, 5.5, 3.5).fill(0xfdba74).stroke({ width: 1.2, color: 0x9a3412 });
+      pf._leftFin = leftFin;
+      pf._rightFin = rightFin;
+
+      const body = new Graphics();
+      // Directional cast shadow (+4, +6, alpha 0.26)
+      body.ellipse(4, 18, 16, 4.8).fill({ color: 0x0f172a, alpha: 0.26 });
+      // Spikes around perimeter
+      const spikeCount = 12;
+      for (let s = 0; s < spikeCount; s++) {
+        const ang = (Math.PI * 2 * s) / spikeCount;
+        const x1 = Math.cos(ang - 0.16) * 16;
+        const y1 = Math.sin(ang - 0.16) * 14;
+        const x2 = Math.cos(ang) * 24;
+        const y2 = Math.sin(ang) * 21.5;
+        const x3 = Math.cos(ang + 0.16) * 16;
+        const y3 = Math.sin(ang + 0.16) * 14;
+        body.poly([x1, y1, x2, y2, x3, y3]).fill(0xea580c).stroke({ width: 1.1, color: 0x7c2d12 });
+      }
+      // Shaded gradient body & cream belly
+      body.ellipse(0, 0, 18.5, 16.5).fill(0xc2410c).stroke({ width: 2, color: 0x7c2d12 });
+      body.ellipse(-1, -1.5, 16.5, 14).fill(0xf97316);
+      body.ellipse(-4, -6, 9, 5).fill({ color: 0xfdba74, alpha: 0.65 });
+      body.ellipse(0, 5.5, 13, 7.5).fill(0xfef3c7);
+      // Top-left specular rim arc & bottom-right inner AO
+      body.arc(0, 0, 15.5, Math.PI * 1.05, Math.PI * 1.55).stroke({ width: 1.8, color: 0xffffff, alpha: 0.42, cap: 'round' });
+      body.arc(0, 0, 15.5, Math.PI * 0.08, Math.PI * 0.45).stroke({ width: 2.2, color: 0x7c2d12, alpha: 0.25, cap: 'round' });
+      // Glossy expressive eyes with catchlights
+      body.circle(-6, -3, 4.8).fill(0xffffff).stroke({ width: 1.2, color: 0x1e293b });
+      body.circle(6, -3, 4.8).fill(0xffffff).stroke({ width: 1.2, color: 0x1e293b });
+      body.circle(-5.5, -2.8, 2.2).fill(0x0f172a);
+      body.circle(5.5, -2.8, 2.2).fill(0x0f172a);
+      body.circle(-6.5, -4, 0.9).fill(0xffffff);
+      body.circle(4.5, -4, 0.9).fill(0xffffff);
+      // Puckered mouth
+      body.circle(0, 4.5, 2.4).fill(0x7c2d12);
+      // Tap badge
+      body.circle(13, -12, 8.5).fill(0xef4444).stroke({ width: 1.6, color: 0xffffff });
+      const tapTxt = new Text({
+        text: String(sim.pufferState.tapsRemaining || 2),
+        style: new TextStyle({ fontFamily: DS_FONTS.mono, fontSize: 10.5, fontWeight: '800', fill: 0xffffff }),
+      });
+      tapTxt.anchor.set(0.5);
+      tapTxt.position.set(13, -12);
+      pf.addChild(leftFin, rightFin, body, tapTxt);
+
+      pf.on('pointerdown', () => {
+        if (activeModal || activeFlowScreen || sim.state !== 'playing') return;
+        const res = sim.tapPufferFish();
+        if (!res.hit) return;
+        soundFx.setMuted(!saveData.soundEnabled);
+        soundFx.playPufferBoing();
+        if (res.chasedAway) {
+          launchPufferExitAnim(pf);
+          showToast('Puffer Fish shooed away!');
+          renderStagingFloor(true);
+        } else {
+          _pufferBounceTimer = 0.22;
+          tapTxt.text = String(res.tapsRemaining);
+          showToast('Tap again to shoo!');
+        }
+      });
+
+      pufferSprite = pf;
+      stagingGrid.addChild(pf);
+    }
+
     prevEligibleIds = nextEligibleIds;
+    prevMysteryIds = nextMysteryIds;
+    if (anyMysteryRevealed) {
+      soundFx.setMuted(!saveData.soundEnabled);
+      soundFx.playMysteryRevealChime();
+    }
   }
 
   function renderStagingFloor(animateFlips = false) {
@@ -1230,6 +1777,11 @@ async function boot() {
     }
 
     prevEligibleIds = nextEligibleIds;
+    prevMysteryIds = nextMysteryIds;
+    if (anyMysteryRevealed) {
+      soundFx.setMuted(!saveData.soundEnabled);
+      soundFx.playMysteryRevealChime();
+    }
   }
 
   function syncHud() {
@@ -1404,7 +1956,7 @@ async function boot() {
   }
 
   function showOnboardingIfFirstRun() {
-    if (isAuthoredMode) return; // authored banner explains the preview limits
+    if (isStudioPreview || isAuthoredMode) return; // authored banner explains the preview limits
     if (saveData.onboardingSeen || currentLevelIndex !== 0 || onboardingCard) return;
     const cardW = 468;
     const cardH = 124;
@@ -1449,6 +2001,7 @@ async function boot() {
     showFlowScreen(
       new LevelProgressionMapScreen({
         saveData,
+        showStars: !isAuthoredMode,
         width: LOGICAL_W,
         height: LOGICAL_H,
         onSelectLevel: (idx) => handleSelectLevel(idx),
@@ -1502,25 +2055,14 @@ async function boot() {
     }
   }
 
-  function loadLevel(index) {
-    currentLevelIndex = index;
-    extraSlotsBought = 0;
-    clearTargetMode = false;
-    magnetTargetMode = false;
-    if (isAuthoredMode) {
-      const level = getAuthoredLevelByIndex0(currentLevelIndex);
-      if (!level.isAuthored || !Array.isArray(level.customGrid)) {
-        throw new Error(`Authored campaign level ${currentLevelIndex + 1} is invalid; refusing procedural fallback.`);
-      }
-      sim = createSimulation(level);
-    } else {
-      sim = createSimulation(getRegisteredLevel(currentLevelIndex));
-    }
-    terminalGuard.reset(sim);
-    const simLevel = getSimLevel();
+  function applyLoadedLevel(simLevel) {
     rebuildSandHashTable(sim.cols, sim.rows);
     sandDirty = true;
-    levelText.text = isAuthoredMode ? `Level ${simLevel.campaignIndex}` : `Level ${simLevel.id}`;
+    levelText.text = simLevel?.name && isStudioPreview
+      ? simLevel.name
+      : isAuthoredMode
+        ? `Level ${simLevel.campaignIndex ?? simLevel.id}`
+        : `Level ${simLevel.id}`;
     authoredBanner.visible = Boolean(sim.isAuthored && sim.state === 'authored-preview');
     slotConfirmTimer = 0;
     updateSlotPillLabel();
@@ -1555,8 +2097,69 @@ async function boot() {
       pr.gfx.destroy();
     }
     pulseRings.length = 0;
+    for (const ip of iceParticles) {
+      if (ip.gfx.parent) ip.gfx.parent.removeChild(ip.gfx);
+      ip.gfx.destroy();
+    }
+    iceParticles.length = 0;
+    for (const fk of flyingKeyAnims) {
+      if (fk.view.parent) fk.view.parent.removeChild(fk.view);
+      fk.view.destroy({ children: true });
+    }
+    flyingKeyAnims.length = 0;
+    for (const pe of pufferExitAnims) {
+      if (pe.view.parent) pe.view.parent.removeChild(pe.view);
+      pe.view.destroy({ children: true });
+    }
+    pufferExitAnims.length = 0;
+    linkedChainViews.length = 0;
+    for (const cc of comboCallouts) {
+      if (cc.view.parent) cc.view.parent.removeChild(cc.view);
+      cc.view.destroy();
+    }
+    comboCallouts.length = 0;
+    completionCombo = 0;
+    lastCompletionTime = -99;
+    finaleGlowFrame.visible = false;
+    _pufferDropTimer = 0;
+    pendingVisualUnlockIds.clear();
     shuffleBounceTime = 0;
     streamParticles.length = 0;
+    renderStagingFloor(true);
+    syncHud();
+    renderSand();
+  }
+
+  function loadCustomPreviewLevel(rawLevel) {
+    if (!rawLevel || !Array.isArray(rawLevel.customGrid)) return;
+    extraSlotsBought = 0;
+    clearTargetMode = false;
+    magnetTargetMode = false;
+    const previewLevel = {
+      ...structuredClone(rawLevel),
+      isCustom: true,
+    };
+    sim = createSimulation(previewLevel);
+    terminalGuard.reset(sim);
+    applyLoadedLevel(getSimLevel());
+  }
+
+  function loadLevel(index) {
+    currentLevelIndex = index;
+    extraSlotsBought = 0;
+    clearTargetMode = false;
+    magnetTargetMode = false;
+    if (isAuthoredMode) {
+      const level = getAuthoredOrCustomLevelByIndex0(currentLevelIndex);
+      if ((!level.isAuthored && !level.isCustom) || !Array.isArray(level.customGrid)) {
+        throw new Error(`Authored campaign level ${currentLevelIndex + 1} is invalid; refusing procedural fallback.`);
+      }
+      sim = createSimulation(level);
+    } else {
+      sim = createSimulation(getRegisteredLevel(currentLevelIndex));
+    }
+    terminalGuard.reset(sim);
+    applyLoadedLevel(getSimLevel());
     streamGfx.clear();
     shakeTrauma = 0;
     slotShakeTime = 0;
@@ -1580,6 +2183,7 @@ async function boot() {
       }
     }
     prevEligibleIds = new Set();
+    prevMysteryIds = new Set();
     renderStagingFloor(false);
     renderSand();
   }
@@ -1631,33 +2235,124 @@ async function boot() {
       const emptyAbgr = packAbgr(0x3d4048, 1);
       const abgrCache = new Map();
       const grid = sim.caGrid;
-      const total = sim.cols * sim.rows;
-      for (let i = 0; i < total; i++) {
-        const caVal = grid[i];
-        if (caVal === 0) {
-          sandUint32[i] = emptyAbgr;
-          continue;
+      const cols = sim.cols;
+      const rows = sim.rows;
+      for (let y = 0; y < rows; y++) {
+        const rowOff = y * cols;
+        const isTopBorder = y === 0;
+        const isBotBorder = y === rows - 1;
+        for (let x = 0; x < cols; x++) {
+          const i = rowOff + x;
+          const caVal = grid[i];
+          if (caVal === 0) {
+            sandUint32[i] = emptyAbgr;
+            continue;
+          }
+          const rimBit = ((y > 0 && grid[i - cols] === 0) || (x > 0 && grid[i - 1] === 0)) ? 1 : 0;
+          const shadowBit = ((y < rows - 1 && grid[i + cols] === 0) || (x < cols - 1 && grid[i + 1] === 0)) ? 2 : 0;
+          const borderBit = (isTopBorder || isBotBorder || x === 0 || x === cols - 1) ? 4 : 0;
+          const lightBits = rimBit | shadowBit | borderBit;
+          const h = sandHashTable[i];
+          const bucket = h < 0.14 ? 0 : h > 0.86 ? 2 : 1;
+          const cacheKey = (caVal << 5) | (lightBits << 2) | bucket;
+          let abgr = abgrCache.get(cacheKey);
+          if (abgr === undefined) {
+            const colorId = sim._caPalette[caVal];
+            const c = COLORS[colorId] || (paletteRgb ? paletteRgb[Number(String(colorId).replace(/^c/, ''))] : null);
+            const hex = c ? c.hex : 0xf5b700;
+            const hashMul = bucket === 0 ? 0.94 : bucket === 2 ? 1.06 : 1;
+            const dirMul = 1 + (rimBit ? 0.14 : 0) - (shadowBit ? 0.16 : 0) - (borderBit ? 0.10 : 0);
+            abgr = packAbgr(hex, hashMul * dirMul);
+            abgrCache.set(cacheKey, abgr);
+          }
+          sandUint32[i] = abgr;
         }
-        const h = sandHashTable[i];
-        const bucket = h < 0.14 ? 0 : h > 0.86 ? 2 : 1;
-        const cacheKey = (caVal << 2) | bucket;
-        let abgr = abgrCache.get(cacheKey);
-        if (abgr === undefined) {
-          const colorId = sim._caPalette[caVal];
-          const c = COLORS[colorId] || (paletteRgb ? paletteRgb[Number(String(colorId).replace(/^c/, ''))] : null);
-          const hex = c ? c.hex : 0xf5b700;
-          const mul = bucket === 0 ? 0.94 : bucket === 2 ? 1.06 : 1;
-          abgr = packAbgr(hex, mul);
-          abgrCache.set(cacheKey, abgr);
-        }
-        sandUint32[i] = abgr;
       }
       sandOffscreenCtx.putImageData(sandImageData, 0, 0);
-      sandCtx.imageSmoothingEnabled = false;
+      sandCtx.imageSmoothingEnabled = true;
+      sandCtx.imageSmoothingQuality = 'high';
       sandCtx.clearRect(0, 0, innerW, innerH);
       sandCtx.drawImage(sandOffscreenCanvas, 0, 0, innerW, innerH);
+      drawPictureLocksOnSandCtx();
       sandTexture.source.update();
       return;
+    }
+
+    function drawPictureLocksOnSandCtx() {
+      const locks = sim.pictureLocks;
+      if (!Array.isArray(locks) || locks.length === 0) return;
+      const cw = innerW / Math.max(1, sim.cols);
+      const ch = innerH / Math.max(1, sim.rows);
+      for (const lock of locks) {
+        if (!lock || (lock.unlocked && !pendingVisualUnlockIds.has(lock.id))) continue;
+        const rx = lock.x * cw;
+        const ry = lock.y * ch;
+        const rw = lock.width * cw;
+        const rh = lock.height * ch;
+        sandCtx.save();
+        // Frosted glass vault fill
+        const grad = sandCtx.createLinearGradient(rx, ry, rx + rw, ry + rh);
+        grad.addColorStop(0, 'rgba(226, 232, 240, 0.45)');
+        grad.addColorStop(0.5, 'rgba(148, 163, 184, 0.36)');
+        grad.addColorStop(1, 'rgba(100, 116, 139, 0.44)');
+        sandCtx.fillStyle = grad;
+        sandCtx.fillRect(rx, ry, rw, rh);
+        // Metallic bevel frame
+        sandCtx.strokeStyle = '#475569';
+        sandCtx.lineWidth = 3.5;
+        sandCtx.strokeRect(rx + 1.5, ry + 1.5, Math.max(1, rw - 3), Math.max(1, rh - 3));
+        sandCtx.strokeStyle = '#e2e8f0';
+        sandCtx.lineWidth = 1.5;
+        sandCtx.strokeRect(rx + 3, ry + 3, Math.max(1, rw - 6), Math.max(1, rh - 6));
+        // Crossed steel chains
+        sandCtx.beginPath();
+        sandCtx.moveTo(rx + 4, ry + 4);
+        sandCtx.lineTo(rx + rw - 4, ry + rh - 4);
+        sandCtx.moveTo(rx + rw - 4, ry + 4);
+        sandCtx.lineTo(rx + 4, ry + rh - 4);
+        sandCtx.strokeStyle = '#475569';
+        sandCtx.lineWidth = 4;
+        sandCtx.stroke();
+        sandCtx.strokeStyle = '#cbd5e1';
+        sandCtx.lineWidth = 2;
+        sandCtx.stroke();
+        // 4 brass corner rivets
+        const rivets = [
+          [rx + 7, ry + 7],
+          [rx + rw - 7, ry + 7],
+          [rx + 7, ry + rh - 7],
+          [rx + rw - 7, ry + rh - 7],
+        ];
+        for (const [rvx, rvy] of rivets) {
+          sandCtx.beginPath();
+          sandCtx.arc(rvx, rvy, 2.8, 0, Math.PI * 2);
+          sandCtx.fillStyle = '#facc15';
+          sandCtx.fill();
+          sandCtx.strokeStyle = '#854d0e';
+          sandCtx.lineWidth = 1;
+          sandCtx.stroke();
+        }
+        // Central brass padlock
+        const cx = rx + rw / 2;
+        const cy = ry + rh / 2;
+        sandCtx.strokeStyle = '#e2e8f0';
+        sandCtx.lineWidth = 3;
+        sandCtx.beginPath();
+        sandCtx.arc(cx, cy - 5, 6, Math.PI, 0);
+        sandCtx.stroke();
+        sandCtx.fillStyle = '#f59e0b';
+        sandCtx.strokeStyle = '#854d0e';
+        sandCtx.lineWidth = 1.8;
+        sandCtx.fillRect(cx - 9, cy - 4, 18, 14);
+        sandCtx.strokeRect(cx - 9, cy - 4, 18, 14);
+        sandCtx.fillStyle = '#fde047';
+        sandCtx.fillRect(cx - 7, cy - 2, 5, 10);
+        sandCtx.fillStyle = '#1e293b';
+        sandCtx.beginPath();
+        sandCtx.arc(cx, cy + 2, 2, 0, Math.PI * 2);
+        sandCtx.fill();
+        sandCtx.restore();
+      }
     }
 
     if (sandCanvas.width !== innerW || sandCanvas.height !== innerH) {
@@ -1779,16 +2474,16 @@ async function boot() {
         if (v._seatIndex === ev.seatIndex) {
           const anim = beltEntryAnims.get(id);
           liveView = anim?.flyView || v;
-          targetY = anim?.flyView ? anim.flyView.y + 22 : 366 + v.y + 22;
+          targetY = anim?.flyView ? anim.flyView.y + 22 : BELT_CART_Y + v.y + 22;
           break;
         }
       }
       if (liveView) {
-        targetX = liveView.x + 59;
+        targetX = liveView.x + 59 * (liveView.scale?.x ?? BELT_CART_SCALE);
       } else {
         const slotCount = Math.max(1, sim.beltCapacity || 5);
         const pos = ((ev.seatIndex / slotCount) + elapsedTime * 0.14) % 1;
-        targetX = -56 + pos * (LOGICAL_W + 32) + 59;
+        targetX = -56 + pos * (LOGICAL_W + 32) + 59 * BELT_CART_SCALE;
       }
       // Pour straight down from the bottom edge directly above the bucket when under the board
       const minBoardX = boardX + pad + 8;
@@ -1839,44 +2534,56 @@ async function boot() {
   // Load initial level first, then show LoadingScreen on top until assets & min duration complete
   syncHud();
   loadLevel(currentLevelIndex);
-  const loadingScreen = new LoadingScreen('v2.4.0');
-  await showFlowScreen(loadingScreen, false);
-  const preloadUrls = [
-    '/images/loading_sand_loop_bg.png',
-  ];
-  let loadedAssets = 0;
-  let assetsReady = false;
-  let visualProgress = 0.15;
-  loadingScreen.setProgress(visualProgress);
 
-  Promise.allSettled(
-    preloadUrls.map((url) =>
-      Assets.load(url).finally(() => {
-        loadedAssets++;
-      }),
-    ),
-  ).finally(() => {
-    assetsReady = true;
-  });
-
-  let loadElapsed = 0;
-  const loadTicker = (ticker) => {
-    const dt = Math.min(ticker.deltaMS / 1000, 0.05);
-    loadElapsed += dt;
-    const minDurationReady = loadElapsed >= 0.75;
-    const targetProgress = assetsReady && minDurationReady ? 1 : Math.min(0.9, 0.15 + 0.75 * (loadElapsed / 0.75));
-    visualProgress += (targetProgress - visualProgress) * Math.min(1, dt * 8);
-    if (assetsReady && minDurationReady && visualProgress > 0.985) {
-      visualProgress = 1;
+  if (isStudioPreview && typeof window !== 'undefined') {
+    window.addEventListener('message', (event) => {
+      const data = event?.data;
+      if (!data || data.type !== 'STUDIO_LOAD_PREVIEW_LEVEL' || !data.level) return;
+      loadCustomPreviewLevel(data.level);
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'STUDIO_PREVIEW_READY' }, '*');
     }
+  } else {
+    const loadingScreen = new LoadingScreen('v2.4.0');
+    await showFlowScreen(loadingScreen, false);
+    const preloadUrls = [
+      '/images/loading_sand_loop_bg.png',
+    ];
+    let loadedAssets = 0;
+    let assetsReady = false;
+    let visualProgress = 0.15;
     loadingScreen.setProgress(visualProgress);
-    if (assetsReady && minDurationReady && visualProgress >= 1) {
-      app.ticker.remove(loadTicker);
-      clearFlowScreen();
-      showOnboardingIfFirstRun();
-    }
-  };
-  app.ticker.add(loadTicker);
+
+    Promise.allSettled(
+      preloadUrls.map((url) =>
+        Assets.load(url).finally(() => {
+          loadedAssets++;
+        }),
+      ),
+    ).finally(() => {
+      assetsReady = true;
+    });
+
+    let loadElapsed = 0;
+    const loadTicker = (ticker) => {
+      const dt = Math.min(ticker.deltaMS / 1000, 0.05);
+      loadElapsed += dt;
+      const minDurationReady = loadElapsed >= 0.75;
+      const targetProgress = assetsReady && minDurationReady ? 1 : Math.min(0.9, 0.15 + 0.75 * (loadElapsed / 0.75));
+      visualProgress += (targetProgress - visualProgress) * Math.min(1, dt * 8);
+      if (assetsReady && minDurationReady && visualProgress > 0.985) {
+        visualProgress = 1;
+      }
+      loadingScreen.setProgress(visualProgress);
+      if (assetsReady && minDurationReady && visualProgress >= 1) {
+        app.ticker.remove(loadTicker);
+        clearFlowScreen();
+        showOnboardingIfFirstRun();
+      }
+    };
+    app.ticker.add(loadTicker);
+  }
 
   app.ticker.add((ticker) => {
     const dt = Math.min(ticker.deltaMS / 1000, 0.05);
@@ -1928,13 +2635,124 @@ async function boot() {
       activeModal.update(dt);
     }
 
+    const showMagnetHighlight = Boolean(magnetTargetMode && sim.state === 'playing' && !activeModal && !activeFlowScreen);
     for (const tv of trayBucketViews) {
       if (typeof tv.update === 'function') tv.update(dt);
+      if (tv._magnetRing) {
+        tv._magnetRing.visible = showMagnetHighlight;
+        if (showMagnetHighlight) {
+          tv._magnetRing.alpha = 0.45 + 0.45 * Math.sin(elapsedTime * 6.5);
+          tv._magnetRing.tint = Math.sin(elapsedTime * 6.5) >= 0 ? 0xffffff : 0xfde047;
+        }
+      }
+      if (tv._shuffleTweenTimer > 0) {
+        tv._shuffleTweenTimer = Math.max(0, tv._shuffleTweenTimer - dt);
+        const sp = 1 - tv._shuffleTweenTimer / 0.24;
+        const ease = 1 - Math.pow(1 - sp, 3);
+        tv.x = tv._shuffleFromX + (tv._shuffleTargetX - tv._shuffleFromX) * ease;
+        tv.y = tv._shuffleFromY + (tv._shuffleTargetY - tv._shuffleFromY) * ease - Math.sin(sp * Math.PI) * 10;
+        tv._baseX = tv.x;
+        if (tv._shuffleTweenTimer <= 0) {
+          tv.x = tv._shuffleTargetX;
+          tv.y = tv._shuffleTargetY;
+          tv._baseX = tv._shuffleTargetX;
+        }
+      }
+      if (tv._revealFlipTimer > 0) {
+        tv._revealFlipTimer = Math.max(0, tv._revealFlipTimer - dt);
+        const progress = 1 - tv._revealFlipTimer / 0.22;
+        const popScale = 1 + 0.26 * Math.sin(progress * Math.PI);
+        const flipX = Math.max(0.08, Math.abs(Math.cos(progress * Math.PI)));
+        const base = tv._baseScale || 1;
+        tv.scale.set(base * flipX * popScale, base * popScale);
+      } else if (Number.isFinite(tv._baseScale)) {
+        tv.scale.set(tv._baseScale);
+      }
       if (tv._shakeTimer > 0) {
         tv._shakeTimer = Math.max(0, tv._shakeTimer - dt);
         tv.x = tv._baseX + Math.sin((0.25 - tv._shakeTimer) * 60) * 5 * (tv._shakeTimer / 0.25);
       } else if (Number.isFinite(tv._baseX)) {
         tv.x = tv._baseX;
+      }
+    }
+
+    for (const lc of linkedChainViews) {
+      if (!lc.gfx || lc.gfx.destroyed || !lc.viewA || !lc.viewB) continue;
+      const shaking = lc.viewA._shakeTimer > 0 || lc.viewB._shakeTimer > 0;
+      if (shaking || lc.wasShaking) {
+        drawLinkChain(lc.gfx, lc.viewA.x, lc.viewA.y + lc.ayOff, lc.viewB.x, lc.viewB.y + lc.byOff);
+        lc.wasShaking = shaking;
+      }
+    }
+
+    if (pufferSprite && !pufferSprite.destroyed && pufferSprite.parent) {
+      const nowMs = performance.now();
+      const pfBase = pufferSprite._baseScale || 0.78;
+      if (_pufferDropTimer > 0) {
+        _pufferDropTimer = Math.max(0, _pufferDropTimer - dt);
+        const p = 1 - _pufferDropTimer / 0.28;
+        const easeOut = 1 - Math.pow(1 - p, 3);
+        pufferSprite.y = pufferBaseY - 46 * (1 - easeOut);
+        const sy = p < 0.55
+          ? 0.7 + 0.45 * (p / 0.55)
+          : 1.15 - 0.15 * ((p - 0.55) / 0.45);
+        const sx = 1 + (1 - sy) * 0.5;
+        pufferSprite.scale.set(pfBase * sx, pfBase * sy);
+      } else {
+        const bob = Math.sin(nowMs * 0.008) * 3;
+        pufferSprite.y = pufferBaseY + bob;
+        if (_pufferBounceTimer > 0) {
+          _pufferBounceTimer = Math.max(0, _pufferBounceTimer - dt);
+          const p = 1 - _pufferBounceTimer / 0.22;
+          const squash = Math.sin(p * Math.PI * 2) * 0.22 * (1 - p);
+          pufferSprite.scale.set(pfBase * (1 + squash), pfBase * (1 - squash));
+        } else {
+          pufferSprite.scale.set(pfBase, pfBase);
+        }
+      }
+      if (pufferSprite._leftFin && pufferSprite._rightFin) {
+        const flap = Math.sin(nowMs * 0.018) * 0.28;
+        pufferSprite._leftFin.rotation = flap;
+        pufferSprite._rightFin.rotation = -flap;
+      }
+    }
+
+    for (let i = flyingKeyAnims.length - 1; i >= 0; i--) {
+      const fk = flyingKeyAnims[i];
+      fk.elapsed += dt;
+      const t = Math.min(1, fk.elapsed / fk.duration);
+      const ease = 1 - Math.pow(1 - t, 3);
+      const arcY = -65 * Math.sin(t * Math.PI);
+      fk.view.x = fk.startX + (fk.targetX - fk.startX) * ease;
+      fk.view.y = fk.startY + (fk.targetY - fk.startY) * ease + arcY;
+      fk.view.rotation = ease * Math.PI * 2;
+      fk.view.scale.set(1 + 0.35 * Math.sin(t * Math.PI));
+      if (t >= 1) {
+        if (fk.view.parent) fk.view.parent.removeChild(fk.view);
+        fk.view.destroy({ children: true });
+        pendingVisualUnlockIds.delete(fk.lockObj.id);
+        soundFx.setMuted(!saveData.soundEnabled);
+        soundFx.playLockUnlock();
+        spawnGoldLockBurst(fk.targetX, fk.targetY);
+        sandDirty = true;
+        flyingKeyAnims.splice(i, 1);
+      }
+    }
+
+    for (let i = pufferExitAnims.length - 1; i >= 0; i--) {
+      const pe = pufferExitAnims[i];
+      pe.elapsed += dt;
+      const t = Math.min(1, pe.elapsed / pe.duration);
+      const s = t < 0.25 ? 1 + 0.35 * (t / 0.25) : 1.35 * (1 - (t - 0.25) / 0.75);
+      pe.view.scale.set(Math.max(0.05, s));
+      pe.view.rotation = t * Math.PI * 3.5;
+      pe.view.y -= 280 * dt;
+      pe.view.x += 120 * dt;
+      pe.view.alpha = 1 - t;
+      if (t >= 1) {
+        if (pe.view.parent) pe.view.parent.removeChild(pe.view);
+        pe.view.destroy({ children: true });
+        pufferExitAnims.splice(i, 1);
       }
     }
 
@@ -1944,6 +2762,11 @@ async function boot() {
       sim.step(sim.isAuthored ? dt * 1000 : dt, 2);
       sandDirty = true;
     } else if (sim.state === 'playing' && !activeModal && !activeFlowScreen) {
+      if (sim.isAuthored && sim.pufferFish && sim.pufferState?.justLanded) {
+        sim.pufferState.justLanded = false;
+        _pufferDropTimer = 0.28;
+        renderStagingFloor(true);
+      }
       const CONVEYOR_SPEED = 2.5;
       const CONVEYOR_REV_PER_SEC = (CONVEYOR_SPEED * 60) / (LOGICAL_W + 32);
       railway.updateBelt(dt, CONVEYOR_REV_PER_SEC);
@@ -2011,14 +2834,14 @@ async function boot() {
           const pos = Number.isFinite(seatObj?._beltPos)
             ? seatObj._beltPos
             : ((seatIdx / slotCount) + elapsedTime * CONVEYOR_REV_PER_SEC) % 1;
-          let targetX = -56 + pos * (LOGICAL_W + 32) + 59;
-          let targetY = 374;
+          let targetX = -56 + pos * (LOGICAL_W + 32) + 59 * BELT_CART_SCALE;
+          let targetY = BELT_CART_Y + 12;
           for (const [id, v] of cartViews.entries()) {
             if (v._seatIndex === seatIdx) {
               const anim = beltEntryAnims.get(id);
               const liveV = anim?.flyView || v;
-              targetX = liveV.x + 59;
-              targetY = anim?.flyView ? anim.flyView.y + 12 : 366 + v.y + 12;
+              targetX = liveV.x + 59 * (liveV.scale?.x ?? BELT_CART_SCALE);
+              targetY = anim?.flyView ? anim.flyView.y + 12 : BELT_CART_Y + v.y + 12;
               break;
             }
           }
@@ -2035,6 +2858,13 @@ async function boot() {
           const innerMidW = (innerTopW + innerBotW) * 0.5;
           const midY = (bottomY + targetY) * 0.5;
           const ctrlX = targetX - CONVEYOR_SPEED * 8;
+
+          // Subtle bottom drain suction highlight glow along sandCanvas bottom edge
+          streamGfx
+            .ellipse(avgDrainX, bottomY - 1, outerTopW * 1.15, 5)
+            .fill({ color: col, alpha: 0.24 })
+            .ellipse(avgDrainX, bottomY - 1, innerTopW * 0.9, 2.5)
+            .fill({ color: 0xffffff, alpha: 0.45 });
 
           // Layer 1: Soft, slightly wider translucent outer glow/ribbon (alpha = 0.25)
           streamGfx
@@ -2155,6 +2985,10 @@ async function boot() {
         if (!activeIds.has(id)) {
           const orphanAnim = beltEntryAnims.get(id);
           if (orphanAnim) {
+            if (orphanAnim.squashView && orphanAnim.squashView.parent) {
+              orphanAnim.squashView.parent.removeChild(orphanAnim.squashView);
+              orphanAnim.squashView.destroy({ children: true });
+            }
             if (orphanAnim.flyView && orphanAnim.flyView.parent) {
               orphanAnim.flyView.parent.removeChild(orphanAnim.flyView);
               orphanAnim.flyView.destroy({ children: true });
@@ -2163,19 +2997,30 @@ async function boot() {
           }
           // Trolley cleared! Spawn pop-out animation + pooled burst + micro-shake + chime
           sfx.playClear();
+          if (elapsedTime - lastCompletionTime <= 3.0) {
+            completionCombo += 1;
+          } else {
+            completionCombo = 1;
+          }
+          lastCompletionTime = elapsedTime;
           soundFx.setMuted(!saveData.soundEnabled);
-          soundFx.playBucketCompletePop();
+          soundFx.playBucketCompletePop(completionCombo);
+          soundFx.triggerHaptic([12, 20, 15]);
+          if (completionCombo >= 2) {
+            spawnComboCallout(view.x + 59 * BELT_CART_SCALE, BELT_CART_Y - 6, completionCombo);
+          }
           shakeTrauma = Math.min(1, shakeTrauma + 0.25);
           const c = COLORS[view.colorKey] || authoredPaletteOverride(view.colorKey) || COLORS.gold;
           const popView = new TrackTrolleyCartView(view.colorKey, view.paletteOverride || null);
           popView.updateFill(1);
-          popView.position.set(view.x, 366 + view.y);
+          popView.scale.set(BELT_CART_SCALE);
+          popView.position.set(view.x, BELT_CART_Y + view.y);
           effects.addChild(popView);
-          popExitAnims.push({ view: popView, elapsed: 0, duration: 0.16 });
+          popExitAnims.push({ view: popView, elapsed: 0, duration: 0.16, baseScale: BELT_CART_SCALE });
           for (let p = 0; p < 14; p++) {
             spawnParticle(
-              view.x + 59,
-              392,
+              view.x + 59 * BELT_CART_SCALE,
+              BELT_PULSE_Y,
               (Math.random() - 0.5) * 200,
               -70 - Math.random() * 150,
               0.42,
@@ -2199,7 +3044,7 @@ async function boot() {
           let view = cartViews.get(id);
           if (!view) {
             view = new TrackTrolleyCartView(seat.bucket.colorId, authoredPaletteOverride(seat.bucket.colorId));
-            view.scale.set(0.75);
+            view.scale.set(0.58);
             view.alpha = 0.85;
             view._entryTime = 0;
             view._seatIndex = seatIdx;
@@ -2236,6 +3081,7 @@ async function boot() {
             trackCartsLayer.addChild(view);
           }
           view._seatIndex = seatIdx;
+          if (typeof view.update === 'function') view.update(dt);
           view._entryTime += dt;
           const pos = Number.isFinite(seat._beltPos)
             ? seat._beltPos
@@ -2244,31 +3090,50 @@ async function boot() {
           const targetFill = seat.capacity > 0 ? seat.filled / seat.capacity : 0;
           view._visualFill = (view._visualFill ?? 0) + (targetFill - (view._visualFill ?? 0)) * Math.min(1, dt * 12);
           const entryAnim = beltEntryAnims.get(id);
-          if (entryAnim && entryAnim.elapsed < entryAnim.duration) {
-            entryAnim.elapsed = Math.min(entryAnim.duration, entryAnim.elapsed + dt);
-            const t = entryAnim.elapsed / entryAnim.duration;
-            const ease = 1 - Math.pow(1 - t, 3);
+          if (entryAnim && (entryAnim.anticipationElapsed < entryAnim.anticipationDuration || entryAnim.elapsed < entryAnim.duration)) {
             view.visible = false;
             view.x = beltX;
             view.y = 0;
-            if (entryAnim.flyView) {
-              entryAnim.flyView.x = entryAnim.startX + (beltX - entryAnim.startX) * ease;
-              entryAnim.flyView.y = entryAnim.startY + (366 - entryAnim.startY) * ease - Math.sin(t * Math.PI) * 32;
-              const arcScale = 0.94 + 0.12 * Math.sin(t * Math.PI);
-              entryAnim.flyView.scale.set(arcScale);
-              entryAnim.flyView.updateFill(seat.capacity > 0 ? seat.filled / seat.capacity : 0);
-            }
-            if (entryAnim.elapsed >= entryAnim.duration) {
-              if (entryAnim.flyView && entryAnim.flyView.parent) {
-                entryAnim.flyView.parent.removeChild(entryAnim.flyView);
-                entryAnim.flyView.destroy({ children: true });
+            if (entryAnim.anticipationElapsed < entryAnim.anticipationDuration) {
+              entryAnim.anticipationElapsed = Math.min(entryAnim.anticipationDuration, entryAnim.anticipationElapsed + dt);
+              const ap = entryAnim.anticipationElapsed / entryAnim.anticipationDuration;
+              if (entryAnim.squashView) {
+                const sq = 1 - 0.12 * Math.sin(ap * Math.PI);
+                const bs = entryAnim.squashView._baseScale || 0.6;
+                entryAnim.squashView.scale.set(bs * (1 + (1 - sq) * 0.6), bs * sq);
               }
-              beltEntryAnims.delete(id);
-              view.visible = true;
+              if (entryAnim.anticipationElapsed >= entryAnim.anticipationDuration) {
+                if (entryAnim.squashView && entryAnim.squashView.parent) {
+                  entryAnim.squashView.parent.removeChild(entryAnim.squashView);
+                  entryAnim.squashView.destroy({ children: true });
+                }
+                entryAnim.squashView = null;
+                if (entryAnim.flyView) entryAnim.flyView.visible = true;
+              }
+            } else {
+              entryAnim.elapsed = Math.min(entryAnim.duration, entryAnim.elapsed + dt);
+              const t = entryAnim.elapsed / entryAnim.duration;
+              const ease = 1 - Math.pow(1 - t, 3);
+              if (entryAnim.flyView) {
+                entryAnim.flyView.visible = true;
+                entryAnim.flyView.x = entryAnim.startX + (beltX - entryAnim.startX) * ease;
+                entryAnim.flyView.y = entryAnim.startY + (BELT_CART_Y - entryAnim.startY) * ease - Math.sin(t * Math.PI) * 32;
+                const arcScale = 0.72 + 0.13 * Math.sin(t * Math.PI);
+                entryAnim.flyView.scale.set(arcScale);
+                entryAnim.flyView.updateFill(seat.capacity > 0 ? seat.filled / seat.capacity : 0);
+              }
+              if (entryAnim.elapsed >= entryAnim.duration) {
+                if (entryAnim.flyView && entryAnim.flyView.parent) {
+                  entryAnim.flyView.parent.removeChild(entryAnim.flyView);
+                  entryAnim.flyView.destroy({ children: true });
+                }
+                beltEntryAnims.delete(id);
+                view.visible = true;
+              }
             }
           } else {
             view.visible = true;
-            view.scale.x += (1 - view.scale.x) * Math.min(1, dt * 14);
+            view.scale.x += (BELT_CART_SCALE - view.scale.x) * Math.min(1, dt * 14);
             view.scale.y = view.scale.x;
             view.alpha += (1 - view.alpha) * Math.min(1, dt * 12);
             const bounce = view._entryTime < 0.35 ? Math.sin((view._entryTime / 0.35) * Math.PI) * 5 : 0;
@@ -2303,6 +3168,7 @@ async function boot() {
               );
             }
           }
+          if (typeof view.update === 'function') view.update(dt);
           view._entryTime += dt;
           // Smooth roll-in with scale easing and squash-settle bounce
           view.scale.x += (1 - view.scale.x) * Math.min(1, dt * 14);
@@ -2330,7 +3196,16 @@ async function boot() {
         slotPillBg.tint = 0xffffff;
         slotCounterPill.scale.set(1);
       }
+
+      const remRatio = sim.totalGrains > 0 ? sim.remainingGrains / sim.totalGrains : 1;
+      if (remRatio > 0 && remRatio < 0.12) {
+        finaleGlowFrame.visible = true;
+        finaleGlowFrame.alpha = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(elapsedTime * 6));
+      } else {
+        finaleGlowFrame.visible = false;
+      }
     } else {
+      finaleGlowFrame.visible = false;
       streamGfx.clear();
       const terminalEvent = terminalGuard.shouldProcessTerminal(sim, {
         hasActiveFlowScreen: Boolean(activeFlowScreen),
@@ -2521,7 +3396,7 @@ async function boot() {
         const t = d.flyProgress;
         const ease = 1 - Math.pow(1 - t, 3);
         const targetX = 56;
-        const targetY = 392;
+        const targetY = BELT_PULSE_Y;
         d.view.x = d.startX + (targetX - d.startX) * ease;
         d.view.y = d.startY + (targetY - d.startY) * ease - Math.sin(t * Math.PI) * 34;
         d.view.scale.set(1 - 0.15 * ease);
@@ -2559,11 +3434,45 @@ async function boot() {
       }
     }
 
+    for (let i = iceParticles.length - 1; i >= 0; i--) {
+      const ip = iceParticles[i];
+      ip.elapsed += dt;
+      ip.vy += 320 * dt;
+      ip.gfx.x += ip.vx * dt;
+      ip.gfx.y += ip.vy * dt;
+      ip.gfx.rotation += ip.vr * dt;
+      const t = Math.min(1, ip.elapsed / ip.duration);
+      ip.gfx.alpha = 1 - t;
+      ip.gfx.scale.set(1 - t * 0.45);
+      if (t >= 1) {
+        if (ip.gfx.parent) ip.gfx.parent.removeChild(ip.gfx);
+        ip.gfx.destroy();
+        iceParticles.splice(i, 1);
+      }
+    }
+
+    for (let i = comboCallouts.length - 1; i >= 0; i--) {
+      const cc = comboCallouts[i];
+      cc.elapsed += dt;
+      const t = Math.min(1, cc.elapsed / cc.duration);
+      const ease = 1 - Math.pow(1 - t, 3);
+      cc.view.y = cc.startY - 34 * ease;
+      const s = t < 0.25 ? 0.7 + 0.55 * (t / 0.25) : 1.25 - 0.25 * ((t - 0.25) / 0.75);
+      cc.view.scale.set(s);
+      cc.view.alpha = t > 0.65 ? Math.max(0, 1 - (t - 0.65) / 0.35) : 1;
+      if (t >= 1) {
+        if (cc.view.parent) cc.view.parent.removeChild(cc.view);
+        cc.view.destroy();
+        comboCallouts.splice(i, 1);
+      }
+    }
+
     for (let i = popExitAnims.length - 1; i >= 0; i--) {
       const p = popExitAnims[i];
       p.elapsed += dt;
       const t = Math.min(1, p.elapsed / p.duration);
-      const s = t < 0.35 ? 1 + 0.25 * (t / 0.35) : 1.25 * (1 - (t - 0.35) / 0.65);
+      const baseScale = p.baseScale ?? BELT_CART_SCALE;
+      const s = baseScale * (t < 0.35 ? 1 + 0.25 * (t / 0.35) : 1.25 * (1 - (t - 0.35) / 0.65));
       p.view.scale.set(Math.max(0.01, s));
       p.view.alpha = 1 - t;
       if (t >= 1) {

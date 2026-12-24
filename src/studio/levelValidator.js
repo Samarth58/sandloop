@@ -1,6 +1,89 @@
 import { COLORS } from '../game/colors.js';
 import { SandSimulation } from '../game/sandSim.js';
+import { TRAY_COLS, TRAY_ROWS, verifyTraySolvable } from '../game/trayArranger.js';
 import { validateTrolleyPlan } from './trolleyPlanner.js';
+
+export function pickNextPlaytestBucket(sim, idleSteps = 0) {
+  if (!sim || sim.state !== 'playing') return { pickIdx: -1, beltDraining: false, resetIdle: false };
+
+  const bottomY = sim.rows - 1;
+  const bottomCounts = {};
+  for (let x = 0; x < sim.cols; x++) {
+    const c = sim.grid[sim.idx(x, bottomY)];
+    if (c) bottomCounts[c] = (bottomCounts[c] || 0) + 1;
+  }
+
+  const beltDraining = sim.belt.some((b) => bottomCounts[b.colorId]);
+  if (sim.belt.length >= sim.beltCapacity || sim.tray.length === 0) {
+    return { pickIdx: -1, beltDraining, resetIdle: false };
+  }
+
+  const onBeltCounts = {};
+  for (const b of sim.belt) {
+    onBeltCounts[b.colorId] = (onBeltCounts[b.colorId] || 0) + 1;
+  }
+
+  const colHeights = {};
+  for (const tb of sim.tray) {
+    colHeights[tb.col] = (colHeights[tb.col] || 0) + 1;
+  }
+
+  // Respect eligible topmost buckets in the tray; prefer highest bottom-row grain count, tie-break by tallest column
+  let pickIdx = -1;
+  let bestScore = -1;
+  for (let i = 0; i < sim.tray.length; i++) {
+    if (!sim.isBucketEligible(i)) continue;
+    const c = sim.tray[i].colorId;
+    const count = bottomCounts[c] || 0;
+    if (count > 0 && !onBeltCounts[c]) {
+      const score = count * 100 + (colHeights[sim.tray[i].col] || 0);
+      if (score > bestScore) {
+        bestScore = score;
+        pickIdx = i;
+      }
+    }
+  }
+
+  if (pickIdx === -1 && sim.belt.length <= 2 && !beltDraining && idleSteps >= 8) {
+    for (let i = 0; i < sim.tray.length; i++) {
+      if (!sim.isBucketEligible(i)) continue;
+      const c = sim.tray[i].colorId;
+      const count = bottomCounts[c] || 0;
+      if (count > 0) {
+        const score = count * 100 + (colHeights[sim.tray[i].col] || 0);
+        if (score > bestScore) {
+          bestScore = score;
+          pickIdx = i;
+        }
+      }
+    }
+  }
+
+  let resetIdle = false;
+  if (pickIdx === -1 && (sim.belt.length === 0 || (!beltDraining && idleSteps >= 25 && sim.belt.length < sim.beltCapacity - 1))) {
+    // Prefer an eligible bucket whose column uncovers a needed bottom-row color
+    for (let i = 0; i < sim.tray.length; i++) {
+      if (!sim.isBucketEligible(i)) continue;
+      const col = sim.tray[i].col;
+      const nextInCol = sim.tray.find((b) => b.col === col && b.row === 1);
+      if (nextInCol && bottomCounts[nextInCol.colorId]) {
+        pickIdx = i;
+        break;
+      }
+    }
+    if (pickIdx === -1) {
+      for (let i = 0; i < sim.tray.length; i++) {
+        if (sim.isBucketEligible(i)) {
+          pickIdx = i;
+          break;
+        }
+      }
+    }
+    if (pickIdx !== -1) resetIdle = true;
+  }
+
+  return { pickIdx, beltDraining, resetIdle };
+}
 
 export function validateLevel(levelDef, { maxSimSteps = 6000 } = {}) {
   const errors = [];
@@ -73,6 +156,30 @@ export function validateLevel(levelDef, { maxSimSteps = 6000 } = {}) {
     warnings.push(...trolleyCheck.warnings);
   }
 
+  if (levelDef.trayArrangement !== undefined && levelDef.trayArrangement !== null) {
+    const trayGrid = levelDef.trayArrangement.trayGrid;
+    if (!Array.isArray(trayGrid) || trayGrid.length !== TRAY_COLS * TRAY_ROWS) {
+      errors.push(`trayArrangement.trayGrid must contain ${TRAY_COLS * TRAY_ROWS} cells.`);
+    } else if (Array.isArray(levelDef.customGrid)) {
+      const preSeededColors = Array.isArray(levelDef.trayArrangement.beltBucketData)
+        ? levelDef.trayArrangement.beltBucketData.map((b) => b.colorId)
+        : [];
+      const solveRes = verifyTraySolvable(
+        levelDef.customGrid,
+        trayGrid,
+        levelDef.beltCapacity || 5,
+        {
+          cols: levelDef.cols,
+          rows: levelDef.rows,
+          preSeededColors,
+        },
+      );
+      if (!solveRes.solvable) {
+        warnings.push(`Tray layout has belt jam risk (${solveRes.reason || 'unsolvable'}).`);
+      }
+    }
+  }
+
   if (errors.length > 0) {
     return {
       valid: false,
@@ -90,87 +197,11 @@ export function validateLevel(levelDef, { maxSimSteps = 6000 } = {}) {
   let idleSteps = 0;
 
   while (sim.state === 'playing' && steps < maxSimSteps) {
-    const bottomY = sim.rows - 1;
-    const bottomCounts = {};
-    for (let x = 0; x < sim.cols; x++) {
-      const c = sim.grid[sim.idx(x, bottomY)];
-      if (c) bottomCounts[c] = (bottomCounts[c] || 0) + 1;
-    }
+    const { pickIdx, beltDraining, resetIdle } = pickNextPlaytestBucket(sim, idleSteps);
+    idleSteps = beltDraining || resetIdle ? 0 : idleSteps + 1;
 
-    const beltDraining = sim.belt.some((b) => bottomCounts[b.colorId]);
-    if (beltDraining) {
-      idleSteps = 0;
-    } else {
-      idleSteps++;
-    }
-
-    if (sim.belt.length < sim.beltCapacity && sim.tray.length > 0) {
-      const onBeltCounts = {};
-      for (const b of sim.belt) {
-        onBeltCounts[b.colorId] = (onBeltCounts[b.colorId] || 0) + 1;
-      }
-
-      const colHeights = {};
-      for (const tb of sim.tray) {
-        colHeights[tb.col] = (colHeights[tb.col] || 0) + 1;
-      }
-
-      // Respect eligible topmost buckets in the tray; prefer highest bottom-row grain count, tie-break by tallest column
-      let pickIdx = -1;
-      let bestScore = -1;
-      for (let i = 0; i < sim.tray.length; i++) {
-        if (!sim.isBucketEligible(i)) continue;
-        const c = sim.tray[i].colorId;
-        const count = bottomCounts[c] || 0;
-        if (count > 0 && !onBeltCounts[c]) {
-          const score = count * 100 + (colHeights[sim.tray[i].col] || 0);
-          if (score > bestScore) {
-            bestScore = score;
-            pickIdx = i;
-          }
-        }
-      }
-
-      if (pickIdx === -1 && sim.belt.length <= 2 && !beltDraining && idleSteps >= 8) {
-        for (let i = 0; i < sim.tray.length; i++) {
-          if (!sim.isBucketEligible(i)) continue;
-          const c = sim.tray[i].colorId;
-          const count = bottomCounts[c] || 0;
-          if (count > 0) {
-            const score = count * 100 + (colHeights[sim.tray[i].col] || 0);
-            if (score > bestScore) {
-              bestScore = score;
-              pickIdx = i;
-            }
-          }
-        }
-      }
-
-      if (pickIdx === -1 && (sim.belt.length === 0 || (!beltDraining && idleSteps >= 25 && sim.belt.length < sim.beltCapacity - 1))) {
-        // Prefer an eligible bucket whose column uncovers a needed bottom-row color
-        for (let i = 0; i < sim.tray.length; i++) {
-          if (!sim.isBucketEligible(i)) continue;
-          const col = sim.tray[i].col;
-          const nextInCol = sim.tray.find((b) => b.col === col && b.row === 1);
-          if (nextInCol && bottomCounts[nextInCol.colorId]) {
-            pickIdx = i;
-            break;
-          }
-        }
-        if (pickIdx === -1) {
-          for (let i = 0; i < sim.tray.length; i++) {
-            if (sim.isBucketEligible(i)) {
-              pickIdx = i;
-              break;
-            }
-          }
-        }
-        if (pickIdx !== -1) idleSteps = 0;
-      }
-
-      if (pickIdx !== -1) {
-        sim.sendBucketToBelt(pickIdx);
-      }
+    if (pickIdx !== -1) {
+      sim.sendBucketToBelt(pickIdx);
     }
 
     sim.step(dt, 2);

@@ -30,6 +30,10 @@ export function extractAuthoredBoard(fullLevel) {
         value,
         colorId: cell.colorId,
         direction: cell.direction,
+        mystery: Boolean(cell.mystery),
+        iceLayers: Math.max(0, Math.min(2, Math.floor(Number(cell.iceLayers) || 0))),
+        hasKey: Boolean(cell.hasKey),
+        linkId: cell.linkId ? String(cell.linkId) : null,
       });
       bucketCellsByIndex.push(cellIndex);
     } else if (type === 2) {

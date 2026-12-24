@@ -261,6 +261,7 @@ export function drawBucket3D(g, {
   strokeColor = null,
   fillRatio = 0,
   sandColor = null,
+  bounceOffset = 0,
 } = {}) {
   const hw = width / 2;
   const hh = height / 2;
@@ -270,8 +271,9 @@ export function drawBucket3D(g, {
   const strokeCol = strokeColor ?? deepColor;
   const hiCol = lightColor ?? 0xffffff;
 
-  // Soft drop shadow
-  g.ellipse(x, y + hh + 2, hbw + 4, 5.5).fill({ color: 0x0f172a, alpha: 0.28 });
+  // Soft ground contact shadow (ambient + tight core)
+  g.ellipse(x, y + hh + 3, hbw + 5, 6).fill({ color: 0x0f172a, alpha: 0.24 });
+  g.ellipse(x, y + hh + 2, hbw + 1, 3.5).fill({ color: 0x0f172a, alpha: 0.22 });
 
   // Bucket tapered body
   g.moveTo(x - hw, y - hh + rimRy)
@@ -282,32 +284,57 @@ export function drawBucket3D(g, {
     .fill(fillColor)
     .stroke({ width: 2, color: strokeCol });
 
-  // Right-side cylindrical shadow band
-  g.moveTo(x + hw * 0.28, y - hh + rimRy + 2)
-    .lineTo(x + hbw * 0.28, y + hh - 1)
+  // Multi-stop cylindrical shading: right shadow band + far-right dark edge
+  g.moveTo(x + hw * 0.22, y - hh + rimRy + 2)
+    .lineTo(x + hbw * 0.22, y + hh - 1)
     .lineTo(x + hbw - 1, y + hh - 3)
     .lineTo(x + hw - 1, y - hh + rimRy)
     .closePath()
-    .fill({ color: deepColor, alpha: 0.45 });
-
-  // Glossy left highlight
-  g.moveTo(x - hw + 5, y - hh + rimRy + 3)
-    .lineTo(x - hbw + 4, y + hh - 4)
-    .lineTo(x - hbw + 11, y + hh - 3)
-    .lineTo(x - hw + 13, y - hh + rimRy + 3)
+    .fill({ color: deepColor, alpha: 0.48 });
+  g.moveTo(x + hw * 0.65, y - hh + rimRy + 1)
+    .lineTo(x + hbw * 0.65, y + hh - 2)
+    .lineTo(x + hbw - 1, y + hh - 3)
+    .lineTo(x + hw - 1, y - hh + rimRy)
     .closePath()
-    .fill({ color: hiCol, alpha: lightColor ? 0.45 : 0.3 });
+    .fill({ color: 0x0f172a, alpha: 0.16 });
 
-  // Top open rim
-  g.ellipse(x, y - hh + rimRy, hw, rimRy).fill(fillColor).stroke({ width: 2, color: strokeCol });
-  // Deep inner cavity
-  g.ellipse(x, y - hh + rimRy + 0.5, hw - 5.5, rimRy * 0.65).fill(deepColor);
+  // Left specular highlight band + crisp rim-streak
+  g.moveTo(x - hw + 4, y - hh + rimRy + 3)
+    .lineTo(x - hbw + 3.5, y + hh - 4)
+    .lineTo(x - hbw + 12, y + hh - 3)
+    .lineTo(x - hw + 14, y - hh + rimRy + 3)
+    .closePath()
+    .fill({ color: hiCol, alpha: lightColor ? 0.5 : 0.34 });
+  g.moveTo(x - hw + 7, y - hh + rimRy + 4)
+    .lineTo(x - hbw + 6, y + hh - 5)
+    .lineTo(x - hbw + 8.5, y + hh - 5)
+    .lineTo(x - hw + 9.5, y - hh + rimRy + 4)
+    .closePath()
+    .fill({ color: 0xffffff, alpha: 0.32 });
 
-  // Sand fill inside bucket if collecting
+  // Rounded 3D top rim lip + inner dark cavity wall
+  g.ellipse(x, y - hh + rimRy, hw, rimRy).fill(fillColor).stroke({ width: 2.2, color: strokeCol });
+  g.ellipse(x, y - hh + rimRy - 0.5, hw - 2, rimRy - 1).stroke({ width: 1.2, color: 0xffffff, alpha: 0.32 });
+  g.ellipse(x, y - hh + rimRy + 0.6, hw - 5.5, rimRy * 0.66).fill(deepColor);
+  g.ellipse(x, y - hh + rimRy + 1.2, hw - 6.5, rimRy * 0.56).fill({ color: 0x0f172a, alpha: 0.28 });
+
+  // Curved dome sand mound with grain speckles + spring bounce
   if (fillRatio > 0 && sandColor !== null) {
     const clamped = Math.max(0.12, Math.min(1, fillRatio));
-    const sy = y - hh + rimRy + 2 - clamped * 2.5;
-    g.ellipse(x, sy, (hw - 6.5) * (0.65 + 0.35 * clamped), rimRy * 0.52).fill(sandColor);
+    const sy = y - hh + rimRy + 2 - clamped * 3.2 + bounceOffset;
+    const rx = (hw - 6.5) * (0.68 + 0.32 * clamped);
+    const ry = rimRy * 0.54;
+    const domeH = 4.5 * clamped;
+    g.moveTo(x - rx, sy)
+      .bezierCurveTo(x - rx * 0.5, sy - domeH - ry, x + rx * 0.5, sy - domeH - ry, x + rx, sy)
+      .bezierCurveTo(x + rx * 0.6, sy + ry * 0.8, x - rx * 0.6, sy + ry * 0.8, x - rx, sy)
+      .closePath()
+      .fill(sandColor);
+    // Dome crest highlight & subtle grain speckles
+    g.ellipse(x - rx * 0.22, sy - domeH * 0.45, rx * 0.38, ry * 0.35).fill({ color: 0xffffff, alpha: 0.32 });
+    g.circle(x - rx * 0.35, sy - domeH * 0.2, 1.1).fill({ color: deepColor, alpha: 0.45 });
+    g.circle(x + rx * 0.28, sy - domeH * 0.1, 1.0).fill({ color: 0xffffff, alpha: 0.55 });
+    g.circle(x + rx * 0.05, sy + ry * 0.25, 1.0).fill({ color: deepColor, alpha: 0.38 });
   }
 }
 
@@ -330,6 +357,9 @@ export function drawInvertedBucket3D(g, {
   const htw = topW / 2;
   const strokeCol = strokeColor ?? deepColor;
   const hiCol = lightColor ?? 0xffffff;
+
+  // Soft ground contact shadow
+  g.ellipse(x, y + hh + 1, hw + 2, 5.5).fill({ color: 0x0f172a, alpha: 0.28 });
 
   // Dark closed rim base at bottom
   g.ellipse(x, y + hh - 4, hw + 1, 7).fill(0x334155).stroke({ width: 1.8, color: 0x1e293b });

@@ -10,6 +10,7 @@ export function smoothGridForGameplay(grid, cols, rows, passes = 2) {
       for (let x = 0; x < cols; x++) {
         const idx = y * cols + x;
         const c = current[idx];
+        if (c === null) continue;
         const neighborCounts = {};
         let sameCount = 0;
 
@@ -55,6 +56,45 @@ export function extractActivePalette(grid) {
   return Object.entries(counts)
     .sort((a, b) => b[1] - a[1])
     .map(([id]) => id);
+}
+
+export function generateLevel(
+  analysis,
+  { baseName = 'Custom Image', beltCapacity = 5, referenceMeta = null, levelNumber = 1 } = {},
+) {
+  const { cols, rows, grid } = analysis;
+  const totalGrains = cols * rows;
+  const baseId = getNextCustomLevelId();
+
+  const optimizedGrid = smoothGridForGameplay(grid, cols, rows, 2);
+  const optimizedPalette = extractActivePalette(optimizedGrid);
+  const optimizedBucketCap = Math.max(360, Math.round(totalGrains / 5.2));
+  const optimizedTrolleys = generateTrolleyPlan(optimizedGrid, cols, rows, {
+    beltCapacity,
+    bucketCapacity: optimizedBucketCap,
+    mode: 'optimized',
+  });
+
+  const optimizedTray = arrangeStudioTray(optimizedGrid, cols, rows, optimizedTrolleys, {
+    levelNumber,
+    beltCapacity,
+  });
+
+  return {
+    id: baseId,
+    name: baseName,
+    variant: 'optimized',
+    pattern: 'custom',
+    cols,
+    rows,
+    beltCapacity,
+    bucketCapacity: optimizedBucketCap,
+    palette: optimizedPalette,
+    customGrid: optimizedGrid,
+    trolleyPlan: optimizedTrolleys,
+    trayArrangement: optimizedTray,
+    referenceMeta,
+  };
 }
 
 export function generateDualLevels(

@@ -2,10 +2,21 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vite';
 
-function studioPublishPlugin() {
+function studioPublishPlugin(isStudioMode = false) {
   return {
     name: 'studio-publish-level',
     configureServer(server) {
+      if (isStudioMode) {
+        server.middlewares.use((req, res, next) => {
+          if (req.url === '/') {
+            res.statusCode = 302;
+            res.setHeader('Location', '/studio.html');
+            res.end();
+            return;
+          }
+          next();
+        });
+      }
       server.middlewares.use('/__studio/publish-level', (req, res, next) => {
         if (req.method !== 'POST') return next();
         let body = '';
@@ -40,8 +51,9 @@ function studioPublishPlugin() {
   };
 }
 
-export default defineConfig({
-  plugins: [studioPublishPlugin()],
+export default defineConfig(({ mode }) => ({
+  plugins: [studioPublishPlugin(mode === 'studio')],
+  server: mode === 'studio' ? { open: '/studio.html' } : undefined,
   build: {
     rollupOptions: {
       input: {
@@ -50,4 +62,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));
