@@ -51,6 +51,7 @@ function bootStudio() {
   let icePlacementMode = false;
   let keyPlacementMode = false;
   let linkSelectionMode = false;
+  let tunnelPlacementMode = false;
   let pictureLockMode = false;
   let previewFrameReady = false;
   let pendingPreviewLevel = null;
@@ -238,6 +239,7 @@ function bootStudio() {
               <button class="btn btn-sm" id="btn-ice-mode" type="button" aria-pressed="false" disabled title="Click a bucket cell then cycle Ice (0→1→2→0), or enable mode to click cells">Ice (❄)</button>
               <button class="btn btn-sm" id="btn-key-mode" type="button" aria-pressed="false" disabled title="Click a bucket cell then toggle Key (🔑), or enable mode to click cells">Key (🔑)</button>
               <button class="btn btn-sm" id="btn-link-mode" type="button" aria-pressed="false" disabled title="Select a bucket cell, click Link Pair (🔗), then click an adjacent bucket cell">Link Pair (🔗)</button>
+              <button class="btn btn-sm" id="btn-tunnel-mode" type="button" aria-pressed="false" disabled title="Click cells to place or rotate a Tunnel dispenser (down→right→left→up→clear)">Tunnel (🚇)</button>
               <button class="btn btn-sm" id="btn-reset-tray" type="button" disabled title="Regenerate tray layout from selected Difficulty Tier">Reset Auto-Arrange</button>
             </div>
             <div class="tray-preview-grid" id="tray-preview-grid" aria-label="5 by 4 tray layout editor"></div>
@@ -362,7 +364,15 @@ function bootStudio() {
       cell.type = 'button';
       const isSelected = selectedTrayIndex === i;
 
-      if (cellData.type === 2) {
+      if (cellData.type === 'tunnel' || cellData.type === 3) {
+        const dir = cellData.dir || 'down';
+        const qCount = Array.isArray(cellData.queue) ? cellData.queue.length : 0;
+        const dirArrows = { down: '⬇', right: '➡', left: '⬅', up: '⬆' };
+        cell.className = `tray-cell tray-cell-tunnel${isSelected ? ' selected' : ''}`;
+        cell.innerHTML = `<span class="tray-cell-tunnel-dir">${dirArrows[dir] || '⬇'}</span><span class="tray-cell-tunnel-count">${qCount}</span>`;
+        cell.title = `Tunnel Dispenser (${dir}, ${qCount} queued) — Click in Tunnel mode to rotate or clear`;
+        cell.setAttribute('aria-label', `Tray cell ${i + 1}: Tunnel ${dir}, ${qCount} queued`);
+      } else if (cellData.type === 2) {
         cell.className = `tray-cell tray-cell-blocker${isSelected ? ' selected' : ''}`;
         cell.innerHTML = `<span class="tray-cell-icon">${ICONS.blocker}</span>`;
         cell.title = 'Stone Blocker (type: 2) — Right-click or use Place Blocker to clear';
@@ -390,6 +400,12 @@ function bootStudio() {
       cell.addEventListener('click', () => {
         if (blockerPlacementMode) {
           editor.toggleTrayBlocker(i, levelNumber);
+          selectedTrayIndex = null;
+          syncUI();
+          return;
+        }
+        if (tunnelPlacementMode) {
+          editor.toggleTrayTunnel(i, levelNumber);
           selectedTrayIndex = null;
           syncUI();
           return;
@@ -543,6 +559,7 @@ function bootStudio() {
     el('btn-ice-mode').disabled = !hasLevel;
     el('btn-key-mode').disabled = !hasLevel;
     el('btn-link-mode').disabled = !hasLevel;
+    el('btn-tunnel-mode').disabled = !hasLevel;
     el('btn-picture-lock-mode').disabled = !hasLevel;
     el('btn-reset-tray').disabled = !hasLevel;
     el('btn-blocker-mode').classList.toggle('active', blockerPlacementMode);
@@ -555,6 +572,8 @@ function bootStudio() {
     el('btn-key-mode').setAttribute('aria-pressed', String(keyPlacementMode));
     el('btn-link-mode').classList.toggle('active', linkSelectionMode);
     el('btn-link-mode').setAttribute('aria-pressed', String(linkSelectionMode));
+    el('btn-tunnel-mode').classList.toggle('active', tunnelPlacementMode);
+    el('btn-tunnel-mode').setAttribute('aria-pressed', String(tunnelPlacementMode));
     el('btn-picture-lock-mode').classList.toggle('active', pictureLockMode);
     el('btn-picture-lock-mode').setAttribute('aria-pressed', String(pictureLockMode));
 
@@ -842,7 +861,20 @@ function bootStudio() {
       mysteryPlacementMode = false;
       icePlacementMode = false;
       keyPlacementMode = false;
+      tunnelPlacementMode = false;
     }
+    syncUI();
+  });
+  el('btn-tunnel-mode').addEventListener('click', () => {
+    tunnelPlacementMode = !tunnelPlacementMode;
+    if (tunnelPlacementMode) {
+      blockerPlacementMode = false;
+      mysteryPlacementMode = false;
+      icePlacementMode = false;
+      keyPlacementMode = false;
+      linkSelectionMode = false;
+    }
+    selectedTrayIndex = null;
     syncUI();
   });
   el('btn-picture-lock-mode').addEventListener('click', () => {

@@ -37,8 +37,27 @@ export class FullBleedKeyArtScreen extends Container {
   }
 
   async mount(width = 540, height = 960) {
+    // Draw opaque sky-to-sand gradient synchronously so frame 0 never flashes the game behind it
+    const fallback = new Graphics()
+      .rect(0, 0, width, height)
+      .fill(
+        new FillGradient({
+          type: 'linear',
+          start: { x: 0, y: 0 },
+          end: { x: 0, y: 1 },
+          colorStops: [
+            { offset: 0, color: DS_COLORS.skyTop },
+            { offset: 0.45, color: 0xfde68a },
+            { offset: 1, color: 0xf59e0b },
+          ],
+        }),
+      );
+    this.bgContainer.addChild(fallback);
+    this.buildUI(width, height);
+
     try {
       const texture = await Assets.load(LOADING_KEY_ART_URL);
+      if (this.destroyed || this.bgContainer.destroyed) return;
       const bg = new Sprite(texture);
       const scale = Math.max(width / texture.width, height / texture.height);
       this.baseBgScale = scale;
@@ -49,23 +68,8 @@ export class FullBleedKeyArtScreen extends Container {
       this.bgSprite = bg;
       this.bgContainer.addChild(bg);
     } catch {
-      const fallback = new Graphics()
-        .rect(0, 0, width, height)
-        .fill(
-          new FillGradient({
-            type: 'linear',
-            start: { x: 0, y: 0 },
-            end: { x: 0, y: 1 },
-            colorStops: [
-              { offset: 0, color: DS_COLORS.skyTop },
-              { offset: 0.45, color: 0xfde68a },
-              { offset: 1, color: 0xf59e0b },
-            ],
-          }),
-        );
-      this.bgContainer.addChild(fallback);
+      // Keep the synchronous gradient fallback
     }
-    this.buildUI(width, height);
   }
 
   buildUI(_width, _height) {}

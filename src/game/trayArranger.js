@@ -1,4 +1,5 @@
 import { AuthoredSandSimulation } from './authoredSandSim.js';
+import { getTunnelExitCoord, isTunnelCell, TUNNEL_DIRS } from './authoredBoard.js';
 
 export const TRAY_COLS = 5;
 export const TRAY_ROWS = 4;
@@ -167,6 +168,25 @@ function getMinRow0Drainable(levelNumber) {
   return lv <= 9 ? 3 : 2;
 }
 
+function createSeededRng(seed) {
+  let s = (Math.floor(Number(seed) || 1) * 1664525 + 1013904223) >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function seededShuffle(items, rng) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
+
 function hasAnyObstacle(cell) {
   return Boolean(cell && (cell.mystery || (cell.iceLayers || 0) > 0 || cell.hasKey || cell.linkId));
 }
@@ -321,6 +341,7 @@ export function verifyTraySolvable(
       const clearedIndices = cand.partnerIdx !== -1 ? [cand.idx, cand.partnerIdx] : [cand.idx];
       const nextTray = tray.map((c, i) => {
         if (clearedIndices.includes(i)) return { type: 0 };
+        if (isTunnelCell(c)) return { ...c, queue: Array.isArray(c.queue) ? c.queue.map((q) => ({ ...q })) : [] };
         if (!c || c.type !== 1 || (c.iceLayers || 0) <= 0) return c;
         const nx = i % trayCols;
         const ny = Math.floor(i / trayCols);
@@ -332,6 +353,24 @@ export function verifyTraySolvable(
         }
         return cracks > 0 ? { ...c, iceLayers: Math.max(0, (c.iceLayers || 0) - cracks) } : c;
       });
+      for (let ti = 0; ti < nextTray.length; ti += 1) {
+        const tc = nextTray[ti];
+        if (!isTunnelCell(tc) || !tc.queue || tc.queue.length === 0) continue;
+        const [ex, ey] = getTunnelExitCoord(ti % trayCols, Math.floor(ti / trayCols), tc.dir);
+        if (ex < 0 || ex >= trayCols || ey < 0 || ey >= trayRows) continue;
+        const exitIdx = ey * trayCols + ex;
+        if (clearedIndices.includes(exitIdx)) {
+          const spawned = tc.queue.shift();
+          nextTray[exitIdx] = {
+            type: 1,
+            colorId: spawned.colorId,
+            value: spawned.value ?? 0,
+            capacity: spawned.capacity || 80,
+            boardX: ex,
+            boardY: ey,
+          };
+        }
+      }
       const nextBelt = [
         ...curBelt,
         { colorId: cand.cell.colorId, remaining: cand.cell.capacity || 80 },
@@ -593,47 +632,6 @@ export function arrangeTrayForLevel({
     }
   }
 
-  // Auto-generate 1 pictureLock and 1 reachable hasKey: true bucket starting on levelNumber >= 13
-  // without stacking onto any existing obstacle flag.
-  const pictureLocks = [];
-  if (lv >= 13) {
-    const lockW = Math.max(4, Math.min(cols, Math.floor(cols * 0.35)));
-    const lockH = Math.max(4, Math.min(rows, Math.floor(rows * 0.3)));
-    pictureLocks.push({
-      id: 'lock-0',
-      x: Math.max(0, Math.floor((cols - lockW) / 2)),
-      y: Math.max(0, Math.floor(rows * 0.12)),
-      width: lockW,
-      height: lockH,
-      unlocked: false,
-    });
-
-    // Prefer an eligible, clean, drainable row-0 bucket so turn 1 can dispatch the key immediately
-    const eligForKeys = computeTrayEligibility(trayGrid, TRAY_COLS, TRAY_ROWS);
-    const keyCandidates = [];
-    for (const idx of eligForKeys) {
-      const cell = trayGrid[idx];
-      if (cell && cell.type === 1 && !hasAnyObstacle(cell)) {
-        keyCandidates.push({ idx, isDrainable: initialBottomColors.has(cell.colorId) });
-      }
-    }
-    keyCandidates.sort((a, b) => Number(b.isDrainable) - Number(a.isDrainable) || a.idx - b.idx);
-    if (keyCandidates.length === 0) {
-      for (let y = 0; y < TRAY_ROWS; y += 1) {
-        for (let x = 0; x < TRAY_COLS; x += 1) {
-          const idx = y * TRAY_COLS + x;
-          const cell = trayGrid[idx];
-          if (cell && cell.type === 1 && !hasAnyObstacle(cell)) {
-            keyCandidates.push({ idx, isDrainable: initialBottomColors.has(cell.colorId) });
-          }
-        }
-      }
-    }
-    if (keyCandidates.length > 0) {
-      trayGrid[keyCandidates[0].idx].hasKey = true;
-    }
-  }
-
   // Auto-link 1 pair of orthogonally adjacent clean buckets starting on levelNumber >= 16
   // without linking a drainable row-0 bucket to a decoy or dropping below minRow0Drainable.
   if (lv >= 16) {
@@ -671,6 +669,163 @@ export function arrangeTrayForLevel({
           } else {
             delete cellA.linkId;
             delete cellB.linkId;
+          }
+        }
+      }
+    }
+  }
+
+  // Auto-generate 1-2 pictureLocks and varied, depth-aware hasKey: true buckets starting on levelNumber >= 13
+  const pictureLocks = [];
+  if (lv >= 13) {
+    const rng = createSeededRng(lv * 97 + 13);
+    const lockCount = lv >= 16 && workingBuckets.length >= 10 ? 2 : 1;
+    const lockW = Math.max(4, Math.min(cols, Math.floor(cols * 0.35)));
+    const lockH = Math.max(4, Math.min(rows, Math.floor(rows * 0.3)));
+    if (lockCount === 1) {
+      pictureLocks.push({
+        id: 'lock-0',
+        x: Math.max(0, Math.floor((cols - lockW) / 2)),
+        y: Math.max(0, Math.floor(rows * 0.12)),
+        width: lockW,
+        height: lockH,
+        unlocked: false,
+      });
+    } else {
+      pictureLocks.push({
+        id: 'lock-0',
+        x: Math.max(0, Math.floor(cols * 0.1)),
+        y: Math.max(0, Math.floor(rows * 0.12)),
+        width: lockW,
+        height: lockH,
+        unlocked: false,
+      });
+      pictureLocks.push({
+        id: 'lock-1',
+        x: Math.max(0, cols - lockW - Math.floor(cols * 0.1)),
+        y: Math.max(0, Math.floor(rows * 0.18)),
+        width: lockW,
+        height: lockH,
+        unlocked: false,
+      });
+    }
+
+    const eligForKeys = computeTrayEligibility(trayGrid, TRAY_COLS, TRAY_ROWS);
+    const row0Pool = [];
+    const midRowPool = [];
+    for (let y = 0; y < TRAY_ROWS; y += 1) {
+      for (let x = 0; x < TRAY_COLS; x += 1) {
+        const idx = y * TRAY_COLS + x;
+        const cell = trayGrid[idx];
+        if (!cell || cell.type !== 1 || hasAnyObstacle(cell)) continue;
+        if (y === 0 && eligForKeys.has(idx)) {
+          row0Pool.push({ idx, x, y });
+        } else if (y === 1 || y === 2) {
+          midRowPool.push({ idx, x, y });
+        }
+      }
+    }
+
+    const shuffledRow0 = seededShuffle(row0Pool, rng);
+    const shuffledMid = seededShuffle(midRowPool, rng);
+    let placedKeys = 0;
+    let firstKeyX = -1;
+
+    if (lv === 15) {
+      for (const cand of shuffledMid) {
+        trayGrid[cand.idx].hasKey = true;
+        const check = verifyTraySolvable(sandGrid, trayGrid, beltCapacity, { cols, rows, preSeededColors });
+        if (check.solvable) {
+          placedKeys += 1;
+          firstKeyX = cand.x;
+          break;
+        }
+        delete trayGrid[cand.idx].hasKey;
+      }
+    }
+
+    if (placedKeys === 0 && shuffledRow0.length > 0) {
+      const pick = shuffledRow0[0];
+      trayGrid[pick.idx].hasKey = true;
+      placedKeys += 1;
+      firstKeyX = pick.x;
+    }
+
+    if (lockCount === 2 && placedKeys < 2) {
+      const secondPool = [
+        ...shuffledMid.filter((c) => c.x !== firstKeyX),
+        ...shuffledMid,
+        ...shuffledRow0.filter((c) => c.x !== firstKeyX && !trayGrid[c.idx].hasKey),
+      ];
+      for (const cand of secondPool) {
+        if (trayGrid[cand.idx].hasKey) continue;
+        trayGrid[cand.idx].hasKey = true;
+        const check = verifyTraySolvable(sandGrid, trayGrid, beltCapacity, { cols, rows, preSeededColors });
+        if (check.solvable) {
+          placedKeys += 1;
+          break;
+        }
+        delete trayGrid[cand.idx].hasKey;
+      }
+    }
+  }
+
+  // Auto-place 1-2 Tunnels (holding 2-3 queued buckets each) starting on levelNumber >= 12
+  // when there are >= 10 buckets, conserving total bucket capacity and verifying solvability.
+  if (lv >= 12 && workingBuckets.length >= 10) {
+    const targetTunnels = lv >= 18 ? 2 : 1;
+    let placedTunnels = 0;
+    const dirOrder = ['down', 'right', 'left', 'up'];
+    for (let y = 1; y < TRAY_ROWS - 1 && placedTunnels < targetTunnels; y += 1) {
+      for (let x = 0; x < TRAY_COLS && placedTunnels < targetTunnels; x += 1) {
+        const tIdx = y * TRAY_COLS + x;
+        const tCell = trayGrid[tIdx];
+        if (!tCell || tCell.type !== 1 || hasAnyObstacle(tCell)) continue;
+        for (const dir of dirOrder) {
+          const [ex, ey] = getTunnelExitCoord(x, y, dir);
+          if (ex < 0 || ex >= TRAY_COLS || ey < 0 || ey >= TRAY_ROWS) continue;
+          const eIdx = ey * TRAY_COLS + ex;
+          const eCell = trayGrid[eIdx];
+          if (!eCell || (eCell.type !== 0 && (eCell.type !== 1 || hasAnyObstacle(eCell)))) continue;
+
+          const donorIndices = [];
+          for (let dy = TRAY_ROWS - 1; dy >= 2 && donorIndices.length < 2; dy -= 1) {
+            for (let dx = TRAY_COLS - 1; dx >= 0 && donorIndices.length < 2; dx -= 1) {
+              const dIdx = dy * TRAY_COLS + dx;
+              if (dIdx === tIdx || dIdx === eIdx) continue;
+              const dc = trayGrid[dIdx];
+              if (dc && dc.type === 1 && !hasAnyObstacle(dc)) {
+                donorIndices.push(dIdx);
+              }
+            }
+          }
+          if (donorIndices.length === 0) continue;
+
+          const savedTunnel = { ...tCell };
+          const savedDonors = donorIndices.map((di) => ({ idx: di, cell: { ...trayGrid[di] } }));
+          const queue = [
+            { colorId: savedTunnel.colorId, value: savedTunnel.value ?? 0, capacity: savedTunnel.capacity ?? 80 },
+            ...savedDonors.map((d) => ({
+              colorId: d.cell.colorId,
+              value: d.cell.value ?? 0,
+              capacity: d.cell.capacity ?? 80,
+            })),
+          ];
+          trayGrid[tIdx] = { type: 'tunnel', dir, queue };
+          for (const d of savedDonors) trayGrid[d.idx] = { type: 0 };
+
+          const check = verifyTraySolvable(sandGrid, trayGrid, beltCapacity, {
+            cols,
+            rows,
+            preSeededColors,
+          });
+          if (check.solvable && countRow0Drainable(trayGrid, initialBottomColors, TRAY_COLS) >= minRow0Drainable) {
+            solveRes = check;
+            placedTunnels += 1;
+            break;
+          } else {
+            trayGrid[tIdx] = savedTunnel;
+            for (const d of savedDonors) trayGrid[d.idx] = d.cell;
           }
         }
       }
@@ -755,6 +910,8 @@ export function createArrangedAuthoredSimulation(level, options = {}) {
   const newCells = [];
   sim.buckets = [];
   sim.blockers = [];
+  sim.tunnels = [];
+  sim.lastTunnelSpawns = [];
   sim.empties = [];
   sim.tray = [];
   sim.capacities = {};
@@ -766,6 +923,11 @@ export function createArrangedAuthoredSimulation(level, options = {}) {
     if (cell.type === 2) {
       newCells.push({ type: 2, value: 0, direction: 1 });
       sim.blockers.push({ cellIndex: i, boardX: x, boardY: y, type: 2 });
+    } else if (isTunnelCell(cell)) {
+      const dir = TUNNEL_DIRS[cell.dir] ? cell.dir : 'down';
+      const queue = Array.isArray(cell.queue) ? cell.queue.map((q) => ({ ...q })) : [];
+      newCells.push({ type: 'tunnel', dir, queue });
+      sim.tunnels.push({ cellIndex: i, boardX: x, boardY: y, dir, queue });
     } else if (cell.type === 1) {
       const value = cell.value ?? (Number(String(cell.colorId).replace(/^c/, '')) || 0);
       const mystery = Boolean(cell.mystery);

@@ -617,6 +617,7 @@ async function boot() {
   const trayBucketViews = [];
   let prevEligibleIds = new Set();
   let prevMysteryIds = new Set();
+  const pendingTunnelSpawnsByCell = new Map();
 
   function authoredPaletteOverride(colorId) {
     const idx = Number(String(colorId).replace(/^c/, ''));
@@ -1223,6 +1224,63 @@ async function boot() {
       const cy = Math.floor(i / bw) * (cellH + gap);
       const entry = byIndex.get(i);
       const bucket = entry ? entry.bucket : null;
+      const isTunnel = !bucket && (board.cells[i]?.type === 'tunnel' || board.cells[i]?.type === 3);
+      if (isTunnel) {
+        const tData = (sim.tunnels || []).find((t) => t.cellIndex === i) || board.cells[i];
+        const dir = tData?.dir || 'down';
+        const qCount = Array.isArray(tData?.queue) ? tData.queue.length : 0;
+        const pipe = new Container();
+        pipe.position.set(cx, cy);
+
+        const body = new Graphics()
+          .roundRect(0, 0, cellW, cellH, 10)
+          .fill(0x1e293b)
+          .stroke({ width: 2, color: 0x64748b })
+          .roundRect(3, 3, cellW - 6, cellH - 8, 8)
+          .fill(0x334155)
+          .stroke({ width: 1.5, color: 0x94a3b8 });
+        // Recessed dark tunnel mouth + beveled rim oriented toward dir
+        const mouthW = dir === 'left' || dir === 'right' ? Math.round(cellW * 0.46) : Math.round(cellW * 0.64);
+        const mouthH = dir === 'left' || dir === 'right' ? Math.round(cellH * 0.62) : Math.round(cellH * 0.46);
+        const mx = dir === 'left' ? 4 : dir === 'right' ? cellW - mouthW - 4 : Math.round((cellW - mouthW) / 2);
+        const my = dir === 'up' ? 4 : dir === 'down' ? cellH - mouthH - 4 : Math.round((cellH - mouthH) / 2);
+        body
+          .roundRect(mx - 2, my - 2, mouthW + 4, mouthH + 4, 7)
+          .fill(0x64748b)
+          .roundRect(mx, my, mouthW, mouthH, 6)
+          .fill(0x020617)
+          .stroke({ width: 1.5, color: 0x0f172a });
+
+        // Directional chevron
+        const chevX = cellW / 2;
+        const chevY = cellH / 2;
+        const chev = new Graphics();
+        const pts = dir === 'down'
+          ? [chevX - 7, chevY - 3, chevX, chevY + 5, chevX + 7, chevY - 3]
+          : dir === 'up'
+            ? [chevX - 7, chevY + 3, chevX, chevY - 5, chevX + 7, chevY + 3]
+            : dir === 'right'
+              ? [chevX - 3, chevY - 7, chevX + 5, chevY, chevX - 3, chevY + 7]
+              : [chevX + 3, chevY - 7, chevX - 5, chevY, chevX + 3, chevY + 7];
+        chev.moveTo(pts[0], pts[1]).lineTo(pts[2], pts[3]).lineTo(pts[4], pts[5])
+          .stroke({ width: 2.8, color: 0x38bdf8, cap: 'round', join: 'round' });
+
+        // Count badge
+        const badge = new Graphics()
+          .circle(cellW - 11, 11, 9.5)
+          .fill(qCount > 0 ? 0xf59e0b : 0x475569)
+          .stroke({ width: 1.5, color: 0xffffff });
+        const countTxt = new Text({
+          text: String(qCount),
+          style: new TextStyle({ fontFamily: DS_FONTS.mono, fontSize: 11, fontWeight: '800', fill: 0xffffff }),
+        });
+        countTxt.anchor.set(0.5);
+        countTxt.position.set(cellW - 11, 11);
+
+        pipe.addChild(body, chev, badge, countTxt);
+        stagingGrid.addChild(pipe);
+        continue;
+      }
       const isBlocker = !bucket && board.cells[i]?.type === 2;
       if (isBlocker) {
         const stone = new Graphics()
@@ -1277,6 +1335,22 @@ async function boot() {
       view._colorId = bucket.colorId;
       view._shakeTimer = 0;
       view._revealFlipTimer = justRevealedMystery ? 0.22 : 0;
+      const spawnEv = pendingTunnelSpawnsByCell.get(bucket.cellIndex);
+      if (spawnEv) {
+        pendingTunnelSpawnsByCell.delete(bucket.cellIndex);
+        const startX = originX + spawnEv.tunnelX * (cellW + gap) + cellW / 2;
+        const startY = spawnEv.tunnelY * (cellH + gap) + cellH / 2;
+        view._tunnelSpawnAnim = {
+          elapsed: 0,
+          duration: 0.22,
+          startX,
+          startY,
+          targetX: cx + cellW / 2,
+          targetY: cy + cellH / 2,
+        };
+        view.position.set(startX, startY);
+        view.scale.set(s * 0.4);
+      }
 
       const magnetRing = new Graphics()
         .roundRect(-34, -32, 68, 64, 10)
@@ -1440,6 +1514,12 @@ async function boot() {
               }
               sim.lastUnlockedPictureLocks = [];
             }
+            if (Array.isArray(sim.lastTunnelSpawns) && sim.lastTunnelSpawns.length > 0) {
+              soundFx.setMuted(!saveData.soundEnabled);
+              soundFx.playTunnelDispense();
+              for (const sp of sim.lastTunnelSpawns) pendingTunnelSpawnsByCell.set(sp.cellIndex, sp);
+              sim.lastTunnelSpawns = [];
+            }
             renderStagingFloor(true);
             updateSlotPillLabel();
             updateBoosterBar();
@@ -1488,6 +1568,12 @@ async function boot() {
               spawnFlyingKeyToLock(TRAY_X + cx + cellW / 2, TRAY_Y + cy + cellH / 2, lk);
             }
             sim.lastUnlockedPictureLocks = [];
+          }
+          if (Array.isArray(sim.lastTunnelSpawns) && sim.lastTunnelSpawns.length > 0) {
+            soundFx.setMuted(!saveData.soundEnabled);
+            soundFx.playTunnelDispense();
+            for (const sp of sim.lastTunnelSpawns) pendingTunnelSpawnsByCell.set(sp.cellIndex, sp);
+            sim.lastTunnelSpawns = [];
           }
           renderStagingFloor(true);
           updateSlotPillLabel();
@@ -2565,11 +2651,9 @@ async function boot() {
     });
   }
 
-  // Load initial level first, then show LoadingScreen on top until assets & min duration complete
-  syncHud();
-  loadLevel(currentLevelIndex);
-
   if (isStudioPreview && typeof window !== 'undefined') {
+    syncHud();
+    loadLevel(currentLevelIndex);
     window.addEventListener('message', (event) => {
       const data = event?.data;
       if (!data || data.type !== 'STUDIO_LOAD_PREVIEW_LEVEL' || !data.level) return;
@@ -2579,8 +2663,13 @@ async function boot() {
       window.parent.postMessage({ type: 'STUDIO_PREVIEW_READY' }, '*');
     }
   } else {
+    // Mount LoadingScreen synchronously onto flowLayer BEFORE loading the initial level
+    // so frame 0 never flashes the gameplay board on slow/cold network loads.
     const loadingScreen = new LoadingScreen('v2.4.0');
-    await showFlowScreen(loadingScreen, false);
+    const mountPromise = showFlowScreen(loadingScreen, false);
+    syncHud();
+    loadLevel(currentLevelIndex);
+    await mountPromise;
     const preloadUrls = [
       '/images/loading_sand_loop_bg.png',
     ];
@@ -2692,7 +2781,25 @@ async function boot() {
           tv._baseX = tv._shuffleTargetX;
         }
       }
-      if (tv._revealFlipTimer > 0) {
+      if (tv._tunnelSpawnAnim) {
+        const ts = tv._tunnelSpawnAnim;
+        ts.elapsed = Math.min(ts.duration, ts.elapsed + dt);
+        const p = ts.elapsed / ts.duration;
+        const easeOut = 1 - (1 - p) ** 3;
+        const popScale = p < 0.7 ? 0.4 + 0.65 * (p / 0.7) : 1.05 - 0.05 * ((p - 0.7) / 0.3);
+        const base = tv._baseScale || 1;
+        tv.x = ts.startX + (ts.targetX - ts.startX) * easeOut;
+        tv.y = ts.startY + (ts.targetY - ts.startY) * easeOut;
+        tv._baseX = tv.x;
+        tv.scale.set(base * popScale);
+        if (ts.elapsed >= ts.duration) {
+          tv.x = ts.targetX;
+          tv.y = ts.targetY;
+          tv._baseX = ts.targetX;
+          tv.scale.set(base);
+          tv._tunnelSpawnAnim = null;
+        }
+      } else if (tv._revealFlipTimer > 0) {
         tv._revealFlipTimer = Math.max(0, tv._revealFlipTimer - dt);
         const progress = 1 - tv._revealFlipTimer / 0.22;
         const popScale = 1 + 0.26 * Math.sin(progress * Math.PI);
@@ -2792,6 +2899,7 @@ async function boot() {
 
     if (sim.state === 'authored-preview' && !activeModal && !activeFlowScreen) {
       streamGfx.clear();
+      soundFx.updatePourStream(false, 0);
       // Authored preview: settle sand only. No collection, no win/lose.
       sim.step(sim.isAuthored ? dt * 1000 : dt, 2);
       sandDirty = true;
@@ -2837,12 +2945,17 @@ async function boot() {
       }
       if (events.length > 0) {
         sfx.playGrain();
-        const firstEv = events[0];
-        const firstSeat = Number.isInteger(firstEv?.seatIndex) ? sim.belt?.[firstEv.seatIndex] : null;
-        const fillRatio = firstSeat && firstSeat.capacity > 0 ? firstSeat.filled / firstSeat.capacity : 0;
-        soundFx.setMuted(!saveData.soundEnabled);
-        soundFx.playPourTick(fillRatio);
       }
+      let maxFillRatio = 0;
+      for (let i = 0; i < events.length; i++) {
+        const ev = events[i];
+        const seat = Number.isInteger(ev?.seatIndex) ? sim.belt?.[ev.seatIndex] : null;
+        if (seat && seat.capacity > 0) {
+          maxFillRatio = Math.max(maxFillRatio, seat.filled / seat.capacity);
+        }
+      }
+      soundFx.setMuted(!saveData.soundEnabled);
+      soundFx.updatePourStream(events.length > 0, maxFillRatio);
       streamGfx.clear();
       if (sim.isAuthored) {
         const DRAIN_PER_FRAME = 3;
@@ -3241,6 +3354,7 @@ async function boot() {
     } else {
       finaleGlowFrame.visible = false;
       streamGfx.clear();
+      soundFx.updatePourStream(false, 0);
       const terminalEvent = terminalGuard.shouldProcessTerminal(sim, {
         hasActiveFlowScreen: Boolean(activeFlowScreen),
         hasActiveModal: Boolean(activeModal),

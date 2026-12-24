@@ -113,6 +113,8 @@ test('soundFx module is safe no-op in Node and supports mute toggle', () => {
   assert.equal(fx.isMuted(), true);
   fx.unlock();
   fx.playPourTick(0.5);
+  fx.updatePourStream(true, 0.5);
+  fx.updatePourStream(false, 0);
   fx.playBucketCompletePop();
 });
 

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {
   arrangeTrayForLevel,
   createArrangedAuthoredSimulation,
@@ -8,6 +9,7 @@ import {
   verifyTraySolvable,
 } from '../src/game/trayArranger.js';
 import { AuthoredSandSimulation } from '../src/game/authoredSandSim.js';
+import { getAuthoredLevelByIndex0, initAuthoredCampaign } from '../src/game/authoredCampaign.js';
 import { createSoundFx } from '../src/game/soundFx.js';
 import { StudioEditorState } from '../src/studio/editorState.js';
 import { exportLevelJSON, importLevelJSON } from '../src/game/levelRegistry.js';
@@ -753,4 +755,84 @@ test('M9-DRAIN-01: _collectAtBeltStep drains strictly from bottom floor and neve
   // Once Blue is cleared and Gold settles to rows - 1, Gold bucket drains cleanly
   sim._collectAtBeltStep();
   assert.ok(sim.belt[0].filled > 0, 'Gold bucket should drain once Gold sand reaches the bottom floor');
+});
+
+test('M9-TUNNEL-01: Tunnel dispenses queued buckets on exit-tile clear, updates BFS eligibility, and passes verifyTraySolvable', () => {
+  const cols = 8;
+  const rows = 8;
+  const sandGrid = makeLayeredSand(cols, rows);
+  const trayGrid = new Array(TRAY_COLS * TRAY_ROWS).fill(null).map(() => ({ type: 0 }));
+  // Tunnel at (0, 1) pointing 'up' to exit tile (0, 0)
+  trayGrid[1 * TRAY_COLS + 0] = {
+    type: 'tunnel',
+    dir: 'up',
+    queue: [
+      { colorId: 'c0', capacity: 32 },
+      { colorId: 'c1', capacity: 16 },
+      { colorId: 'c1', capacity: 16 },
+    ],
+  };
+  trayGrid[0 * TRAY_COLS + 0] = { type: 1, colorId: 'c0', capacity: 32 };
+  const solveRes = verifyTraySolvable(sandGrid, trayGrid, 5, { cols, rows });
+  assert.equal(solveRes.solvable, true, 'verifyTraySolvable must account for queued tunnel buckets');
+
+  const customGrid = new Array(cols * rows).fill('c0');
+  for (let y = 0; y < rows / 2; y += 1) {
+    for (let x = 0; x < cols; x += 1) customGrid[y * cols + x] = 'c1';
+  }
+  const sim = new AuthoredSandSimulation(
+    {
+      id: 909,
+      cols,
+      rows,
+      customGrid,
+      bucketBoard: { width: TRAY_COLS, height: TRAY_ROWS, cells: trayGrid },
+    },
+    { allowZeroSuctionDefault: true, liveCellularMode: true },
+  );
+
+  assert.equal(sim.tunnels.length, 1);
+  assert.equal(sim.tunnels[0].queue.length, 3);
+  assert.equal(sim.sendBucketToBelt(0), true);
+
+  assert.equal(sim.tunnels[0].queue.length, 2, 'Tunnel queue must decrement 3 -> 2');
+  assert.equal(sim.lastTunnelSpawns.length, 1);
+  assert.ok(sim.tray[0], 'Spawned bucket must occupy exit tile (0, 0)');
+  assert.equal(sim.tray[0].colorId, 'c0');
+  const elig = sim.getBucketEligibilityMap();
+  assert.equal(elig[0], true, 'Newly spawned bucket at (0, 0) must be eligible via BFS');
+
+  const sfx = createSoundFx();
+  assert.doesNotThrow(() => sfx.playTunnelDispense());
+});
+
+test('M9-KEY-04: Varied, depth-aware hasKey placement places keys across different (x, y) coordinates on Lv 13, 14, 15, 16, 19', () => {
+  const campaign = JSON.parse(fs.readFileSync('./src/data/original/control-20261117.json', 'utf8'));
+  initAuthoredCampaign(campaign);
+
+  const coords = new Set();
+  for (const lv of [13, 14, 15, 16, 19]) {
+    const level = getAuthoredLevelByIndex0(lv - 1);
+    const sim = createArrangedAuthoredSimulation(level, {
+      allowZeroSuctionDefault: true,
+      liveCellularMode: true,
+      flipY: true,
+    });
+    const keys = sim.tray.filter((b) => b && b.hasKey);
+    assert.ok(keys.length >= 1, `Lv ${lv} must have at least 1 key`);
+    for (const k of keys) {
+      coords.add(`${k.boardX},${k.boardY}`);
+    }
+    if (keys.length >= 2) {
+      assert.notEqual(
+        `${keys[0].boardX},${keys[0].boardY}`,
+        `${keys[1].boardX},${keys[1].boardY}`,
+      );
+      assert.ok(
+        keys[0].boardX !== keys[1].boardX || keys[0].boardY !== keys[1].boardY,
+        `Lv ${lv} 2 keys must be in distinct coordinates`,
+      );
+    }
+  }
+  assert.ok(coords.size >= 3, `Expected varied key coordinates across Lv 13-19, got ${[...coords].join(' | ')}`);
 });

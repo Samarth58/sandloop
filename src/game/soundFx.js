@@ -7,10 +7,13 @@ export function createSoundFx() {
   let muted = false;
   let lastPourTickMs = 0;
   let noiseBuffer = null;
+  let pourNodes = null;
 
-  function getNoiseBuffer(ac) {
-    if (noiseBuffer && noiseBuffer.sampleRate === ac.sampleRate) return noiseBuffer;
-    const length = Math.max(1, Math.floor(ac.sampleRate * 0.25));
+  function getNoiseBuffer(ac, seconds = 2.0) {
+    if (noiseBuffer && noiseBuffer.sampleRate === ac.sampleRate && noiseBuffer.duration >= seconds - 0.01) {
+      return noiseBuffer;
+    }
+    const length = Math.max(1, Math.floor(ac.sampleRate * seconds));
     const buf = ac.createBuffer(1, length, ac.sampleRate);
     const data = buf.getChannelData(0);
     // Subtle pink-weighted noise for warm granular sand texture
@@ -58,14 +61,61 @@ export function createSoundFx() {
 
   function setMuted(nextMuted) {
     muted = Boolean(nextMuted);
+    if (muted && pourNodes && ctx) {
+      pourNodes.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.04);
+    }
   }
 
   function isMuted() {
     return muted;
   }
 
+  function ensurePourNodes(ac) {
+    if (pourNodes) return pourNodes;
+    const t = ac.currentTime;
+    const src = ac.createBufferSource();
+    src.buffer = getNoiseBuffer(ac, 2.0);
+    src.loop = true;
+
+    const filter = ac.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(650, t);
+    filter.Q.setValueAtTime(2.6, t);
+
+    const gain = ac.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ac.destination);
+    src.start(t);
+
+    pourNodes = { src, filter, gain };
+    return pourNodes;
+  }
+
   /**
-   * ASMR bandpass-filtered granular noise burst whose center frequency rises with fill progress (900Hz..2400Hz).
+   * Continuous ASMR pink-noise pour stream whose resonant bandpass sweeps upward with maxFillRatio (650Hz..2500Hz).
+   */
+  function updatePourStream(isDraining, maxFillRatio = 0) {
+    if (muted || !isDraining) {
+      if (pourNodes && ctx) {
+        pourNodes.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.04);
+      }
+      return;
+    }
+    const ac = ensureContext();
+    if (!ac) return;
+    const nodes = ensurePourNodes(ac);
+    const t = ac.currentTime;
+    const clamped = Math.max(0, Math.min(1, Number.isFinite(maxFillRatio) ? maxFillRatio : 0));
+    const centerFreq = 650 + clamped * 1850;
+    nodes.filter.frequency.setTargetAtTime(centerFreq, t, 0.04);
+    nodes.gain.gain.setTargetAtTime(0.11, t, 0.035);
+  }
+
+  /**
+   * ASMR bandpass-filtered granular noise burst (legacy discrete helper).
    */
   function playPourTick(fillRatio = 0) {
     if (muted) return;
@@ -100,33 +150,38 @@ export function createSoundFx() {
   }
 
   /**
-   * Bright two-note chime (523Hz -> 784Hz, 120ms) when a bucket completes and exits.
-   * Pitch rises +1 semitone per combo step.
+   * Warm wooden marimba/kalimba harmonic pop stepping up a major pentatonic scale (C5..C6) with combo.
    */
   function playBucketCompletePop(combo = 1) {
     if (muted) return;
     const ac = ensureContext();
     if (!ac) return;
     const t = ac.currentTime;
-    const semitones = Math.min(8, Math.max(0, Math.floor((combo || 1) - 1)));
-    const pitchMul = Math.pow(2, semitones / 12);
+    const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+    const idx = Math.min(PENTATONIC.length - 1, Math.max(0, Math.floor((combo || 1) - 1)));
+    const fundamental = PENTATONIC[idx];
 
-    const notes = [
-      { freq: 523.25 * pitchMul, start: 0, dur: 0.06 },
-      { freq: 783.99 * pitchMul, start: 0.055, dur: 0.065 },
-    ];
-    for (const n of notes) {
-      const osc = ac.createOscillator();
-      const gain = ac.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(n.freq, t + n.start);
-      gain.gain.setValueAtTime(0.09, t + n.start);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + n.start + n.dur);
-      osc.connect(gain);
-      gain.connect(ac.destination);
-      osc.start(t + n.start);
-      osc.stop(t + n.start + n.dur + 0.005);
-    }
+    const fundOsc = ac.createOscillator();
+    const fundGain = ac.createGain();
+    fundOsc.type = 'sine';
+    fundOsc.frequency.setValueAtTime(fundamental, t);
+    fundGain.gain.setValueAtTime(0.14, t);
+    fundGain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+    fundOsc.connect(fundGain);
+    fundGain.connect(ac.destination);
+    fundOsc.start(t);
+    fundOsc.stop(t + 0.095);
+
+    const overOsc = ac.createOscillator();
+    const overGain = ac.createGain();
+    overOsc.type = 'sine';
+    overOsc.frequency.setValueAtTime(fundamental * 2, t);
+    overGain.gain.setValueAtTime(0.055, t);
+    overGain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+    overOsc.connect(overGain);
+    overGain.connect(ac.destination);
+    overOsc.start(t);
+    overOsc.stop(t + 0.05);
   }
 
   /**
@@ -296,11 +351,46 @@ export function createSoundFx() {
     osc.stop(t + 0.12);
   }
 
+  /**
+   * Mechanical pneumatic thump-pop when a Tunnel dispenses a queued bucket.
+   */
+  function playTunnelDispense() {
+    if (muted) return;
+    const ac = ensureContext();
+    if (!ac) return;
+    const t = ac.currentTime;
+
+    const thump = ac.createOscillator();
+    const thumpGain = ac.createGain();
+    thump.type = 'triangle';
+    thump.frequency.setValueAtTime(140, t);
+    thump.frequency.exponentialRampToValueAtTime(55, t + 0.08);
+    thumpGain.gain.setValueAtTime(0.12, t);
+    thumpGain.gain.exponentialRampToValueAtTime(0.001, t + 0.085);
+    thump.connect(thumpGain);
+    thumpGain.connect(ac.destination);
+    thump.start(t);
+    thump.stop(t + 0.09);
+
+    const pop = ac.createOscillator();
+    const popGain = ac.createGain();
+    pop.type = 'sine';
+    pop.frequency.setValueAtTime(260, t + 0.035);
+    pop.frequency.exponentialRampToValueAtTime(520, t + 0.11);
+    popGain.gain.setValueAtTime(0.09, t + 0.035);
+    popGain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    pop.connect(popGain);
+    popGain.connect(ac.destination);
+    pop.start(t + 0.035);
+    pop.stop(t + 0.125);
+  }
+
   return {
     unlock,
     setMuted,
     isMuted,
     triggerHaptic,
+    updatePourStream,
     playPourTick,
     playBucketCompletePop,
     playWinFanfare,
@@ -309,5 +399,6 @@ export function createSoundFx() {
     playIceShatter,
     playLockUnlock,
     playPufferBoing,
+    playTunnelDispense,
   };
 }

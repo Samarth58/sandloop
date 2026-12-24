@@ -408,6 +408,53 @@ export class StudioEditorState {
     return true;
   }
 
+  toggleTrayTunnel(index, levelNumber = 1) {
+    const total = TRAY_COLS * TRAY_ROWS;
+    if (!this.level) return false;
+    if (!Number.isInteger(index) || index < 0 || index >= total) {
+      return false;
+    }
+    this.ensureTrayArrangement(levelNumber);
+    this.snapshot();
+    const grid = this.level.trayArrangement.trayGrid;
+    const current = grid[index] || { type: 0 };
+    const dirs = ['down', 'right', 'left', 'up'];
+
+    if (current.type === 'tunnel' || current.type === 3) {
+      const curIdx = dirs.indexOf(current.dir || 'down');
+      if (curIdx >= 0 && curIdx < dirs.length - 1) {
+        grid[index] = { ...current, type: 'tunnel', dir: dirs[curIdx + 1] };
+      } else if (current.previousCell && current.previousCell.type === 1) {
+        grid[index] = {
+          ...current.previousCell,
+          boardX: index % TRAY_COLS,
+          boardY: Math.floor(index / TRAY_COLS),
+        };
+      } else {
+        grid[index] = { type: 0 };
+      }
+    } else {
+      const palette = this.level.palette?.length ? this.level.palette : ['c0'];
+      const baseColor = current.type === 1 && current.colorId ? current.colorId : palette[0];
+      const baseCap = current.type === 1 && current.capacity ? current.capacity : 80;
+      const queue = [
+        { colorId: baseColor, capacity: baseCap },
+        { colorId: palette[1 % palette.length], capacity: baseCap },
+        { colorId: baseColor, capacity: baseCap },
+      ];
+      grid[index] = {
+        type: 'tunnel',
+        dir: 'down',
+        queue,
+        ...(current.type === 1 ? { previousCell: { ...current } } : {}),
+      };
+    }
+
+    this.level.trayArrangement.isManual = true;
+    this._refreshTraySolvability();
+    return true;
+  }
+
   toggleTrayMystery(index, levelNumber = 1) {
     const total = TRAY_COLS * TRAY_ROWS;
     if (!this.level) return false;

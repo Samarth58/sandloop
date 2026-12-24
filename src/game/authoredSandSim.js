@@ -1,5 +1,5 @@
 import { AUTHORED_RUNTIME_CONFIG, getReviveCost, getSpacingForSlotCount } from './runtimeConfig.js';
-import { extractAuthoredBoard, planBucketCapacities } from './authoredBoard.js';
+import { extractAuthoredBoard, getTunnelExitCoord, planBucketCapacities } from './authoredBoard.js';
 
 const STATE_AUTHORIED_PREVIEW = 'authored-preview';
 const STATE_PLAYING = 'playing';
@@ -77,6 +77,7 @@ export class AuthoredSandSimulation {
         ));
         this.buckets = board.buckets;
         this.blockers = board.blockers;
+        this.tunnels = board.tunnels || [];
         this.empties = board.empties;
         this.specialCells = board.specialCells;
         this.bucketCellsByIndex = board.bucketCellsByIndex;
@@ -88,6 +89,8 @@ export class AuthoredSandSimulation {
     this.buckets = this.buckets || [];
     // If still no blockers, initialise to empty array
     this.blockers = this.blockers || [];
+    this.tunnels = this.tunnels || [];
+    this.lastTunnelSpawns = [];
 
     // --- Map bucket colorId from customGrid position / value ---
     // Buckets have a 'value' property (0, 1, ...) from the level data,
@@ -985,6 +988,9 @@ export class AuthoredSandSimulation {
         ...this._crackAdjacentIce(bucket.boardX, bucket.boardY),
         ...this._crackAdjacentIce(partner.boardX, partner.boardY),
       ];
+      this.lastTunnelSpawns = [];
+      this._dispenseTunnelsForClearedCell(bucket.boardX, bucket.boardY, trayIndex);
+      this._dispenseTunnelsForClearedCell(partner.boardX, partner.boardY, partnerIdx);
       this._unlockNextPictureLockForBucket(bucket);
       this._unlockNextPictureLockForBucket(partner);
       this._revealEligibleMysteryBuckets();
@@ -1023,12 +1029,71 @@ export class AuthoredSandSimulation {
       orientation: 'upright',
     };
 
-    // Crack orthogonally adjacent frozen buckets, unlock any pictureLock if bucket hasKey, and reveal mystery buckets
+    // Crack orthogonally adjacent frozen buckets, dispense tunnels, unlock any pictureLock if bucket hasKey, and reveal mystery buckets
     this.lastIceCracks = this._crackAdjacentIce(bucket.boardX, bucket.boardY);
+    this.lastTunnelSpawns = [];
+    this._dispenseTunnelsForClearedCell(bucket.boardX, bucket.boardY, trayIndex);
     this._unlockNextPictureLockForBucket(bucket);
     this._revealEligibleMysteryBuckets();
 
     return true;
+  }
+
+  _dispenseTunnelsForClearedCell(clearedX, clearedY, trayIndex) {
+    if (!Array.isArray(this.tunnels) || this.tunnels.length === 0) return null;
+    for (const tunnel of this.tunnels) {
+      if (!tunnel || !Array.isArray(tunnel.queue) || tunnel.queue.length === 0) continue;
+      const [ex, ey] = getTunnelExitCoord(tunnel.boardX, tunnel.boardY, tunnel.dir);
+      if (ex !== clearedX || ey !== clearedY) continue;
+
+      const next = tunnel.queue.shift();
+      const trayW = this.descriptor?.bucketBoard?.width || 5;
+      const cellIndex = clearedY * trayW + clearedX;
+      const value = next.value ?? (Number(String(next.colorId).replace(/^c/, '')) || 0);
+      const spawned = {
+        cellIndex,
+        boardX: clearedX,
+        boardY: clearedY,
+        value,
+        colorId: next.colorId,
+        direction: 1,
+        mystery: false,
+        iceLayers: 0,
+        hasKey: false,
+        linkId: null,
+      };
+      this.tray[trayIndex] = spawned;
+      this.capacities[cellIndex] = next.capacity ?? 80;
+      const bIdx = this.buckets.findIndex((b) => b && b.cellIndex === cellIndex);
+      if (bIdx !== -1) this.buckets[bIdx] = spawned;
+      else this.buckets.push(spawned);
+
+      const boardCells = this.descriptor?.bucketBoard?.cells;
+      if (Array.isArray(boardCells)) {
+        boardCells[cellIndex] = { type: 1, value, direction: 1 };
+        if (boardCells[tunnel.cellIndex]) {
+          boardCells[tunnel.cellIndex] = {
+            ...boardCells[tunnel.cellIndex],
+            queue: tunnel.queue.map((q) => ({ ...q })),
+          };
+        }
+      }
+
+      const ev = {
+        tunnelCellIndex: tunnel.cellIndex,
+        tunnelX: tunnel.boardX,
+        tunnelY: tunnel.boardY,
+        dir: tunnel.dir,
+        exitX: clearedX,
+        exitY: clearedY,
+        cellIndex,
+        trayIndex,
+        bucket: spawned,
+      };
+      this.lastTunnelSpawns.push(ev);
+      return ev;
+    }
+    return null;
   }
 
   _unlockNextPictureLockForBucket(bucket) {
@@ -1116,7 +1181,7 @@ export class AuthoredSandSimulation {
         const posKey = `${nx},${ny}`;
         if (visited.has(posKey)) continue;
         const cellType = cellTypesMap[posKey];
-        if (cellType === 2) continue; // blocker never walkable
+        if (cellType === 2 || cellType === 'tunnel' || cellType === 3) continue; // blocker/tunnel never walkable
         // Live bucket cells block passage, but exclude the target bucket itself
         const isLiveBucket = this.tray.some(
           (b) => b !== null && b.cellIndex !== targetCellIndex && b.boardX === nx && b.boardY === ny,
@@ -1139,6 +1204,9 @@ export class AuthoredSandSimulation {
     }
     for (const bl of this.blockers) {
       map[`${bl.boardX},${bl.boardY}`] = 2;
+    }
+    for (const t of this.tunnels || []) {
+      map[`${t.boardX},${t.boardY}`] = 'tunnel';
     }
     for (const e of this.empties) {
       map[`${e.boardX},${e.boardY}`] = 0;
@@ -1235,6 +1303,8 @@ export class AuthoredSandSimulation {
     this.tray[trayIndex] = null;
     this.lastBlockedTap = null;
     this.lastIceCracks = [...cracks, ...this._crackAdjacentIce(bucket.boardX, bucket.boardY)];
+    this.lastTunnelSpawns = [];
+    this._dispenseTunnelsForClearedCell(bucket.boardX, bucket.boardY, trayIndex);
     this._unlockNextPictureLockForBucket(bucket);
     this._revealEligibleMysteryBuckets();
     return true;

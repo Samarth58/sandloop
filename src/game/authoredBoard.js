@@ -1,3 +1,19 @@
+export const TUNNEL_DIRS = Object.freeze({
+  down: [0, 1],
+  up: [0, -1],
+  left: [-1, 0],
+  right: [1, 0],
+});
+
+export function getTunnelExitCoord(x, y, dir = 'down') {
+  const delta = TUNNEL_DIRS[dir] || TUNNEL_DIRS.down;
+  return [x + delta[0], y + delta[1]];
+}
+
+export function isTunnelCell(cell) {
+  return Boolean(cell && (cell.type === 'tunnel' || cell.type === 3));
+}
+
 export function extractAuthoredBoard(fullLevel) {
   const { cellData, cols, rows } = fullLevel;
   const width = cols;
@@ -11,6 +27,7 @@ export function extractAuthoredBoard(fullLevel) {
 
   const buckets = [];
   const blockers = [];
+  const tunnels = [];
   const empties = [];
   const specialCells = [];
   const bucketCellsByIndex = [];
@@ -36,6 +53,16 @@ export function extractAuthoredBoard(fullLevel) {
         linkId: cell.linkId ? String(cell.linkId) : null,
       });
       bucketCellsByIndex.push(cellIndex);
+    } else if (isTunnelCell(cell)) {
+      const boardX = cellIndex % width;
+      const boardY = Math.floor(cellIndex / width);
+      tunnels.push({
+        cellIndex,
+        boardX,
+        boardY,
+        dir: TUNNEL_DIRS[cell.dir] ? cell.dir : 'down',
+        queue: Array.isArray(cell.queue) ? cell.queue.map((q) => ({ ...q })) : [],
+      });
     } else if (type === 2) {
       blockers.push({ cellIndex, boardX: cellIndex % width, boardY: Math.floor(cellIndex / width), value });
     } else if (type === 0) {
@@ -50,6 +77,7 @@ export function extractAuthoredBoard(fullLevel) {
     height,
     buckets,
     blockers,
+    tunnels,
     empties,
     specialCells,
     bucketCellsByIndex,
@@ -88,7 +116,7 @@ export function computeBoardEligibility(boardState) {
         const posKey = `${nx},${ny}`;
         if (visited.has(posKey)) continue;
         const cellType = cellTypes?.[posKey];
-        if (cellType === 2) continue; // blocker never walkable
+        if (cellType === 2 || cellType === 'tunnel' || cellType === 3) continue; // blocker/tunnel never walkable
         // Live bucket cells other than the start bucket block passage
         const isLiveBucket = buckets.some(
           (b, idx) => idx !== i && b.boardX === nx && b.boardY === ny,
