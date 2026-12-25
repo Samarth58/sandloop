@@ -269,8 +269,8 @@ test('AT-6.2-REV-02: OutOfSlotModal content, Keep Playing cost guard, Retry/Home
   });
   await blockedModal.mount(540, 960);
 
-  assert.equal(blockedModal.titleText.text, 'OUT OF SLOT');
-  assert.equal(blockedModal.retryBtn._label.text, '↻  Retry  (-1 ♥)');
+  assert.equal(blockedModal.titleText.text, 'Out of Slots!');
+  assert.equal(blockedModal.retryBtn._label.text, 'Retry Level (-1 ♥)');
 
   // Backdrop click must NOT dismiss or fire callbacks
   blockedModal.bgContainer.emit('pointerdown', {});
@@ -295,9 +295,7 @@ test('AT-6.2-REV-02: OutOfSlotModal content, Keep Playing cost guard, Retry/Home
   blockedModal.retryBtn.emit('pointerup', {});
   assert.equal(retried, 1);
 
-  blockedModal.homeBtn.emit('pointerdown', {});
-  blockedModal.homeBtn.emit('pointerup', {});
-  assert.equal(wentHome, 1);
+  assert.equal(blockedModal.homeBtn, null);
   blockedModal.destroy({ children: true });
 
   // Sufficient coins allows Keep Playing

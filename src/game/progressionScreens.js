@@ -1,4 +1,5 @@
 import { Container, FillGradient, Graphics, Text, TextStyle } from 'pixi.js';
+import { DS_FONTS } from './designSystem.js';
 import { createBevelButton, drawVectorGlyph, TOKENS } from './flowScreens.js';
 import { getAllLevels, loadCustomLevels } from './levelRegistry.js';
 import { clampLevelIndex, getLevelStatus } from './progression.js';
@@ -17,7 +18,7 @@ function createTopStatsBar({ coins, hearts, onBack }) {
     .stroke({ width: 2, color: TOKENS.tileBorder });
   const heartText = new Text({
     text: hearts >= 5 ? '♥ FULL' : `♥ ${hearts}`,
-    style: new TextStyle({ fontFamily: 'system-ui, sans-serif', fontSize: 13, fontWeight: '800', fill: TOKENS.heartRed }),
+    style: new TextStyle({ fontFamily: DS_FONTS.body, fontSize: 13, fontWeight: '800', fill: TOKENS.heartRed }),
   });
   heartText.anchor.set(0.5);
   heartText.position.set(377, 39);
@@ -403,7 +404,7 @@ export class LevelProgressionMapScreen extends Container {
           .stroke({ width: 1.8, color: mb.border });
         const mTxt = new Text({
           text: mb.icon,
-          style: new TextStyle({ fontFamily: 'system-ui, sans-serif', fontSize: 11.5, fontWeight: '900', fill: mb.fg }),
+          style: new TextStyle({ fontFamily: DS_FONTS.body, fontSize: 11.5, fontWeight: '900', fill: mb.fg }),
         });
         mTxt.anchor.set(0.5);
         mTxt.position.set(-24, -22);
@@ -417,7 +418,7 @@ export class LevelProgressionMapScreen extends Container {
           .stroke({ width: 2, color: 0xffffff });
         const checkMark = new Text({
           text: '✓',
-          style: new TextStyle({ fontFamily: 'system-ui, sans-serif', fontSize: 12, fontWeight: '900', fill: 0xffffff }),
+          style: new TextStyle({ fontFamily: DS_FONTS.body, fontSize: 12, fontWeight: '900', fill: 0xffffff }),
         });
         checkMark.anchor.set(0.5);
         checkMark.position.set(22, -22);
@@ -427,7 +428,7 @@ export class LevelProgressionMapScreen extends Container {
           const earned = Math.max(1, Math.min(3, starCount || 3));
           const stars = new Text({
             text: `${'★'.repeat(earned)}${'☆'.repeat(3 - earned)}`,
-            style: new TextStyle({ fontFamily: 'system-ui, sans-serif', fontSize: 14, fill: TOKENS.goldCoin }),
+            style: new TextStyle({ fontFamily: DS_FONTS.body, fontSize: 14, fill: TOKENS.goldCoin }),
           });
           stars.anchor.set(0.5);
           stars.position.set(0, 38);
@@ -439,7 +440,7 @@ export class LevelProgressionMapScreen extends Container {
       const nameLabel = new Text({
         text: lvl.name,
         style: new TextStyle({
-          fontFamily: 'system-ui, sans-serif',
+          fontFamily: DS_FONTS.body,
           fontSize: 11,
           fontWeight: '800',
           fill: isLocked ? 0x475569 : 0x0f172a,
@@ -617,7 +618,7 @@ export class LevelProgressionMapScreen extends Container {
         const bgGfx = new Graphics();
         const txt = new Text({
           text: spec.label,
-          style: new TextStyle({ fontFamily: 'system-ui, sans-serif', fontSize: 11.5, fontWeight: '800', fill: 0xffffff }),
+          style: new TextStyle({ fontFamily: DS_FONTS.body, fontSize: 11.5, fontWeight: '800', fill: 0xffffff }),
         });
         txt.anchor.set(0.5);
         txt.position.set(0, 13);
@@ -646,7 +647,7 @@ export class LevelProgressionMapScreen extends Container {
       .stroke({ width: 1.8, color: 0x38bdf8 });
     const jumpTxt = new Text({
       text: '📍 Jump to Current',
-      style: new TextStyle({ fontFamily: 'system-ui, sans-serif', fontSize: 11, fontWeight: '800', fill: 0xffffff }),
+      style: new TextStyle({ fontFamily: DS_FONTS.body, fontSize: 11, fontWeight: '800', fill: 0xffffff }),
     });
     jumpTxt.anchor.set(0.5);
     jumpBtn.addChild(jumpBg, jumpTxt);

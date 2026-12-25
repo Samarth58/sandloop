@@ -263,7 +263,16 @@ export class ResetConfirmationModal extends Container {
 }
 
 export class RestartConfirmationModal extends Container {
-  constructor({ onCancel, onConfirmRestart, width = 540, height = 960 }) {
+  constructor({
+    onCancel,
+    onConfirmRestart,
+    titleText = 'Restart Level?',
+    descriptionText = 'Your current board progress will be reset.',
+    confirmLabel = 'Restart',
+    iconKind = 'replay',
+    width = 540,
+    height = 960,
+  }) {
     super();
     this.onEscape = onCancel;
 
@@ -284,12 +293,12 @@ export class RestartConfirmationModal extends Container {
       .circle(cardW / 2, 46, 28)
       .fill(0xe0f2fe)
       .stroke({ width: 2, color: TOKENS.lightPrimary });
-    const replayIcon = drawVectorGlyph('replay', TOKENS.lightPrimary, 0xe0f2fe);
+    const replayIcon = drawVectorGlyph(iconKind, TOKENS.lightPrimary, 0xe0f2fe);
     replayIcon.scale.set(1.4);
     replayIcon.position.set(cardW / 2, 46);
 
     const title = new Text({
-      text: 'Restart Level?',
+      text: titleText,
       style: new TextStyle({
         fontFamily: 'Boogaloo, system-ui, sans-serif',
         fontSize: 26,
@@ -301,7 +310,7 @@ export class RestartConfirmationModal extends Container {
     title.position.set(cardW / 2, 86);
 
     const desc = new Text({
-      text: 'Your current board progress will be reset.',
+      text: descriptionText,
       style: new TextStyle({
         fontFamily: 'Capriola, system-ui, sans-serif',
         fontSize: 13.5,
@@ -317,7 +326,7 @@ export class RestartConfirmationModal extends Container {
     const cancelBtn = createBevelButton('Cancel', 130, 44, TOKENS.surfaceLowest, TOKENS.tileBorder, onCancel, TOKENS.inverseSurface, 17);
     cancelBtn.position.set(20, 192);
 
-    const restartBtn = createBevelButton('Restart', 130, 44, TOKENS.actionGreen, TOKENS.actionGreenDeep, onConfirmRestart, 0xffffff, 17);
+    const restartBtn = createBevelButton(confirmLabel, 130, 44, TOKENS.actionGreen, TOKENS.actionGreenDeep, onConfirmRestart, 0xffffff, 17);
     restartBtn.position.set(cardW - 150, 192);
 
     card.addChild(cardBevel, cardBg, iconCircle, replayIcon, title, desc, cancelBtn, restartBtn);
@@ -330,6 +339,56 @@ export class RestartConfirmationModal extends Container {
   }
 }
 
+function drawObstacleBadge(kind) {
+  const g = new Container();
+  const bg = new Graphics().roundRect(-14, -14, 28, 28, 8);
+  if (kind === 'mystery') {
+    bg.fill(0x8b5cf6).stroke({ width: 1.5, color: 0xffffff });
+    const txt = new Text({
+      text: '?',
+      style: new TextStyle({ fontFamily: 'Boogaloo, Capriola, sans-serif', fontSize: 18, fill: 0xffffff }),
+    });
+    txt.anchor.set(0.5);
+    g.addChild(bg, txt);
+  } else if (kind === 'ice') {
+    bg.fill(0xbae6fd).stroke({ width: 1.5, color: 0x0284c7 });
+    const crack = new Graphics()
+      .moveTo(-8, -6).lineTo(0, 2).lineTo(8, -5)
+      .moveTo(-2, 0).lineTo(-6, 8)
+      .stroke({ width: 2, color: 0xffffff });
+    g.addChild(bg, crack);
+  } else if (kind === 'key') {
+    bg.fill(0xfef08a).stroke({ width: 1.5, color: 0xb45309 });
+    const key = new Graphics()
+      .circle(-4, 0, 5).stroke({ width: 2, color: 0xb45309 })
+      .moveTo(1, 0).lineTo(9, 0).lineTo(9, 5)
+      .moveTo(6, 0).lineTo(6, 4)
+      .stroke({ width: 2, color: 0xb45309 });
+    g.addChild(bg, key);
+  } else if (kind === 'linked') {
+    bg.fill(0xe2e8f0).stroke({ width: 1.5, color: 0x475569 });
+    const chain = new Graphics()
+      .roundRect(-9, -4, 10, 8, 4).stroke({ width: 2, color: 0x334155 })
+      .roundRect(-1, -4, 10, 8, 4).stroke({ width: 2, color: 0x334155 });
+    g.addChild(bg, chain);
+  } else if (kind === 'tunnel') {
+    bg.fill(0x1e293b).stroke({ width: 1.5, color: 0x94a3b8 });
+    const arch = new Graphics()
+      .roundRect(-7, -6, 14, 14, 6).fill(0x0f172a)
+      .moveTo(0, -2).lineTo(0, 5).moveTo(-4, 2).lineTo(0, 6).lineTo(4, 2)
+      .stroke({ width: 2, color: 0x38bdf8 });
+    g.addChild(bg, arch);
+  } else if (kind === 'puffer') {
+    bg.fill(0xfef3c7).stroke({ width: 1.5, color: 0xd97706 });
+    const fish = new Graphics()
+      .circle(0, 0, 7).fill(0xf59e0b).stroke({ width: 1.5, color: 0x92400e })
+      .circle(-2.5, -2, 1.4).fill(0x0f172a)
+      .circle(2.5, -2, 1.4).fill(0x0f172a);
+    g.addChild(bg, fish);
+  }
+  return g;
+}
+
 export class HowToPlayModal extends Container {
   constructor({ onClose, width = 540, height = 960 }) {
     super();
@@ -338,8 +397,8 @@ export class HowToPlayModal extends Container {
     const backdrop = createDismissibleBackdrop(width, height, 0.68, onClose);
     this.addChild(backdrop);
 
-    const cardW = 344;
-    const cardH = 374;
+    const cardW = 420;
+    const cardH = 548;
     const card = new Container();
 
     const cardBevel = new Graphics().roundRect(0, 4, cardW, cardH, 20).fill(TOKENS.tileBorder);
@@ -354,7 +413,7 @@ export class HowToPlayModal extends Container {
     const badgeMark = new Text({
       text: '?',
       style: new TextStyle({
-        fontFamily: 'Boogaloo, system-ui, sans-serif',
+        fontFamily: 'Boogaloo, Capriola, sans-serif',
         fontSize: 24,
         fontWeight: '400',
         fill: 0xffffff,
@@ -366,7 +425,7 @@ export class HowToPlayModal extends Container {
     const heading = new Text({
       text: 'How to Play Sand Loop',
       style: new TextStyle({
-        fontFamily: 'Boogaloo, system-ui, sans-serif',
+        fontFamily: 'Boogaloo, Capriola, sans-serif',
         fontSize: 22,
         fontWeight: '400',
         fill: TOKENS.inverseSurface,
@@ -374,38 +433,81 @@ export class HowToPlayModal extends Container {
     });
     heading.position.set(64, 24);
 
-    const closeBtn = createBevelButton('✕', 38, 38, TOKENS.surfaceLowest, TOKENS.tileBorder, onClose, TOKENS.lightPrimary, 16);
-    closeBtn.position.set(cardW - 54, 16);
+    const closeBtn = createBevelButton('✕', 44, 44, TOKENS.surfaceLowest, TOKENS.tileBorder, onClose, TOKENS.lightPrimary, 16);
+    closeBtn.position.set(cardW - 58, 14);
 
-    const panel = new Graphics()
-      .roundRect(18, 72, cardW - 36, 222, 14)
+    const corePanel = new Graphics()
+      .roundRect(18, 70, cardW - 36, 142, 14)
       .fill(0xeff5fd)
       .stroke({ width: 1.5, color: TOKENS.tileBorder });
 
     const instructions = new Text({
       text: [
-        '1. Tap an upright open bucket to send it onto the belt.',
-        '2. Buckets collect matching colored sand from the board.',
-        '3. Closed buckets flip open once the one above leaves.',
-        '4. Manage belt capacity — a full belt loses the run!',
-        '5. Tap + on the belt counter to buy an extra slot.',
+        '1. Tap upright front buckets to send them onto the belt.',
+        '2. Match colors to drain sand before all 5 belt slots fill.',
+        '3. Tap + on the belt counter or use boosters when stuck.',
       ].join('\n'),
       style: new TextStyle({
-        fontFamily: 'system-ui, sans-serif',
-        fontSize: 12.5,
-        fontWeight: '600',
+        fontFamily: 'Capriola, system-ui, sans-serif',
+        fontSize: 14,
+        fontWeight: '400',
         fill: 0x1e293b,
-        lineHeight: 20,
+        lineHeight: 22,
         wordWrap: true,
         wordWrapWidth: cardW - 60,
       }),
     });
-    instructions.position.set(30, 84);
+    instructions.position.set(30, 82);
 
-    const gotItBtn = createBevelButton('Got It', cardW - 40, 46, TOKENS.actionGreen, TOKENS.actionGreenDeep, onClose, 0xffffff, 19);
-    gotItBtn.position.set(20, 310);
+    const obstaclesTitle = new Text({
+      text: 'Special Obstacles',
+      style: new TextStyle({
+        fontFamily: 'Boogaloo, Capriola, sans-serif',
+        fontSize: 19,
+        fill: TOKENS.inverseSurface,
+      }),
+    });
+    obstaclesTitle.position.set(22, 224);
 
-    card.addChild(cardBevel, cardBg, badge, badgeMark, heading, closeBtn, panel, instructions, gotItBtn);
+    const obsPanel = new Graphics()
+      .roundRect(18, 250, cardW - 36, 218, 14)
+      .fill(0xf8fafc)
+      .stroke({ width: 1.5, color: TOKENS.tileBorder });
+
+    const obstacleItems = [
+      { kind: 'mystery', label: 'Mystery ?', desc: 'Reveals color when front-row' },
+      { kind: 'ice', label: 'Frozen Ice', desc: 'Clears after nearby sends' },
+      { kind: 'key', label: 'Key & Lock', desc: 'Opens locked picture buckets' },
+      { kind: 'linked', label: 'Linked', desc: 'Sends together as a pair' },
+      { kind: 'tunnel', label: 'Tunnel', desc: 'Spawns queued buckets' },
+      { kind: 'puffer', label: 'Puffer Fish', desc: 'Pops when neighboring sand drains' },
+    ];
+
+    const gotItBtn = createBevelButton('Got It', cardW - 40, 48, TOKENS.actionGreen, TOKENS.actionGreenDeep, onClose, 0xffffff, 19);
+    gotItBtn.position.set(20, 484);
+
+    card.addChild(cardBevel, cardBg, badge, badgeMark, heading, closeBtn, corePanel, instructions, obstaclesTitle, obsPanel, gotItBtn);
+
+    obstacleItems.forEach((item, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const ix = 38 + col * 192;
+      const iy = 282 + row * 68;
+      const icon = drawObstacleBadge(item.kind);
+      icon.position.set(ix, iy);
+      const titleTxt = new Text({
+        text: item.label,
+        style: new TextStyle({ fontFamily: 'Capriola, system-ui, sans-serif', fontSize: 14, fill: 0x0f172a }),
+      });
+      titleTxt.position.set(ix + 20, iy - 15);
+      const descTxt = new Text({
+        text: item.desc,
+        style: new TextStyle({ fontFamily: 'Capriola, system-ui, sans-serif', fontSize: 10.5, fill: 0x475569, wordWrap: true, wordWrapWidth: 150 }),
+      });
+      descTxt.position.set(ix + 20, iy + 3);
+      card.addChild(icon, titleTxt, descTxt);
+    });
+
     setupCardEntrance(this, card, cardW, cardH, width, height);
     this.addChild(card);
   }
@@ -496,9 +598,9 @@ export class OutOfHeartsModal extends Container {
     const feedbackText = new Text({
       text: this.hearts > 0 ? 'A heart regenerated. Ready to continue!' : 'Wait for a heart or refill with coins:',
       style: new TextStyle({
-        fontFamily: 'system-ui, sans-serif',
+        fontFamily: 'Capriola, system-ui, sans-serif',
         fontSize: 12,
-        fontWeight: '700',
+        fontWeight: '400',
         fill: 0x475569,
       }),
     });

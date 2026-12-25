@@ -278,6 +278,13 @@ async function boot() {
       icon.poly([0, -8, -8, -1, 8, -1]).fill(ink);
       icon.rect(-6, -1, 12, 8).fill(ink);
       icon.rect(-2, 2, 4, 5).fill(0xffffff);
+    } else if (kind === 'help') {
+      icon
+        .arc(0, -3, 4.5, Math.PI * 0.9, Math.PI * 0.25)
+        .lineTo(0, 2)
+        .stroke({ width: 2.6, color: ink })
+        .circle(0, 6.5, 1.6)
+        .fill(ink);
     }
     return icon;
   };
@@ -287,6 +294,7 @@ async function boot() {
     c.position.set(x, y);
     c.eventMode = 'static';
     c.cursor = 'pointer';
+    c.hitArea = new Rectangle(-4, -4, 44, 44);
     const bevel = new Graphics().circle(18, 20, 18).fill(DS_COLORS.tileBorder);
     const g = new Graphics().circle(18, 18, 18).fill(DS_COLORS.surfaceLowest).stroke({ width: 2, color: DS_COLORS.tileBorder });
     const icon = drawVectorIcon(iconKind);
@@ -387,19 +395,36 @@ async function boot() {
   let sandImgRows = 0;
 
   const levelBadge = new Container();
+  const levelPillBg = new Graphics()
+    .roundRect(-60, -16, 120, 34, 17)
+    .fill({ color: 0xffffff, alpha: 0.78 })
+    .stroke({ width: 1.5, color: DS_COLORS.tileBorder });
   const levelText = new Text({
     text: 'Level 1',
     style: new TextStyle({
       fontFamily: DS_FONTS.display,
-      fontSize: 25,
+      fontSize: 23,
       fontWeight: '400',
       fill: DS_COLORS.onSurface,
-      stroke: { color: 0xffffff, width: 2.5 },
+      stroke: { color: 0xffffff, width: 2 },
     }),
   });
   levelText.anchor.set(0.5);
-  levelBadge.addChild(levelText);
-  levelBadge.position.set(LOGICAL_W / 2, 34);
+  levelText.position.set(-7, 0);
+  const levelChevron = new Text({
+    text: '▾',
+    style: new TextStyle({
+      fontFamily: DS_FONTS.body,
+      fontSize: 13,
+      fontWeight: '700',
+      fill: DS_COLORS.primary,
+    }),
+  });
+  levelChevron.anchor.set(0.5);
+  levelChevron.position.set(42, 1);
+  levelBadge.addChild(levelPillBg, levelText, levelChevron);
+  levelBadge.position.set(LOGICAL_W / 2 + 12, 34);
+  levelBadge.hitArea = new Rectangle(-62, -22, 124, 44);
   levelBadge.eventMode = 'static';
   levelBadge.cursor = 'pointer';
   levelBadge.on('pointertap', () => {
@@ -454,14 +479,14 @@ async function boot() {
   const toastBg = new Graphics().roundRect(-124, -14, 248, 28, 14).fill(0x0f172a).stroke({ width: 1.5, color: 0xf87171 });
   const toastText = new Text({
     text: '',
-    style: new TextStyle({ fontFamily: 'system-ui, sans-serif', fontSize: 12, fontWeight: '800', fill: '#fef2f2' }),
+    style: new TextStyle({ fontFamily: DS_FONTS.body, fontSize: 12, fontWeight: '700', fill: '#fef2f2' }),
   });
   toastText.anchor.set(0.5);
   toastPill.addChild(toastBg, toastText);
 
-  // Authored-mode banner: explains the isolated Unknown-parameter limits.
+  // Authored-mode banner: only visible when ?debug=1 is present.
   const authoredBanner = new Container();
-  authoredBanner.visible = isAuthoredMode;
+  authoredBanner.visible = isAuthoredMode && isDebugMode;
   const authoredBannerBg = new Graphics()
     .roundRect(-264, -11, 528, 22, 11)
     .fill({ color: 0x0f172a, alpha: 0.82 })
@@ -629,7 +654,7 @@ async function boot() {
 
   // Authored booster bar (Clear, Magnet, Shuffle) positioned below stagingGrid.
   const boosterBar = new Container();
-  boosterBar.position.set(52, 900);
+  boosterBar.position.set(52, 892);
   boosterBar.visible = isAuthoredMode;
   lowerFloor.addChild(boosterBar);
 
@@ -714,19 +739,44 @@ async function boot() {
     lockText.anchor.set(0.5);
     lockText.position.set(0, 23);
 
-    // Hidden compatibility label preserved for automated assertions.
+    const coinPill = new Graphics()
+      .roundRect(-24, 14, 48, 17, 8.5)
+      .fill(DS_COLORS.goldCoin)
+      .stroke({ width: 1.5, color: DS_COLORS.goldCoinDeep })
+      .circle(-13, 22.5, 4.5)
+      .fill(0xfef08a)
+      .stroke({ width: 1, color: DS_COLORS.goldCoinDeep });
+    const coinText = new Text({
+      text: `${BOOSTER_COIN_COST}`,
+      style: new TextStyle({ fontFamily: DS_FONTS.mono, fontSize: 10.5, fontWeight: '800', fill: 0x422006 }),
+    });
+    coinText.anchor.set(0.5);
+    coinText.position.set(6, 22.5);
+    coinPill.visible = false;
+    coinText.visible = false;
+
     const compatLabel = new Text({
       text: def.label,
-      style: new TextStyle({ fontFamily: DS_FONTS.body, fontSize: 12, fontWeight: '700', fill: 0x1e293b }),
+      style: new TextStyle({
+        fontFamily: DS_FONTS.body,
+        fontSize: 12,
+        fontWeight: '700',
+        fill: 0xffffff,
+        stroke: { color: 0x0f172a, width: 3 },
+      }),
     });
-    compatLabel.visible = false;
+    compatLabel.anchor.set(0.5, 0);
+    compatLabel.position.set(0, 32);
+    compatLabel.visible = true;
 
-    btn.addChild(bg, inner, icon, badgeBg, badgeText, lockPill, lockText, compatLabel);
+    btn.addChild(bg, inner, icon, badgeBg, badgeText, lockPill, lockText, coinPill, coinText, compatLabel);
     btn._label = compatLabel;
     btn._badgeBg = badgeBg;
     btn._badgeText = badgeText;
     btn._lockPill = lockPill;
     btn._lockText = lockText;
+    btn._coinPill = coinPill;
+    btn._coinText = coinText;
     btn._bg = bg;
     btn.eventMode = 'static';
     btn.cursor = 'pointer';
@@ -1138,7 +1188,7 @@ async function boot() {
 
   boosterDefs.forEach((def, idx) => {
     const btn = createBoosterIconButton(def, () => handleBoosterButtonPress(def.key));
-    btn.position.set(68 + idx * 150, 24);
+    btn.position.set(68 + idx * 150, 20);
     boosterBar.addChild(btn);
     boosterButtons[def.key] = btn;
   });
@@ -1157,35 +1207,44 @@ async function boot() {
       const gate = checkAuthoredBoosterGate({ boosterKey: def.key, campaignLevelNumber });
       const stock = saveData.boosters?.[def.key] ?? 0;
       if (!gate.allowed && gate.reason === 'locked') {
-        btn._label.text = `${def.label} (Lv ${gate.unlockLevel})`;
+        btn._label.text = def.label;
         btn._badgeBg.visible = false;
         btn._badgeText.visible = false;
+        btn._coinPill.visible = false;
+        btn._coinText.visible = false;
         btn._lockPill.visible = true;
         btn._lockText.visible = true;
         btn._lockText.text = `Lv ${gate.unlockLevel}`;
         btn.alpha = 0.65;
       } else if (def.key === 'clear' && clearTargetMode) {
-        btn._label.text = '✕ Cancel Clear';
+        btn._label.text = 'Cancel';
         btn._badgeBg.visible = true;
         btn._badgeText.visible = true;
         btn._badgeText.text = '✕';
+        btn._coinPill.visible = false;
+        btn._coinText.visible = false;
         btn._lockPill.visible = false;
         btn._lockText.visible = false;
         btn.alpha = 1;
       } else if (def.key === 'magnet' && magnetTargetMode) {
-        btn._label.text = '✕ Cancel Magnet';
+        btn._label.text = 'Cancel';
         btn._badgeBg.visible = true;
         btn._badgeText.visible = true;
         btn._badgeText.text = '✕';
+        btn._coinPill.visible = false;
+        btn._coinText.visible = false;
         btn._lockPill.visible = false;
         btn._lockText.visible = false;
         btn.alpha = 1;
       } else {
         const coinCost = BOOSTER_COIN_COST;
-        btn._label.text = stock > 0 ? `${def.label} (${stock})` : `${def.label} (${coinCost})`;
-        btn._badgeBg.visible = true;
-        btn._badgeText.visible = true;
-        btn._badgeText.text = stock > 0 ? `${stock}` : '+';
+        btn._label.text = def.label;
+        btn._badgeBg.visible = stock > 0;
+        btn._badgeText.visible = stock > 0;
+        btn._badgeText.text = `${stock}`;
+        btn._coinPill.visible = stock <= 0;
+        btn._coinText.visible = stock <= 0;
+        btn._coinText.text = `${coinCost}`;
         btn._lockPill.visible = false;
         btn._lockText.visible = false;
         btn.alpha = isPlaying ? 1 : 0.72;
@@ -2030,6 +2089,24 @@ async function boot() {
     modalLayer.addChild(activeModal);
   }
 
+  function openLeaveConfirmation(onConfirmLeave) {
+    clearModal();
+    activeModal = new RestartConfirmationModal({
+      width: LOGICAL_W,
+      height: LOGICAL_H,
+      titleText: 'Leave Level?',
+      descriptionText: 'Your current board progress will be lost.',
+      confirmLabel: 'Leave',
+      iconKind: 'home',
+      onCancel: () => clearModal(),
+      onConfirmRestart: () => {
+        clearModal();
+        onConfirmLeave();
+      },
+    });
+    modalLayer.addChild(activeModal);
+  }
+
   function dismissOnboarding() {
     if (onboardingCard) {
       effects.removeChild(onboardingCard);
@@ -2043,12 +2120,13 @@ async function boot() {
   }
 
   function showOnboardingIfFirstRun() {
-    if (isStudioPreview || isAuthoredMode) return; // authored banner explains the preview limits
+    if (isStudioPreview) return;
     if (saveData.onboardingSeen || currentLevelIndex !== 0 || onboardingCard) return;
-    const cardW = 468;
-    const cardH = 124;
+    let step = 1;
+    const cardW = 440;
+    const cardH = 104;
     const card = new Container();
-    card.position.set((LOGICAL_W - cardW) / 2, LOGICAL_H - cardH - 18);
+    card.position.set((LOGICAL_W - cardW) / 2, 434);
 
     const bgCard = new Graphics()
       .roundRect(0, 3, cardW, cardH, 16)
@@ -2057,29 +2135,41 @@ async function boot() {
       .fill(0xffffff)
       .stroke({ width: 2, color: 0x38bdf8 });
 
-    const title = new Text({
-      text: 'How to Play Sand Loop',
-      style: new TextStyle({ fontFamily: 'Boogaloo, system-ui, sans-serif', fontSize: 19, fontWeight: '400', fill: 0x0f172a }),
+    const stepBadge = new Text({
+      text: 'Tip 1 of 2',
+      style: new TextStyle({ fontFamily: DS_FONTS.body, fontSize: 12, fontWeight: '700', fill: 0x0284c7 }),
     });
-    title.position.set(16, 10);
+    stepBadge.position.set(16, 12);
 
     const tips = new Text({
-      text: '• Tap an upright open bucket below to send it onto the belt.\n• Closed buckets flip open once the one above leaves.\n• Tap + on the belt counter (75 coins) for an extra slot.',
+      text: 'Tap upright front buckets to send them onto the belt',
       style: new TextStyle({
         fontFamily: DS_FONTS.body,
-        fontSize: 11,
-        fill: 0x334155,
-        lineHeight: 17,
+        fontSize: 14,
+        fill: 0x0f172a,
+        lineHeight: 20,
         wordWrap: true,
-        wordWrapWidth: 342,
+        wordWrapWidth: 300,
       }),
     });
     tips.position.set(16, 36);
 
-    const gotItBtn = createBevelButton('Got It', 88, 34, 0x22c55e, 0x15803d, () => dismissOnboarding(), 0xffffff, 15);
-    gotItBtn.position.set(cardW - 102, 10);
+    const nextBtn = createBevelButton('Next', 94, 38, 0x22c55e, 0x15803d, () => {
+      if (step === 1) {
+        step = 2;
+        stepBadge.text = 'Tip 2 of 2';
+        tips.text = 'Match colors to drain sand before all 5 belt slots fill';
+        nextBtn._label.text = 'Got It';
+      } else {
+        dismissOnboarding();
+      }
+    }, 0xffffff, 15);
+    nextBtn.position.set(cardW - 110, 52);
 
-    card.addChild(bgCard, title, tips, gotItBtn);
+    const skipBtn = createBevelButton('✕', 34, 34, 0xf1f5f9, 0xcbd5e1, () => dismissOnboarding(), 0x475569, 14);
+    skipBtn.position.set(cardW - 48, 10);
+
+    card.addChild(bgCard, stepBadge, tips, nextBtn, skipBtn);
     onboardingCard = card;
     effects.addChild(card);
   }
@@ -2150,7 +2240,7 @@ async function boot() {
       : isAuthoredMode
         ? `Level ${simLevel.campaignIndex ?? simLevel.id}`
         : `Level ${simLevel.id}`;
-    authoredBanner.visible = Boolean(sim.isAuthored && sim.state === 'authored-preview');
+    authoredBanner.visible = Boolean(isDebugMode && sim.isAuthored && sim.state === 'authored-preview');
     slotConfirmTimer = 0;
     updateSlotPillLabel();
     updateBoosterBar();
@@ -2628,7 +2718,7 @@ async function boot() {
   }
 
   hud.addChild(
-    makeCircleBtn(16, 16, 'settings', () => openSettingsModal()),
+    makeCircleBtn(12, 16, 'settings', () => openSettingsModal()),
     makeCircleBtn(58, 16, 'replay', () => {
       if (sim.state === 'playing' && (sim.drainedTotal > 0 || getOccupiedBeltCount() > 0 || departingTrolleys.length > 0)) {
         openRestartConfirmation();
@@ -2636,7 +2726,14 @@ async function boot() {
         tryStartLevel(currentLevelIndex, true);
       }
     }),
-    makeCircleBtn(100, 16, 'home', () => openProgressionMap())
+    makeCircleBtn(104, 16, 'home', () => {
+      if (sim.state === 'playing' && (sim.drainedTotal > 0 || getOccupiedBeltCount() > 0 || departingTrolleys.length > 0)) {
+        openLeaveConfirmation(() => openProgressionMap());
+      } else {
+        openProgressionMap();
+      }
+    }),
+    makeCircleBtn(150, 16, 'help', () => openHowToPlayModal())
   );
 
   if (typeof window !== 'undefined') {

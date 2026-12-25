@@ -1,4 +1,4 @@
-import { Assets, Container, FillGradient, Graphics, Sprite, Text, TextStyle } from 'pixi.js';
+import { Assets, Container, FillGradient, Graphics, Rectangle, Sprite, Text, TextStyle } from 'pixi.js';
 import { DS_COLORS, DS_FONTS } from './designSystem.js';
 
 export const TOKENS = {
@@ -617,7 +617,7 @@ export class VictoryScreen extends CardlessOverlayScreen {
           const star = new Text({
             text: '★',
             style: new TextStyle({
-              fontFamily: 'system-ui, sans-serif',
+              fontFamily: DS_FONTS.body,
               fontSize: idx === 1 ? 30 : 24,
               fontWeight: '900',
               fill: earned ? TOKENS.goldCoin : 0x475569,
@@ -896,13 +896,13 @@ export class OutOfSlotModal extends CardlessOverlayScreen {
     this.cardContainer = card;
     this.uiLayer.addChild(card);
 
-    const banner = createRedRibbonBanner('OUT OF', 'SLOT');
+    const banner = createRedRibbonBanner('Out of', 'Slots!');
     banner.position.set(width / 2, 188);
     this.banner = banner;
     card.addChild(banner);
 
     const titleText = new Text({
-      text: 'OUT OF SLOT',
+      text: 'Out of Slots!',
       style: new TextStyle({
         fontFamily: DS_FONTS.display,
         fontSize: 22,
@@ -921,6 +921,7 @@ export class OutOfSlotModal extends CardlessOverlayScreen {
     card.addChild(brokenHeart);
 
     const canAfford = this.coins >= this.reviveCost;
+    const useBoosterPrimary = !canAfford && typeof this.onRescuePowerUp === 'function';
     const helper = new Text({
       text: 'Clear 1 bucket from the conveyor to save space!',
       style: new TextStyle({
@@ -944,12 +945,16 @@ export class OutOfSlotModal extends CardlessOverlayScreen {
     this.actionStack = stack;
 
     const keepPlayingBtn = createBevelButton(
-      'Keep Playing',
+      useBoosterPrimary ? this.rescueLabel : 'Keep Playing',
       stackW,
       56,
-      canAfford ? TOKENS.actionGreen : 0x64748b,
-      canAfford ? TOKENS.actionGreenDeep : 0x475569,
+      useBoosterPrimary ? 0x0284c7 : canAfford ? TOKENS.actionGreen : 0x64748b,
+      useBoosterPrimary ? 0x0369a1 : canAfford ? TOKENS.actionGreenDeep : 0x475569,
       () => {
+        if (useBoosterPrimary) {
+          this.onRescuePowerUp();
+          return;
+        }
         if (this.coins < this.reviveCost) {
           this.dockShakeTime = 0.28;
           helper.text = `Need ${this.reviveCost - this.coins} more coins!`;
@@ -961,38 +966,16 @@ export class OutOfSlotModal extends CardlessOverlayScreen {
         }
       },
       0xffffff,
-      24,
+      useBoosterPrimary ? 18 : 24,
     );
-    keepPlayingBtn._label.position.set(104, 28);
+    if (!useBoosterPrimary) {
+      keepPlayingBtn._label.position.set(104, 28);
+    }
     this.keepPlayingBtn = keepPlayingBtn;
 
-    const costPill = new Graphics()
-      .roundRect(212, 13, 76, 30, 15)
-      .fill(canAfford ? TOKENS.goldCoin : 0x94a3b8)
-      .stroke({ width: 1.5, color: canAfford ? TOKENS.goldCoinDeep : 0x475569 });
-    const costCoin = drawVectorGlyph('coin');
-    costCoin.scale.set(0.78);
-    costCoin.position.set(228, 28);
-    const costText = new Text({
-      text: `${this.reviveCost}`,
-      style: new TextStyle({
-        fontFamily: DS_FONTS.mono,
-        fontSize: 13,
-        fontWeight: '700',
-        fill: canAfford ? TOKENS.onWarning : 0x1e293b,
-      }),
-    });
-    costText.anchor.set(0.5);
-    costText.position.set(260, 28);
-
-    const rowY = typeof this.onRescuePowerUp === 'function' ? 122 : 72;
-    const homeBtn = createIconCircleButton('home', this.onHome, 48);
-    homeBtn.position.set(0, rowY);
-    this.homeBtn = homeBtn;
-
     const retryBtn = createBevelButton(
-      '↻  Retry  (-1 ♥)',
-      240,
+      'Retry Level (-1 ♥)',
+      stackW,
       48,
       TOKENS.surfaceLowest,
       TOKENS.tileBorder,
@@ -1000,38 +983,53 @@ export class OutOfSlotModal extends CardlessOverlayScreen {
       DS_COLORS.onSurface,
       18,
     );
-    retryBtn.position.set(60, rowY);
+    retryBtn.position.set(0, 72);
     this.retryBtn = retryBtn;
 
-    stack.addChild(keepPlayingBtn, costPill, costCoin, costText, homeBtn, retryBtn);
-    if (typeof this.onRescuePowerUp === 'function') {
-      const rescueBtn = createBevelButton(
-        this.rescueLabel,
-        stackW,
-        46,
-        0x0284c7,
-        0x0369a1,
-        this.onRescuePowerUp,
-        0xffffff,
-        16,
-      );
-      rescueBtn.position.set(0, 66);
-      this.rescueBtn = rescueBtn;
-      stack.addChild(rescueBtn);
+    stack.addChild(keepPlayingBtn, retryBtn);
+    if (!useBoosterPrimary) {
+      const costPill = new Graphics()
+        .roundRect(212, 13, 76, 30, 15)
+        .fill(canAfford ? TOKENS.goldCoin : 0x94a3b8)
+        .stroke({ width: 1.5, color: canAfford ? TOKENS.goldCoinDeep : 0x475569 });
+      const costCoin = drawVectorGlyph('coin');
+      costCoin.scale.set(0.78);
+      costCoin.position.set(228, 28);
+      const costText = new Text({
+        text: `${this.reviveCost}`,
+        style: new TextStyle({
+          fontFamily: DS_FONTS.mono,
+          fontSize: 13,
+          fontWeight: '700',
+          fill: canAfford ? TOKENS.onWarning : 0x1e293b,
+        }),
+      });
+      costText.anchor.set(0.5);
+      costText.position.set(260, 28);
+      stack.addChild(costPill, costCoin, costText);
     }
     card.addChild(stack);
 
-    const peekBtn = createBevelButton(
-      'HOLD TO SEE THE BOARD',
-      240,
-      38,
-      0x1e293b,
-      0x0f172a,
-      null,
-      0xe2e8f0,
-      14,
-    );
-    peekBtn.position.set((width - 240) / 2, typeof this.onRescuePowerUp === 'function' ? 682 : 650);
+    // Compact top-right eye icon (👁) to peek at the jammed board (44x44 hit area)
+    const peekBtn = new Container();
+    peekBtn.position.set(width - 62, 74);
+    peekBtn.eventMode = 'static';
+    peekBtn.cursor = 'pointer';
+    peekBtn.hitArea = new Rectangle(0, 0, 44, 44);
+    const peekBg = new Graphics()
+      .circle(22, 24, 20)
+      .fill(0x0f172a)
+      .circle(22, 22, 20)
+      .fill(0x1e293b)
+      .stroke({ width: 2, color: 0x94a3b8 });
+    const eyeGfx = new Graphics()
+      .moveTo(11, 22)
+      .quadraticCurveTo(22, 12, 33, 22)
+      .quadraticCurveTo(22, 32, 11, 22)
+      .stroke({ width: 2.2, color: 0xf8fafc })
+      .circle(22, 22, 4)
+      .fill(0x38bdf8);
+    peekBtn.addChild(peekBg, eyeGfx);
     const showBoard = () => {
       if (this.cardContainer) this.cardContainer.alpha = 0;
       if (this.bgContainer) this.bgContainer.alpha = 0.08;
