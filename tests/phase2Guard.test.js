@@ -29,7 +29,7 @@ const runtimeData = JSON.parse(
 initAuthoredCampaign(runtimeData);
 const descriptors = getAuthoredLevelDescriptors();
 
-test('M0 guard: classification counts 86/1,592/62 + eligible + zero-suction', () => {
+test('M0 guard: classification counts 1,582/96/62 + eligible + zero-suction', () => {
   const counts = { playable: 0, partially_supported: 0, unsupported: 0, eligibleDefault: 0, zeroSuctionPlayable: 0 };
   for (const d of descriptors) {
     assert.ok(Object.values(LEVEL_CAPABILITY).includes(d.capability.tier), `unknown tier ${d.capability.tier}`);
@@ -46,11 +46,11 @@ test('M0 guard: classification counts 86/1,592/62 + eligible + zero-suction', ()
     }
   }
   assert.equal(counts.playable + counts.partially_supported + counts.unsupported, 1740);
-  assert.equal(counts.playable, 86);
-  assert.equal(counts.partially_supported, 1592);
+  assert.equal(counts.playable, 1582);
+  assert.equal(counts.partially_supported, 96);
   assert.equal(counts.unsupported, 62);
-  assert.equal(counts.eligibleDefault, 9);
-  assert.equal(counts.zeroSuctionPlayable, 77);
+  assert.equal(counts.eligibleDefault, 164);
+  assert.equal(counts.zeroSuctionPlayable, 1418);
 });
 
 test('M0 guard: mechanic exemptions preserve playable tier', () => {

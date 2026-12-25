@@ -2244,7 +2244,9 @@ async function boot() {
     slotConfirmTimer = 0;
     updateSlotPillLabel();
     updateBoosterBar();
-    clearFlowScreen();
+    if (!(activeFlowScreen instanceof LoadingScreen)) {
+      clearFlowScreen();
+    }
     for (const p of particles) {
       p.gfx.visible = false;
       freeParticles.push(p.gfx);

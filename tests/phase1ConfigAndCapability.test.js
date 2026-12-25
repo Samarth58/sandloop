@@ -66,17 +66,14 @@ test('Phase 1 config seam: per-field evidence statuses, gates, and spacing throw
   assert.equal(getWinRewardCoins(2, { withAd: true }), 150);
 });
 
-test('Phase 1 capability gate: all six previously omitted + coral/lid mechanic keys force partially_supported', () => {
+test('Phase 1 capability gate: genuinely unimplemented mechanic keys force partially_supported', () => {
   const basePlayable = runtimeData.levels.find((lv) => lv.provenance.campaignIndex === 1);
   assert.equal(assessLevelCapability(basePlayable).tier, LEVEL_CAPABILITY.PLAYABLE);
 
   for (const key of [
-    'multiBucketData',
-    'boxBlockerData',
     'laserData',
     'windmillData',
     'pillarData',
-    'jellyBucketData',
     'coralData',
     'lidBucketData',
   ]) {
@@ -111,8 +108,8 @@ test('AT-CAMP-01: representative levels across all 3 tiers + exhaustive 1,740 cl
   assert.equal(l16.capability.gameplayEligible, false);
   assert.equal(l16.capability.previewOnly, true);
 
-  // Representative partially_supported (L5 lock, L14 special cell, L181 multi, L241 laser, L401 jelly)
-  for (const pos of [5, 14, 181, 241, 401]) {
+  // Representative partially_supported (L241 laser, L301 windmill, L351 pillar)
+  for (const pos of [241, 301, 351]) {
     const lv = getAuthoredLevelFull(pos);
     assert.equal(lv.capability.tier, LEVEL_CAPABILITY.PARTIALLY_SUPPORTED, `L${pos}`);
     assert.equal(lv.capability.gameplayEligible, false);
@@ -146,11 +143,11 @@ test('AT-CAMP-01: representative levels across all 3 tiers + exhaustive 1,740 cl
   }
 
   assert.equal(counts.playable + counts.partially_supported + counts.unsupported, 1740);
-  assert.equal(counts.playable, 86);
-  assert.equal(counts.partially_supported, 1592);
+  assert.equal(counts.playable, 1582);
+  assert.equal(counts.partially_supported, 96);
   assert.equal(counts.unsupported, 62);
-  assert.equal(counts.eligibleDefault, 9);
-  assert.equal(counts.zeroSuctionPlayable, 77);
+  assert.equal(counts.eligibleDefault, 164);
+  assert.equal(counts.zeroSuctionPlayable, 1418);
 });
 
 test('Phase 1 capability gate: malformed/null descriptors tier as unsupported, never playable', () => {

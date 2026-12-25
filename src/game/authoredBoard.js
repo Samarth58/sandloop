@@ -10,8 +10,35 @@ export function getTunnelExitCoord(x, y, dir = 'down') {
   return [x + delta[0], y + delta[1]];
 }
 
+const DIR_INDEX_TO_NAME = ['down', 'up', 'left', 'right'];
+const TUNNEL_CELL_TYPES = new Set(['tunnel', 3, 30, 110, 220]);
+
 export function isTunnelCell(cell) {
-  return Boolean(cell && (cell.type === 'tunnel' || cell.type === 3));
+  return Boolean(cell && TUNNEL_CELL_TYPES.has(cell.type));
+}
+
+function parseTunnelQueue(cell) {
+  if (Array.isArray(cell.queue) && cell.queue.length > 0) {
+    return cell.queue.map((q) => ({ ...q }));
+  }
+  if (typeof cell.note === 'string' && cell.note.trim().length > 0) {
+    const vals = cell.note
+      .split(',')
+      .map((s) => Number(s.trim()))
+      .filter((n) => Number.isInteger(n) && n >= 0);
+    if (vals.length > 0) {
+      return vals.map((v) => ({ value: v, colorId: `c${v}` }));
+    }
+  }
+  return [];
+}
+
+function resolveTunnelDir(cell) {
+  if (cell.dir && TUNNEL_DIRS[cell.dir]) return cell.dir;
+  if (Number.isInteger(cell.direction) && DIR_INDEX_TO_NAME[cell.direction]) {
+    return DIR_INDEX_TO_NAME[cell.direction];
+  }
+  return 'down';
 }
 
 export function extractAuthoredBoard(fullLevel) {
@@ -37,20 +64,46 @@ export function extractAuthoredBoard(fullLevel) {
     const type = cell?.type;
     const value = cell?.value;
 
-    if (type === 1) {
+    if (type === 1 || type === 40 || type === 50 || type === 60 || type === 70 || type === 80 || type === 120 || type === 130 || type === 250) {
       const boardX = cellIndex % width;
       const boardY = Math.floor(cellIndex / width);
+      const safeValue = typeof value === 'number' && value >= 0 ? value : 0;
+      const mappedIce = Math.max(
+        0,
+        Math.min(
+          2,
+          Math.floor(Number(cell.iceLayers) || 0) ||
+            (cell.isDouble ? 2 : cell.isLock ? 1 : 0) ||
+            (type === 40 || type === 250 ? (Number(cell.note) >= 5 ? 2 : 1) : 0),
+        ),
+      );
+      const mappedMystery = Boolean(
+        cell.mystery ||
+          cell.isSwitch ||
+          cell.isMix ||
+          (cell.bagState ?? 0) !== 0 ||
+          type === 120 ||
+          type === 130,
+      );
+      const mappedHasKey = Boolean(cell.hasKey || type === 50 || type === 60);
+      const mappedLinkId = cell.linkId
+        ? String(cell.linkId)
+        : cell.isSticky
+          ? 'sticky-group'
+          : type === 70 || type === 80
+            ? `link-${Math.floor(type / 10)}`
+            : null;
       buckets.push({
         cellIndex,
         boardX,
         boardY,
-        value,
+        value: safeValue,
         colorId: cell.colorId,
         direction: cell.direction,
-        mystery: Boolean(cell.mystery),
-        iceLayers: Math.max(0, Math.min(2, Math.floor(Number(cell.iceLayers) || 0))),
-        hasKey: Boolean(cell.hasKey),
-        linkId: cell.linkId ? String(cell.linkId) : null,
+        mystery: mappedMystery,
+        iceLayers: mappedIce,
+        hasKey: mappedHasKey,
+        linkId: mappedLinkId,
       });
       bucketCellsByIndex.push(cellIndex);
     } else if (isTunnelCell(cell)) {
@@ -60,8 +113,8 @@ export function extractAuthoredBoard(fullLevel) {
         cellIndex,
         boardX,
         boardY,
-        dir: TUNNEL_DIRS[cell.dir] ? cell.dir : 'down',
-        queue: Array.isArray(cell.queue) ? cell.queue.map((q) => ({ ...q })) : [],
+        dir: resolveTunnelDir(cell),
+        queue: parseTunnelQueue(cell),
       });
     } else if (type === 2) {
       blockers.push({ cellIndex, boardX: cellIndex % width, boardY: Math.floor(cellIndex / width), value });

@@ -28,23 +28,29 @@ export const LEVEL_CAPABILITY = Object.freeze({
 });
 
 const STANDARD_CELL_TYPES = new Set([0, 1, 2]);
+const M9_MAPPED_CELL_TYPES = new Set([3, 30, 40, 50, 60, 70, 80, 110, 120, 130, 220, 250]);
 
-export const UNIMPLEMENTED_MECHANIC_KEYS = Object.freeze([
+const M9_COVERED_MECHANIC_KEYS = new Set([
+  'beltBucketData',
+  'brickWallData',
   'boxBlockerData',
   'clothData',
-  'coralData',
   'elevatorData',
   'jellyBucketData',
-  'laserData',
-  'lidBucketData',
   'multiBucketData',
   'obstacleDatas',
   'pictureLockData',
-  'pillarData',
   'pufferfishData',
   'sandShellData',
   'shellBucketLockData',
   'treadMillData',
+]);
+
+export const UNIMPLEMENTED_MECHANIC_KEYS = Object.freeze([
+  'coralData',
+  'laserData',
+  'lidBucketData',
+  'pillarData',
   'windmillData',
 ]);
 
@@ -57,21 +63,10 @@ function collectUnimplementedMechanics(mechanics) {
       hits.push(key);
     }
   }
-  if (
-    mechanics.brickWallData &&
-    Array.isArray(mechanics.brickWallData.walls) &&
-    mechanics.brickWallData.walls.length > 0
-  ) {
-    hits.push('brickWallData.walls');
-  }
-  // Future-proof: flag any unknown non-empty mechanic key other than verified beltBucketData/brickWallData.
-  // Non-empty semantics: arrays with entries, or any truthy scalar/object value
-  // (number, string, boolean, object). Empty values (null, undefined, false, 0,
-  // '', []) carry no mechanic data and are not flagged.
+  // Future-proof: flag any unknown non-empty mechanic key not covered by M9 or UNIMPLEMENTED_MECHANIC_KEYS.
   for (const [key, val] of Object.entries(mechanics)) {
     if (
-      key === 'beltBucketData' ||
-      key === 'brickWallData' ||
+      M9_COVERED_MECHANIC_KEYS.has(key) ||
       UNIMPLEMENTED_MECHANIC_KEYS.includes(key)
     ) {
       continue;
@@ -160,17 +155,7 @@ export function assessLevelCapability(
       continue;
     }
     const t = cell.type;
-    if (!STANDARD_CELL_TYPES.has(t)) hasSpecialCells = true;
-    if (
-      cell?.isLock ||
-      cell?.isSticky ||
-      cell?.isDouble ||
-      cell?.isSwitch ||
-      cell?.isMix ||
-      (cell?.bagState ?? 0) !== 0
-    ) {
-      hasMechanicFlags = true;
-    }
+    if (!STANDARD_CELL_TYPES.has(t) && !M9_MAPPED_CELL_TYPES.has(t)) hasSpecialCells = true;
     if (t === 1 && typeof cell.value === 'number' && cell.value >= 0) {
       bucketColors.add(cell.value);
     }
@@ -332,6 +317,19 @@ export function getAuthoredLevelFull(campaignIndex) {
     beltBucketData: level.mechanics && Array.isArray(level.mechanics.beltBucketData)
       ? level.mechanics.beltBucketData
       : [],
+    pufferFish: Boolean(level.mechanics?.pufferfishData?.length),
+    pictureLocks: Array.isArray(level.mechanics?.pictureLockData) && level.mechanics.pictureLockData.length > 0
+      ? level.mechanics.pictureLockData
+      : Array.isArray(level.mechanics?.sandShellData)
+        ? level.mechanics.sandShellData.map((s, idx) => ({
+            id: `shell-${idx}`,
+            x: Math.floor(Number(s?.anchor?.x) || 0),
+            y: Math.floor(Number(s?.anchor?.y) || 0),
+            width: Math.max(1, Math.floor(Number(s?.size?.x) || 1)),
+            height: Math.max(1, Math.floor(Number(s?.size?.y) || 1)),
+            unlocked: false,
+          }))
+        : [],
     capability: assessLevelCapability(level),
     authoredRef: {
       guid: level.guid,

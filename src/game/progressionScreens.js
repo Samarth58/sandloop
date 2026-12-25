@@ -253,12 +253,11 @@ export class LevelProgressionMapScreen extends Container {
     const shouldShowStars = typeof showStars === 'boolean' ? showStars : !isAuthoredCampaign;
 
     const completedCount = allLevels.filter((_, i) => getLevelStatus(saveData, i).isCompleted).length;
-    const totalStars = allLevels.length * 3;
     const earnedStars = allLevels.reduce((sum, lvl) => sum + (saveData.starsByLevel[lvl.id] || 0), 0);
     const statsLabel = shouldShowStars
-      ? `✔ ${completedCount}/${allLevels.length} Levels   ★ ${earnedStars}/${totalStars}`
-      : `✔ ${completedCount} / ${allLevels.length} Levels Cleared`;
-    const statsPillW = shouldShowStars ? 246 : 216;
+      ? `✔ ${completedCount} Levels   ★ ${earnedStars}`
+      : `✔ ${completedCount} Levels Cleared`;
+    const statsPillW = shouldShowStars ? 210 : 186;
     const statsPill = new Graphics()
       .roundRect(width / 2 - statsPillW / 2, 92, statsPillW, 24, 12)
       .fill(TOKENS.inverseSurface)

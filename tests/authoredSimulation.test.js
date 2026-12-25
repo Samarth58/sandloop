@@ -92,13 +92,13 @@ test('AT-CAP-02: capacity clamping - 77/78 → 98%, 78/78 → 100%', () => {
   assert.equal(percent99, 100, '99/78 clamped to 100%');
 });
 
-test('Gate checks: 77 zero-suction and all 1,592/62 remain preview by default', () => {
+test('Gate checks: 1,418 zero-suction and all 96/62 remain preview by default', () => {
   const descriptors = getAuthoredLevelDescriptors();
   const zeroSuctionPlayable = descriptors.filter(
     d => d.capability.tier === LEVEL_CAPABILITY.PLAYABLE && !d.capability.hasExplicitSuctionRows,
   );
   // With default gate closed (no allowZeroSuctionDefault), zero-suction levels stay preview
-  assert.equal(zeroSuctionPlayable.length, 77, '77 zero-suction playable levels exist');
+  assert.equal(zeroSuctionPlayable.length, 1418, '1,418 zero-suction playable levels exist');
   // All gated levels should have previewOnly true and gameplayEligible false
   for (const d of zeroSuctionPlayable.slice(0, 3)) {
     assert.equal(d.capability.previewOnly, true, 'gated level must have previewOnly true');
