@@ -295,7 +295,10 @@ test('AT-6.2-REV-02: OutOfSlotModal content, Keep Playing cost guard, Retry/Home
   blockedModal.retryBtn.emit('pointerup', {});
   assert.equal(retried, 1);
 
-  assert.equal(blockedModal.homeBtn, null);
+  assert.ok(blockedModal.homeBtn, 'OutOfSlotModal should render a Home exit button');
+  blockedModal.homeBtn.emit('pointerdown', {});
+  blockedModal.homeBtn.emit('pointerup', {});
+  assert.equal(wentHome, 1);
   blockedModal.destroy({ children: true });
 
   // Sufficient coins allows Keep Playing

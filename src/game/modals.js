@@ -1,4 +1,4 @@
-import { Container, Graphics, Text, TextStyle } from 'pixi.js';
+import { Container, Graphics, Rectangle, Text, TextStyle } from 'pixi.js';
 import { createBevelButton, drawVectorGlyph, TOKENS } from './flowScreens.js';
 import { formatCountdown, HEART_FULL_COST, HEART_SINGLE_COST } from './heartsSystem.js';
 
@@ -57,7 +57,7 @@ export class SettingsModal extends Container {
     this.addChild(backdrop);
 
     const cardW = 340;
-    const cardH = 366;
+    const cardH = 348;
     const card = new Container();
     card.position.set((width - cardW) / 2, (height - cardH) / 2);
 
@@ -169,18 +169,37 @@ export class SettingsModal extends Container {
     );
     resumeBtn.position.set(20, 206);
 
-    // Reset Progress CTA (#BA1A1A)
-    const resetBtn = createBevelButton(
-      'Reset Progress',
-      cardW - 40,
-      46,
-      0xba1a1a,
-      TOKENS.bucketRedDeep,
-      onRequestReset,
-      0xffffff,
-      18,
-    );
-    resetBtn.position.set(20, 270);
+    // Reset Progress: subtle, spaced-out ghost/text link near the bottom of the card
+    const resetBtn = new Container();
+    resetBtn.position.set(cardW / 2, 312);
+    resetBtn.eventMode = 'static';
+    resetBtn.cursor = 'pointer';
+    resetBtn.hitArea = new Rectangle(-76, -16, 152, 32);
+    const resetLabel = new Text({
+      text: 'Reset Progress',
+      style: new TextStyle({
+        fontFamily: 'Capriola, system-ui, sans-serif',
+        fontSize: 13.5,
+        fontWeight: '400',
+        fill: 0x991b1b,
+      }),
+    });
+    resetLabel.anchor.set(0.5);
+    resetLabel.alpha = 0.68;
+    const resetUnderline = new Graphics()
+      .moveTo(-52, 9)
+      .lineTo(52, 9)
+      .stroke({ width: 1, color: 0x991b1b, alpha: 0.42 });
+    resetBtn.addChild(resetLabel, resetUnderline);
+    resetBtn.on('pointerover', () => {
+      resetLabel.alpha = 1;
+    });
+    resetBtn.on('pointerout', () => {
+      resetLabel.alpha = 0.68;
+    });
+    resetBtn.on('pointerup', () => {
+      if (typeof onRequestReset === 'function') onRequestReset();
+    });
 
     card.addChild(cardBevel, cardBg, gearBadge, gear, heading, closeBtn, rowBg, sfxLabel, toggleBtn, helpBtn, resumeBtn, resetBtn);
     setupCardEntrance(this, card, cardW, cardH, width, height);
@@ -390,15 +409,17 @@ function drawObstacleBadge(kind) {
 }
 
 export class HowToPlayModal extends Container {
-  constructor({ onClose, width = 540, height = 960 }) {
+  constructor({ onClose, currentLevel = 1, width = 540, height = 960 }) {
     super();
     this.onEscape = onClose;
+    this.currentLevel = currentLevel;
+    this.activeTab = 'basics';
 
     const backdrop = createDismissibleBackdrop(width, height, 0.68, onClose);
     this.addChild(backdrop);
 
     const cardW = 420;
-    const cardH = 548;
+    const cardH = 456;
     const card = new Container();
 
     const cardBevel = new Graphics().roundRect(0, 4, cardW, cardH, 20).fill(TOKENS.tileBorder);
@@ -436,8 +457,40 @@ export class HowToPlayModal extends Container {
     const closeBtn = createBevelButton('✕', 44, 44, TOKENS.surfaceLowest, TOKENS.tileBorder, onClose, TOKENS.lightPrimary, 16);
     closeBtn.position.set(cardW - 58, 14);
 
+    // Tab switcher: "Basics" vs "Obstacles"
+    const createTabBtn = (label, x, tabKey) => {
+      const btn = new Container();
+      btn.position.set(x, 70);
+      btn.eventMode = 'static';
+      btn.cursor = 'pointer';
+      btn.hitArea = new Rectangle(0, 0, 186, 36);
+      const bg = new Graphics();
+      const txt = new Text({
+        text: label,
+        style: new TextStyle({
+          fontFamily: 'Capriola, system-ui, sans-serif',
+          fontSize: 14,
+          fontWeight: '400',
+          fill: 0x475569,
+        }),
+      });
+      txt.anchor.set(0.5);
+      txt.position.set(93, 18);
+      btn.addChild(bg, txt);
+      btn._bg = bg;
+      btn._txt = txt;
+      btn._tabKey = tabKey;
+      btn.on('pointerup', () => this.setActiveTab(tabKey));
+      return btn;
+    };
+
+    this.basicsTabBtn = createTabBtn('Basics', 20, 'basics');
+    this.obstaclesTabBtn = createTabBtn('Obstacles', 214, 'obstacles');
+
+    // Tab 1: Basics (3 core rules at 14px Capriola)
+    const basicsContent = new Container();
     const corePanel = new Graphics()
-      .roundRect(18, 70, cardW - 36, 142, 14)
+      .roundRect(18, 120, cardW - 36, 252, 14)
       .fill(0xeff5fd)
       .stroke({ width: 1.5, color: TOKENS.tileBorder });
 
@@ -446,7 +499,7 @@ export class HowToPlayModal extends Container {
         '1. Tap upright front buckets to send them onto the belt.',
         '2. Match colors to drain sand before all 5 belt slots fill.',
         '3. Tap + on the belt counter or use boosters when stuck.',
-      ].join('\n'),
+      ].join('\n\n'),
       style: new TextStyle({
         fontFamily: 'Capriola, system-ui, sans-serif',
         fontSize: 14,
@@ -454,62 +507,98 @@ export class HowToPlayModal extends Container {
         fill: 0x1e293b,
         lineHeight: 22,
         wordWrap: true,
-        wordWrapWidth: cardW - 60,
+        wordWrapWidth: cardW - 64,
       }),
     });
-    instructions.position.set(30, 82);
+    instructions.position.set(32, 140);
+    basicsContent.addChild(corePanel, instructions);
+    this.basicsContent = basicsContent;
 
-    const obstaclesTitle = new Text({
-      text: 'Special Obstacles',
-      style: new TextStyle({
-        fontFamily: 'Boogaloo, Capriola, sans-serif',
-        fontSize: 19,
-        fill: TOKENS.inverseSurface,
-      }),
-    });
-    obstaclesTitle.position.set(22, 224);
-
+    // Tab 2: Obstacles (unlocked up to currentLevel + 2 at 13px Capriola; future ones dimmed as "Unlocks Lv X")
+    const obstaclesContent = new Container();
+    obstaclesContent.visible = false;
     const obsPanel = new Graphics()
-      .roundRect(18, 250, cardW - 36, 218, 14)
+      .roundRect(18, 120, cardW - 36, 252, 14)
       .fill(0xf8fafc)
       .stroke({ width: 1.5, color: TOKENS.tileBorder });
+    obstaclesContent.addChild(obsPanel);
 
     const obstacleItems = [
-      { kind: 'mystery', label: 'Mystery ?', desc: 'Reveals color when front-row' },
-      { kind: 'ice', label: 'Frozen Ice', desc: 'Clears after nearby sends' },
-      { kind: 'key', label: 'Key & Lock', desc: 'Opens locked picture buckets' },
-      { kind: 'linked', label: 'Linked', desc: 'Sends together as a pair' },
-      { kind: 'tunnel', label: 'Tunnel', desc: 'Spawns queued buckets' },
-      { kind: 'puffer', label: 'Puffer Fish', desc: 'Pops when neighboring sand drains' },
+      { kind: 'mystery', unlockLevel: 7, label: 'Mystery ?', desc: 'Reveals in front' },
+      { kind: 'ice', unlockLevel: 10, label: 'Frozen Ice', desc: 'Melts near sends' },
+      { kind: 'tunnel', unlockLevel: 12, label: 'Tunnel', desc: 'Feeds new buckets' },
+      { kind: 'key', unlockLevel: 13, label: 'Key & Lock', desc: 'Unlocks sealed sand' },
+      { kind: 'linked', unlockLevel: 16, label: 'Linked', desc: 'Sends as a pair' },
+      { kind: 'puffer', unlockLevel: 19, label: 'Puffer Fish', desc: 'Tap twice to shoo' },
     ];
-
-    const gotItBtn = createBevelButton('Got It', cardW - 40, 48, TOKENS.actionGreen, TOKENS.actionGreenDeep, onClose, 0xffffff, 19);
-    gotItBtn.position.set(20, 484);
-
-    card.addChild(cardBevel, cardBg, badge, badgeMark, heading, closeBtn, corePanel, instructions, obstaclesTitle, obsPanel, gotItBtn);
 
     obstacleItems.forEach((item, idx) => {
       const col = idx % 2;
       const row = Math.floor(idx / 2);
-      const ix = 38 + col * 192;
-      const iy = 282 + row * 68;
+      const ix = 38 + col * 190;
+      const iy = 162 + row * 76;
+      const isRevealed = this.currentLevel + 2 >= item.unlockLevel;
+      const rowGroup = new Container();
+      rowGroup.alpha = isRevealed ? 1 : 0.52;
+
       const icon = drawObstacleBadge(item.kind);
       icon.position.set(ix, iy);
       const titleTxt = new Text({
         text: item.label,
-        style: new TextStyle({ fontFamily: 'Capriola, system-ui, sans-serif', fontSize: 14, fill: 0x0f172a }),
+        style: new TextStyle({ fontFamily: 'Capriola, system-ui, sans-serif', fontSize: 13.5, fill: 0x0f172a }),
       });
-      titleTxt.position.set(ix + 20, iy - 15);
+      titleTxt.position.set(ix + 20, iy - 16);
       const descTxt = new Text({
-        text: item.desc,
-        style: new TextStyle({ fontFamily: 'Capriola, system-ui, sans-serif', fontSize: 10.5, fill: 0x475569, wordWrap: true, wordWrapWidth: 150 }),
+        text: isRevealed ? item.desc : `Unlocks Lv ${item.unlockLevel}`,
+        style: new TextStyle({
+          fontFamily: 'Capriola, system-ui, sans-serif',
+          fontSize: 13,
+          fill: isRevealed ? 0x475569 : 0x64748b,
+          wordWrap: true,
+          wordWrapWidth: 146,
+        }),
       });
-      descTxt.position.set(ix + 20, iy + 3);
-      card.addChild(icon, titleTxt, descTxt);
+      descTxt.position.set(ix + 20, iy + 2);
+      rowGroup.addChild(icon, titleTxt, descTxt);
+      obstaclesContent.addChild(rowGroup);
     });
+    this.obstaclesContent = obstaclesContent;
 
+    const gotItBtn = createBevelButton('Got It', cardW - 40, 48, TOKENS.actionGreen, TOKENS.actionGreenDeep, onClose, 0xffffff, 19);
+    gotItBtn.position.set(20, 390);
+
+    card.addChild(
+      cardBevel,
+      cardBg,
+      badge,
+      badgeMark,
+      heading,
+      closeBtn,
+      this.basicsTabBtn,
+      this.obstaclesTabBtn,
+      basicsContent,
+      obstaclesContent,
+      gotItBtn,
+    );
+
+    this.setActiveTab('basics');
     setupCardEntrance(this, card, cardW, cardH, width, height);
     this.addChild(card);
+  }
+
+  setActiveTab(tabKey) {
+    this.activeTab = tabKey === 'obstacles' ? 'obstacles' : 'basics';
+    this.basicsContent.visible = this.activeTab === 'basics';
+    this.obstaclesContent.visible = this.activeTab === 'obstacles';
+    for (const btn of [this.basicsTabBtn, this.obstaclesTabBtn]) {
+      const isActive = btn._tabKey === this.activeTab;
+      btn._bg
+        .clear()
+        .roundRect(0, 0, 186, 36, 12)
+        .fill(isActive ? TOKENS.lightPrimary : 0xf1f5f9)
+        .stroke({ width: 1.5, color: isActive ? TOKENS.lightPrimary : TOKENS.tileBorder });
+      btn._txt.style.fill = isActive ? 0xffffff : 0x475569;
+    }
   }
 
   update(dt) {

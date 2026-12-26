@@ -631,9 +631,11 @@ export class VictoryScreen extends CardlessOverlayScreen {
         })
       : [];
 
+    const starOffset = this.showStars ? 0 : -44;
+
     // Gold Coin Stack + xReward
     const coinStack = createCoinStackIllustration();
-    coinStack.position.set(width / 2, 514);
+    coinStack.position.set(width / 2, 514 + starOffset);
     const rewardLabel = new Text({
       text: `x${this.rewardCoins}`,
       style: new TextStyle({
@@ -645,7 +647,7 @@ export class VictoryScreen extends CardlessOverlayScreen {
       }),
     });
     rewardLabel.anchor.set(0.5);
-    rewardLabel.position.set(width / 2, 558);
+    rewardLabel.position.set(width / 2, 558 + starOffset);
     this.uiLayer.addChild(coinStack, rewardLabel);
 
     // Primary Green CONTINUE → CTA
@@ -671,15 +673,15 @@ export class VictoryScreen extends CardlessOverlayScreen {
           26,
         );
     primaryBtn.pivot.set(130, 28);
-    primaryBtn.position.set(width / 2, 646);
+    primaryBtn.position.set(width / 2, 646 + starOffset);
     this.nextBtn = primaryBtn;
     this.uiLayer.addChild(primaryBtn);
 
     // Secondary compact icon buttons (Replay & Map)
     const replayBtn = createIconCircleButton('replay', this.onReplay, 48);
-    replayBtn.position.set(width / 2 - 58, 704);
+    replayBtn.position.set(width / 2 - 58, 704 + starOffset);
     const homeBtn = createIconCircleButton('home', this.onHome, 48);
-    homeBtn.position.set(width / 2 + 10, 704);
+    homeBtn.position.set(width / 2 + 10, 704 + starOffset);
     this.uiLayer.addChild(replayBtn, homeBtn);
   }
 
@@ -973,9 +975,13 @@ export class OutOfSlotModal extends CardlessOverlayScreen {
     }
     this.keepPlayingBtn = keepPlayingBtn;
 
+    const homeBtn = createIconCircleButton('home', this.onHome, 48);
+    homeBtn.position.set(0, 72);
+    this.homeBtn = homeBtn;
+
     const retryBtn = createBevelButton(
       'Retry Level (-1 ♥)',
-      stackW,
+      stackW - 60,
       48,
       TOKENS.surfaceLowest,
       TOKENS.tileBorder,
@@ -983,10 +989,10 @@ export class OutOfSlotModal extends CardlessOverlayScreen {
       DS_COLORS.onSurface,
       18,
     );
-    retryBtn.position.set(0, 72);
+    retryBtn.position.set(60, 72);
     this.retryBtn = retryBtn;
 
-    stack.addChild(keepPlayingBtn, retryBtn);
+    stack.addChild(keepPlayingBtn, homeBtn, retryBtn);
     if (!useBoosterPrimary) {
       const costPill = new Graphics()
         .roundRect(212, 13, 76, 30, 15)

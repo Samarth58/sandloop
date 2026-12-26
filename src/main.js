@@ -423,7 +423,7 @@ async function boot() {
   levelChevron.anchor.set(0.5);
   levelChevron.position.set(42, 1);
   levelBadge.addChild(levelPillBg, levelText, levelChevron);
-  levelBadge.position.set(LOGICAL_W / 2 + 12, 34);
+  levelBadge.position.set(258, 34);
   levelBadge.hitArea = new Rectangle(-62, -22, 124, 44);
   levelBadge.eventMode = 'static';
   levelBadge.cursor = 'pointer';
@@ -474,7 +474,7 @@ async function boot() {
 
   // Floating non-blocking status toast (e.g. "Need 25 more coins!")
   const toastPill = new Container();
-  toastPill.position.set(LOGICAL_W / 2, 606);
+  toastPill.position.set(LOGICAL_W / 2, 576);
   toastPill.visible = false;
   const toastBg = new Graphics().roundRect(-124, -14, 248, 28, 14).fill(0x0f172a).stroke({ width: 1.5, color: 0xf87171 });
   const toastText = new Text({
@@ -640,6 +640,7 @@ async function boot() {
   lowerFloor.addChild(stagingGrid);
 
   const trayBucketViews = [];
+  let keyboardSelectedCol = -1;
   let prevEligibleIds = new Set();
   let prevMysteryIds = new Set();
   const pendingTunnelSpawnsByCell = new Map();
@@ -654,7 +655,7 @@ async function boot() {
 
   // Authored booster bar (Clear, Magnet, Shuffle) positioned below stagingGrid.
   const boosterBar = new Container();
-  boosterBar.position.set(52, 892);
+  boosterBar.position.set(52, 882);
   boosterBar.visible = isAuthoredMode;
   lowerFloor.addChild(boosterBar);
 
@@ -1419,6 +1420,16 @@ async function boot() {
       view.addChild(magnetRing);
       view._magnetRing = magnetRing;
 
+      const kbdFocusRing = new Graphics()
+        .roundRect(-36, -34, 72, 68, 12)
+        .stroke({ width: 3, color: 0xfacc15 });
+      kbdFocusRing.position.set(36, 36);
+      view._isRow0Eligible = isEligible && bucket.boardY === 0;
+      view._boardX = bucket.boardX;
+      kbdFocusRing.visible = view._isRow0Eligible && keyboardSelectedCol === bucket.boardX;
+      view.addChild(kbdFocusRing);
+      view._kbdFocusRing = kbdFocusRing;
+
       if (pendingShuffleFromByColor) {
         const list = pendingShuffleFromByColor.get(bucket.colorId);
         if (list && list.length > 0) {
@@ -1918,6 +1929,16 @@ async function boot() {
         bucketView.cursor = 'default';
       }
 
+      const kbdFocusRing = new Graphics()
+        .roundRect(-36, -34, 72, 68, 12)
+        .stroke({ width: 3, color: 0xfacc15 });
+      kbdFocusRing.position.set(36, 36);
+      bucketView._isRow0Eligible = isEligible && b.row === 0;
+      bucketView._boardX = b.col;
+      kbdFocusRing.visible = bucketView._isRow0Eligible && keyboardSelectedCol === b.col;
+      bucketView.addChild(kbdFocusRing);
+      bucketView._kbdFocusRing = kbdFocusRing;
+
       trayBucketViews.push(bucketView);
       stagingGrid.addChild(bucketView);
     }
@@ -1965,6 +1986,7 @@ async function boot() {
     activeModal = new HowToPlayModal({
       width: LOGICAL_W,
       height: LOGICAL_H,
+      currentLevel: getCampaignLevelNumber(),
       onClose: () => clearModal(),
     });
     modalLayer.addChild(activeModal);
@@ -2721,30 +2743,100 @@ async function boot() {
 
   hud.addChild(
     makeCircleBtn(12, 16, 'settings', () => openSettingsModal()),
-    makeCircleBtn(58, 16, 'replay', () => {
+    makeCircleBtn(60, 16, 'replay', () => {
       if (sim.state === 'playing' && (sim.drainedTotal > 0 || getOccupiedBeltCount() > 0 || departingTrolleys.length > 0)) {
         openRestartConfirmation();
       } else {
         tryStartLevel(currentLevelIndex, true);
       }
     }),
-    makeCircleBtn(104, 16, 'home', () => {
-      if (sim.state === 'playing' && (sim.drainedTotal > 0 || getOccupiedBeltCount() > 0 || departingTrolleys.length > 0)) {
-        openLeaveConfirmation(() => openProgressionMap());
-      } else {
-        openProgressionMap();
-      }
-    }),
-    makeCircleBtn(150, 16, 'help', () => openHowToPlayModal())
+    makeCircleBtn(108, 16, 'help', () => openHowToPlayModal())
   );
 
   if (typeof window !== 'undefined') {
+    const activateButton = (btn) => {
+      if (!btn || !btn.visible) return false;
+      btn.emit('pointerdown', {});
+      btn.emit('pointerup', {});
+      return true;
+    };
+    const updateKeyboardFocusRings = () => {
+      for (const tv of trayBucketViews) {
+        if (tv._kbdFocusRing) {
+          tv._kbdFocusRing.visible = Boolean(tv._isRow0Eligible && !tv._departing && tv._boardX === keyboardSelectedCol);
+        }
+      }
+    };
     window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
       if (e.key === 'Escape' && activeModal) {
         if (typeof activeModal.onEscape === 'function') {
           activeModal.onEscape();
         } else {
           clearModal();
+        }
+        return;
+      }
+
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (activeModal instanceof OutOfHeartsModal) {
+          e.preventDefault();
+          const primary = activeModal.hearts > 0 && activeModal.resumeBtn?.visible
+            ? activeModal.resumeBtn
+            : (activeModal.oneBtn?.visible ? activeModal.oneBtn : activeModal.fullBtn);
+          activateButton(primary);
+          return;
+        }
+        if (activeFlowScreen instanceof VictoryScreen) {
+          e.preventDefault();
+          activateButton(activeFlowScreen.nextBtn);
+          return;
+        }
+        if (activeFlowScreen instanceof OutOfSlotModal) {
+          e.preventDefault();
+          activateButton(activeFlowScreen.keepPlayingBtn);
+          return;
+        }
+      }
+
+      if (activeModal || activeFlowScreen || sim.state !== 'playing') return;
+
+      if (e.key === '1') {
+        handleBoosterButtonPress('clear');
+        return;
+      }
+      if (e.key === '2') {
+        handleBoosterButtonPress('magnet');
+        return;
+      }
+      if (e.key === '3') {
+        handleBoosterButtonPress('shuffle');
+        return;
+      }
+
+      const eligibleRow0 = trayBucketViews
+        .filter((v) => v._isRow0Eligible && !v._departing)
+        .sort((a, b) => a._boardX - b._boardX);
+      if (eligibleRow0.length === 0) return;
+
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        const curIdx = eligibleRow0.findIndex((v) => v._boardX === keyboardSelectedCol);
+        const dir = e.key === 'ArrowRight' ? 1 : -1;
+        const nextIdx = curIdx === -1
+          ? (dir > 0 ? 0 : eligibleRow0.length - 1)
+          : (curIdx + dir + eligibleRow0.length) % eligibleRow0.length;
+        keyboardSelectedCol = eligibleRow0[nextIdx]._boardX;
+        updateKeyboardFocusRings();
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const target = eligibleRow0.find((v) => v._boardX === keyboardSelectedCol) || eligibleRow0[0];
+        if (target) {
+          keyboardSelectedCol = target._boardX;
+          target.emit('pointerdown', {});
         }
       }
     });
