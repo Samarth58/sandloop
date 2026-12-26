@@ -1261,9 +1261,9 @@ async function boot() {
     const bw = board.width;
     const bh = board.height;
     const availW = 492;
-    const availH = 260;
+    const availH = 224;
     const cellW = Math.min(84, Math.floor(availW / bw));
-    const cellH = Math.min(61, Math.floor(availH / bh));
+    const cellH = Math.min(52, Math.floor(availH / bh));
     const gap = 5;
     const totalW = bw * (cellW + gap) - gap;
     const originX = Math.max(0, (availW - totalW) / 2);
