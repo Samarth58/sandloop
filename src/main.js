@@ -3546,11 +3546,13 @@ async function boot() {
       finaleGlowFrame.visible = false;
       streamGfx.clear();
       soundFx.updatePourStream(false, 0);
-      const terminalEvent = terminalGuard.shouldProcessTerminal(sim, {
-        hasActiveFlowScreen: Boolean(activeFlowScreen),
-        hasActiveModal: Boolean(activeModal),
-      });
-      if (terminalEvent === 'won' && popExitAnims.length === 0) {
+      const terminalEvent = popExitAnims.length === 0
+        ? terminalGuard.shouldProcessTerminal(sim, {
+            hasActiveFlowScreen: Boolean(activeFlowScreen),
+            hasActiveModal: Boolean(activeModal),
+          })
+        : null;
+      if (terminalEvent === 'won') {
         const wonLevelIndex = currentLevelIndex;
         const victory = applyAuthoredVictory({
           saveData,
